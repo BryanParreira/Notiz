@@ -121,7 +121,31 @@ pub fn convert_outlook_events(events: Vec<OutlookEvent>, calendar_id: &str) -> V
 }
 
 pub fn convert_apple_events(events: Vec<AppleEvent>) -> Vec<CalendarEvent> {
-    events.into_iter().map(convert_apple_event).collect()
+    let mut converted: Vec<CalendarEvent> = events.into_iter().map(convert_apple_event).collect();
+    number_same_day_repeats(&mut converted);
+    converted
+}
+
+/// A series that happens twice on one day yields the same id twice, and sync
+/// would keep only one. The earliest keeps the plain id, so notes already linked
+/// to it stay linked, and later ones get "#2", "#3" in start order.
+fn number_same_day_repeats(events: &mut [CalendarEvent]) {
+    let mut order: Vec<usize> = (0..events.len()).collect();
+    order.sort_by(|&a, &b| events[a].started_at.cmp(&events[b].started_at));
+
+    let mut seen = std::collections::HashMap::<String, u32>::new();
+    for index in order {
+        let event = &mut events[index];
+        if !event.has_recurrence_rules {
+            continue;
+        }
+        let key = format!("{}\n{}", event.calendar_id, event.id);
+        let count = seen.entry(key).or_insert(0);
+        *count += 1;
+        if *count > 1 {
+            event.id = format!("{}#{}", event.id, count);
+        }
+    }
 }
 
 fn convert_google_event(event: GoogleEvent, calendar_id: &str) -> CalendarEvent {
@@ -541,5 +565,56 @@ mod outlook_time_tests {
             ),
             "2026-10-21T08:00:00+00:00"
         );
+    }
+}
+
+#[cfg(test)]
+mod apple_repeat_tests {
+    use super::*;
+
+    fn event(id: &str, started_at: &str, repeats: bool) -> CalendarEvent {
+        CalendarEvent {
+            id: id.to_string(),
+            calendar_id: "cal".to_string(),
+            provider: CalendarProviderType::Apple,
+            external_id: String::new(),
+            title: String::new(),
+            description: None,
+            location: None,
+            url: None,
+            meeting_link: None,
+            started_at: started_at.to_string(),
+            ended_at: started_at.to_string(),
+            timezone: None,
+            is_all_day: false,
+            status: EventStatus::Confirmed,
+            organizer: None,
+            attendees: Vec::new(),
+            has_recurrence_rules: repeats,
+            recurring_event_id: None,
+            raw: String::new(),
+        }
+    }
+
+    #[test]
+    fn numbers_later_repeats_on_the_same_day() {
+        let mut events = vec![
+            event("s:2026-11-30", "2026-11-30T17:00:00+00:00", true),
+            event("s:2026-11-30", "2026-11-30T09:00:00+00:00", true),
+            event("s:2026-12-01", "2026-12-01T09:00:00+00:00", true),
+        ];
+        number_same_day_repeats(&mut events);
+        let ids: Vec<_> = events.iter().map(|e| e.id.as_str()).collect();
+        assert_eq!(ids, ["s:2026-11-30#2", "s:2026-11-30", "s:2026-12-01"]);
+    }
+
+    #[test]
+    fn leaves_single_events_alone() {
+        let mut events = vec![
+            event("one", "2026-11-30T09:00:00+00:00", false),
+            event("one", "2026-11-30T10:00:00+00:00", false),
+        ];
+        number_same_day_repeats(&mut events);
+        assert!(events.iter().all(|e| e.id == "one"));
     }
 }

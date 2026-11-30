@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 
 import { cn } from "@notiz/utils";
 
+import { useMainContentCenterOffset } from "~/shared/main/content-offset";
 import { restoreSessionData } from "~/store/tinybase/store/deleteSession";
 import * as main from "~/store/tinybase/store/main";
 import { useTabs } from "~/store/zustand/tabs";
@@ -189,8 +190,6 @@ export function UndoDeleteToast() {
   );
 }
 
-const SIDEBAR_SELECTOR = "[data-testid='main-app-shell']";
-
 function ToastPill({
   group,
   index,
@@ -207,43 +206,7 @@ function ToastPill({
   const pauseGroup = useUndoDelete((state) => state.pauseGroup);
   const resumeGroup = useUndoDelete((state) => state.resumeGroup);
 
-  const [contentOffset, setContentOffset] = useState(0);
-
-  useEffect(() => {
-    const computeOffset = () => {
-      const shell = document.querySelector(SIDEBAR_SELECTOR);
-      if (!shell) {
-        setContentOffset(0);
-        return;
-      }
-
-      const panels = document.querySelectorAll("[data-panel-id]");
-      const bodyPanel = panels[0];
-      if (!bodyPanel) {
-        setContentOffset(0);
-        return;
-      }
-
-      const bodyRect = bodyPanel.getBoundingClientRect();
-      const bodyCenter = bodyRect.left + bodyRect.width / 2;
-      const windowCenter = window.innerWidth / 2;
-      setContentOffset(bodyCenter - windowCenter);
-    };
-
-    computeOffset();
-    window.addEventListener("resize", computeOffset);
-
-    const resizeObserver = new ResizeObserver(computeOffset);
-    const panels = document.querySelectorAll("[data-panel-id]");
-    for (const panel of panels) {
-      resizeObserver.observe(panel);
-    }
-
-    return () => {
-      window.removeEventListener("resize", computeOffset);
-      resizeObserver.disconnect();
-    };
-  }, []);
+  const contentOffset = useMainContentCenterOffset();
 
   const handleMouseEnter = useCallback(() => {
     pauseGroup(group.sessionIds);

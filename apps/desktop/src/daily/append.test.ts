@@ -11,34 +11,34 @@ function makeStore() {
   return store as unknown as main.Store;
 }
 
-function read(store: main.Store, date: string) {
-  return JSON.parse(String(store.getCell("daily_notes", date, "content")));
+function read(store: main.Store, sessionId: string) {
+  return String(store.getCell("sessions", sessionId, "raw_md"));
 }
 
 describe("appendToDailyNote", () => {
-  test("creates the day's note with the added line", () => {
+  test("creates a visible note for the day with the added line", () => {
     const store = makeStore();
 
-    appendToDailyNote(store, "2026-11-04", "**9:41 PM** call the dentist");
-
-    const doc = read(store, "2026-11-04");
-    expect(doc.type).toBe("doc");
-    expect(JSON.stringify(doc)).toContain("call the dentist");
-    expect(store.getCell("daily_notes", "2026-11-04", "date")).toBe(
+    const id = appendToDailyNote(
+      store,
       "2026-11-04",
+      "**9:41 PM** call the dentist",
     );
-    expect(store.getCell("daily_notes", "2026-11-04", "user_id")).toBe(
-      "user-1",
-    );
+
+    expect(store.getCell("sessions", id, "title")).toBe("Captured Nov 4, 2026");
+    expect(read(store, id)).toContain("call the dentist");
+    expect(JSON.parse(read(store, id)).content[0].type).toBe("heading");
   });
 
-  test("appends after what is already there without dropping it", () => {
+  test("appends to the same note without dropping anything", () => {
     const store = makeStore();
 
-    appendToDailyNote(store, "2026-11-04", "first thought");
-    appendToDailyNote(store, "2026-11-04", "second thought");
+    const first = appendToDailyNote(store, "2026-11-04", "first thought");
+    const second = appendToDailyNote(store, "2026-11-04", "second thought");
 
-    const text = JSON.stringify(read(store, "2026-11-04"));
+    expect(second).toBe(first);
+    expect(store.getRowIds("sessions")).toHaveLength(1);
+    const text = read(store, first);
     expect(text.indexOf("first thought")).toBeGreaterThan(-1);
     expect(text.indexOf("second thought")).toBeGreaterThan(
       text.indexOf("first thought"),
@@ -48,24 +48,24 @@ describe("appendToDailyNote", () => {
   test("a checkbox line becomes a real task item", () => {
     const store = makeStore();
 
-    appendToDailyNote(store, "2026-11-04", "- [ ] Reply to Sam: Invoice");
+    const id = appendToDailyNote(
+      store,
+      "2026-11-04",
+      "- [ ] Reply to Sam: Invoice",
+    );
 
-    const text = JSON.stringify(read(store, "2026-11-04"));
-    expect(text).toContain("taskItem");
-    expect(text).toContain("Reply to Sam: Invoice");
+    expect(read(store, id)).toContain("taskItem");
+    expect(read(store, id)).toContain("Reply to Sam: Invoice");
   });
 
   test("different days stay separate", () => {
     const store = makeStore();
 
-    appendToDailyNote(store, "2026-11-04", "today only");
-    appendToDailyNote(store, "2026-11-05", "tomorrow only");
+    const today = appendToDailyNote(store, "2026-11-04", "today only");
+    const next = appendToDailyNote(store, "2026-11-05", "tomorrow only");
 
-    expect(JSON.stringify(read(store, "2026-11-04"))).not.toContain(
-      "tomorrow only",
-    );
-    expect(JSON.stringify(read(store, "2026-11-05"))).not.toContain(
-      "today only",
-    );
+    expect(next).not.toBe(today);
+    expect(read(store, today)).not.toContain("tomorrow only");
+    expect(read(store, next)).not.toContain("today only");
   });
 });

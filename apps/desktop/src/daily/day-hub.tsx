@@ -630,13 +630,20 @@ function DueTasks({ day }: { day: Date }) {
     const result: { id: string; text: string }[] = [];
     for (const [id, row] of Object.entries(tasks)) {
       if (row.status === "done" || typeof row.due_date !== "string") continue;
+      // Tasks outlive a deleted note, so leave those out.
+      if (
+        String(row.source_type ?? "").startsWith("session") &&
+        !store?.hasRow("sessions", String(row.source_id ?? ""))
+      ) {
+        continue;
+      }
       const date = parseISO(row.due_date);
       if (Number.isNaN(date.getTime()) || !isSameDay(date, day)) continue;
       const text = String(row.text_preview ?? "").trim();
       if (text) result.push({ id, text });
     }
     return result;
-  }, [tasks, day]);
+  }, [store, tasks, day]);
 
   if (due.length === 0) return null;
 

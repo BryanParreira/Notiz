@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { createInMemoryTaskStorage } from "./task-storage";
 import {
+  createStableTaskNormalizer,
   createTaskItemNode,
   extractTasksFromContent,
   getNextTaskStatus,
@@ -11,6 +12,24 @@ import {
 } from "./tasks";
 
 describe("task content", () => {
+  it("keeps generated task ids still for identical content", () => {
+    const normalize = createStableTaskNormalizer();
+    const content = () => ({
+      type: "doc",
+      content: [
+        {
+          type: "taskList",
+          content: [{ type: "taskItem", content: [{ type: "paragraph" }] }],
+        },
+      ],
+    });
+
+    const first = normalize(content());
+
+    expect(normalize(content())).toEqual(first);
+    expect(JSON.stringify(first)).toContain("taskId");
+  });
+
   it("toggles task status through the simple checked state", () => {
     expect(getNextTaskStatus("todo")).toBe("done");
     expect(getNextTaskStatus("in_progress")).toBe("done");

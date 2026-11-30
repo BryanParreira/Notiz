@@ -19,12 +19,6 @@ import { useTabs } from "~/store/zustand/tabs";
 
 const MAX_RECENT_DISPLAY = 5;
 
-interface OpenNoteDialogProps {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  mainContentCenterOffset?: number;
-}
-
 type OpenNoteDialogContextValue = {
   open: () => void;
 };
@@ -45,7 +39,6 @@ export function OpenNoteDialogProvider({
   children: React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);
-  const mainContentCenterOffset = useMainContentCenterOffset();
 
   const openDialog = useCallback(() => {
     setOpen(true);
@@ -62,11 +55,7 @@ export function OpenNoteDialogProvider({
   return (
     <OpenNoteDialogContext.Provider value={value}>
       {children}
-      <OpenNoteDialog
-        open={open}
-        onOpenChange={setOpen}
-        mainContentCenterOffset={mainContentCenterOffset}
-      />
+      {open && <OpenNoteDialog onOpenChange={setOpen} />}
     </OpenNoteDialogContext.Provider>
   );
 }
@@ -81,11 +70,12 @@ export function useOpenNoteDialog() {
   return context;
 }
 
-export function OpenNoteDialog({
-  open,
+function OpenNoteDialog({
   onOpenChange,
-  mainContentCenterOffset = 0,
-}: OpenNoteDialogProps) {
+}: {
+  onOpenChange: (open: boolean) => void;
+}) {
+  const mainContentCenterOffset = useMainContentCenterOffset();
   const { t } = useLingui();
   const [query, setQuery] = useState("");
   const openCurrent = useTabs((state) => state.openCurrent);
@@ -152,34 +142,22 @@ export function OpenNoteDialog({
   const hasAnyResults =
     filteredRecentSessions.length > 0 || filteredOtherSessions.length > 0;
 
-  const handleOpenChange = useCallback(
-    (nextOpen: boolean) => {
-      if (!nextOpen) {
-        setQuery("");
-      }
-      onOpenChange(nextOpen);
-    },
-    [onOpenChange],
-  );
-
   const focusInput = useCallback((node: HTMLInputElement | null) => {
     node?.focus();
   }, []);
 
   const handleSelect = useCallback(
     (sessionId: string) => {
-      handleOpenChange(false);
+      onOpenChange(false);
       openCurrent({ type: "sessions", id: sessionId });
     },
-    [handleOpenChange, openCurrent],
+    [onOpenChange, openCurrent],
   );
-
-  if (!open) return null;
 
   return createPortal(
     <div
       className="fixed inset-0 z-50 bg-black/20 backdrop-blur-xs"
-      onClick={() => handleOpenChange(false)}
+      onClick={() => onOpenChange(false)}
     >
       <div
         data-tauri-drag-region
@@ -203,7 +181,7 @@ export function OpenNoteDialog({
             className="flex flex-col"
             onKeyDown={(e) => {
               if (e.key === "Escape") {
-                handleOpenChange(false);
+                onOpenChange(false);
               }
             }}
           >
@@ -221,7 +199,7 @@ export function OpenNoteDialog({
               />
               <button
                 aria-label={t`Close`}
-                onClick={() => handleOpenChange(false)}
+                onClick={() => onOpenChange(false)}
                 className={cn([
                   "h-5 w-5 rounded-full",
                   "flex items-center justify-center",
@@ -265,7 +243,9 @@ export function OpenNoteDialog({
                           ])}
                         >
                           <FileTextIcon className="text-muted-foreground h-4 w-4 shrink-0" />
-                          <span className="truncate">{session.title}</span>
+                          <span className="text-foreground truncate">
+                            {session.title}
+                          </span>
                         </CommandPrimitive.Item>
                       ))}
                     </CommandPrimitive.Group>
@@ -297,7 +277,9 @@ export function OpenNoteDialog({
                           ])}
                         >
                           <FileTextIcon className="text-muted-foreground h-4 w-4 shrink-0" />
-                          <span className="truncate">{session.title}</span>
+                          <span className="text-foreground truncate">
+                            {session.title}
+                          </span>
                         </CommandPrimitive.Item>
                       ))}
                     </CommandPrimitive.Group>

@@ -73,7 +73,7 @@ import { useTaskStorageOptional } from "../task-storage";
 import {
   extractTasksFromContent,
   hydrateTaskContent,
-  normalizeTaskContent,
+  createStableTaskNormalizer,
   type TaskSource,
 } from "../tasks";
 import { dispatchEditorTransaction } from "../transaction-guard";
@@ -501,9 +501,10 @@ export const NoteEditor = forwardRef<NoteEditorRef, NoteEditorProps>(
     } = props;
 
     const taskStorage = useTaskStorageOptional();
+    const [normalizeInitialContent] = useState(createStableTaskNormalizer);
     const normalizedInitialContent = useMemo(
-      () => normalizeTaskContent(initialContent),
-      [initialContent],
+      () => normalizeInitialContent(initialContent),
+      [initialContent, normalizeInitialContent],
     );
     const reconciledInitialContent = useMemo(() => {
       if (!normalizedInitialContent) {

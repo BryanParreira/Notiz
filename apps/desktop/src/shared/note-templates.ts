@@ -2,6 +2,7 @@ import { format } from "date-fns";
 import { useSyncExternalStore } from "react";
 
 import { md2json } from "@notiz/editor/markdown";
+import { normalizeTaskContent } from "@notiz/editor/tasks";
 
 import type * as main from "~/store/tinybase/store/main";
 import { createSession } from "~/store/tinybase/store/sessions";
@@ -384,7 +385,10 @@ export function createNoteFromTemplate(
     "sessions",
     sessionId,
     "raw_md",
-    JSON.stringify({ type: "doc", content: templateContent(template) }),
+    // Task ids are stored with the note so they never change between reads.
+    JSON.stringify(
+      normalizeTaskContent({ type: "doc", content: templateContent(template) }),
+    ),
   );
   return sessionId;
 }

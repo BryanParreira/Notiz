@@ -141,6 +141,21 @@ export function normalizeTaskContent(
   }).node;
 }
 
+// Normalizing gives a task item without an id a random one, so normalizing the
+// same stored text twice looks like a change and makes the editor reload over
+// and over. Reusing the result for identical content keeps the ids still.
+export function createStableTaskNormalizer() {
+  let last: { key: string; value: JSONContent | undefined } | null = null;
+
+  return (content: JSONContent | undefined) => {
+    const key = JSON.stringify(content) ?? "";
+    if (last?.key !== key) {
+      last = { key, value: normalizeTaskContent(content) };
+    }
+    return last.value;
+  };
+}
+
 export function extractTasksFromContent(
   content: JSONContent,
   source: TaskSource,

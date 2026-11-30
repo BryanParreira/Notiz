@@ -839,7 +839,7 @@ function MessagePreview({
       todayKey(),
       `- [ ] Reply to ${sender}: ${message.subject || "(no subject)"}`,
     );
-    showTransientToast({ description: "Added to today's page" });
+    showTransientToast({ description: "Added to today's captured note" });
   };
 
   const reply = () => {
@@ -881,7 +881,7 @@ function MessagePreview({
               <MailOpenIcon className="size-4" />
             )}
           </ToolbarButton>
-          <ToolbarButton label="Add task to today's page" onClick={addTask}>
+          <ToolbarButton label="Add task to today's captures" onClick={addTask}>
             <ListPlusIcon className="size-4" />
           </ToolbarButton>
           <ToolbarButton

@@ -113,7 +113,7 @@ export function CapturePanel() {
         <div className="border-border flex items-center rounded-full border p-0.5 text-xs">
           {(
             [
-              ["today", "Today's page"],
+              ["today", "Today's captures"],
               ["note", "New note"],
             ] as const
           ).map(([id, label]) => (

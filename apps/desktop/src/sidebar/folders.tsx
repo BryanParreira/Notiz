@@ -3,6 +3,7 @@ import {
   ChevronRightIcon,
   FileTextIcon,
   FolderIcon,
+  MoreHorizontalIcon,
   PlusIcon,
   StarIcon,
 } from "lucide-react";
@@ -202,6 +203,17 @@ function FolderItem({
         active={active}
         onClick={onOpen}
       />
+      <button
+        type="button"
+        aria-label="Folder options"
+        onClick={(event) => {
+          event.stopPropagation();
+          void showMenu(event);
+        }}
+        className="text-muted-foreground bg-sidebar-accent hover:text-foreground absolute top-1/2 right-2 -translate-y-1/2 rounded-md p-1 opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
+      >
+        <MoreHorizontalIcon size={14} />
+      </button>
     </div>
   );
 }

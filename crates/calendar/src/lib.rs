@@ -438,7 +438,16 @@ pub fn delete_event(provider: CalendarProviderType, event_tracking_id: &str) -> 
 // EventKit knows is the part before it. Real identifiers can contain colons
 // themselves (Google and Exchange accounts), so only a trailing date is cut.
 fn apple_event_id(tracking_id: &str) -> &str {
-    if let Some((id, suffix)) = tracking_id.rsplit_once(':') {
+    // A later repeat on the same day also carries "#2", "#3" after the date.
+    let unnumbered = match tracking_id.rsplit_once('#') {
+        Some((rest, number))
+            if !number.is_empty() && number.bytes().all(|b| b.is_ascii_digit()) =>
+        {
+            rest
+        }
+        _ => tracking_id,
+    };
+    if let Some((id, suffix)) = unnumbered.rsplit_once(':') {
         let bytes = suffix.as_bytes();
         let is_date = bytes.len() == 10
             && bytes.iter().enumerate().all(|(i, b)| match i {
@@ -455,6 +464,16 @@ fn apple_event_id(tracking_id: &str) -> &str {
 #[cfg(test)]
 mod apple_event_id_tests {
     use super::apple_event_id;
+
+    #[test]
+    fn removes_the_same_day_repeat_number() {
+        assert_eq!(apple_event_id("A1B2:2026-11-30#2"), "A1B2");
+    }
+
+    #[test]
+    fn keeps_a_hash_number_that_is_part_of_the_identifier() {
+        assert_eq!(apple_event_id("room#12"), "room#12");
+    }
 
     #[test]
     fn keeps_plain_identifiers() {

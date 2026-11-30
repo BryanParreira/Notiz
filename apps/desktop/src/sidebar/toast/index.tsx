@@ -15,6 +15,7 @@ import { useDismissedToasts } from "./useDismissedToasts";
 
 import { useAuth } from "~/auth";
 import { useMountEffect } from "~/shared/hooks/useMountEffect";
+import { useMainContentCenterOffset } from "~/shared/main/content-offset";
 import { useDevtoolsToastPreview } from "~/store/zustand/devtools-toast-preview";
 
 type ToastAreaPlacement = "default" | "left-sidebar";
@@ -153,45 +154,6 @@ function useShouldShowToast() {
   });
 
   return showToast;
-}
-
-function useMainContentCenterOffset() {
-  const [contentOffset, setContentOffset] = useState(0);
-
-  useMountEffect(() => {
-    const computeOffset = () => {
-      const bodyPanel = document.querySelector("[data-panel-id]");
-      if (!bodyPanel) {
-        setContentOffset(0);
-        return;
-      }
-
-      const bodyRect = bodyPanel.getBoundingClientRect();
-      const bodyCenter = bodyRect.left + bodyRect.width / 2;
-      const windowCenter = window.innerWidth / 2;
-      setContentOffset(bodyCenter - windowCenter);
-    };
-
-    computeOffset();
-    window.addEventListener("resize", computeOffset);
-
-    const resizeObserver =
-      typeof ResizeObserver !== "undefined"
-        ? new ResizeObserver(computeOffset)
-        : null;
-
-    const panels = document.querySelectorAll("[data-panel-id]");
-    for (const panel of panels) {
-      resizeObserver?.observe(panel);
-    }
-
-    return () => {
-      window.removeEventListener("resize", computeOffset);
-      resizeObserver?.disconnect();
-    };
-  });
-
-  return contentOffset;
 }
 
 function useElementRect(selector: string) {

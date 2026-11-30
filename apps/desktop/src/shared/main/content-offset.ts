@@ -1,43 +1,38 @@
-import { useEffect, useState } from "react";
+import { useLayoutEffect, useState } from "react";
 
-const MAIN_SHELL_SELECTOR = "[data-testid='main-app-shell']";
+// The sidebar is a panel too, so the content panel has to be asked for by name.
+const CONTENT_SELECTOR = '[data-panel-id="classic-main-content"]';
 
+/** How far the content area's center sits from the window's center, in px. */
 export function useMainContentCenterOffset() {
   const [contentOffset, setContentOffset] = useState(0);
 
-  useEffect(() => {
+  // Measured before paint so a popup never appears in one place and then jumps.
+  useLayoutEffect(() => {
     const computeOffset = () => {
-      const shell = document.querySelector(MAIN_SHELL_SELECTOR);
-      if (!shell) {
+      const content = document.querySelector(CONTENT_SELECTOR);
+      if (!content) {
         setContentOffset(0);
         return;
       }
 
-      const panels = document.querySelectorAll("[data-panel-id]");
-      const bodyPanel = panels[0];
-      if (!bodyPanel) {
-        setContentOffset(0);
-        return;
-      }
-
-      const bodyRect = bodyPanel.getBoundingClientRect();
-      const bodyCenter = bodyRect.left + bodyRect.width / 2;
-      const windowCenter = window.innerWidth / 2;
-      setContentOffset(bodyCenter - windowCenter);
+      const rect = content.getBoundingClientRect();
+      setContentOffset(rect.left + rect.width / 2 - window.innerWidth / 2);
     };
 
     computeOffset();
     window.addEventListener("resize", computeOffset);
 
-    const resizeObserver = new ResizeObserver(computeOffset);
-    const panels = document.querySelectorAll("[data-panel-id]");
-    for (const panel of panels) {
-      resizeObserver.observe(panel);
-    }
+    const resizeObserver =
+      typeof ResizeObserver !== "undefined"
+        ? new ResizeObserver(computeOffset)
+        : null;
+    const content = document.querySelector(CONTENT_SELECTOR);
+    if (content) resizeObserver?.observe(content);
 
     return () => {
       window.removeEventListener("resize", computeOffset);
-      resizeObserver.disconnect();
+      resizeObserver?.disconnect();
     };
   }, []);
 

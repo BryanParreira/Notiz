@@ -71,7 +71,19 @@ export async function renameFolder(
   return { status: "ok" };
 }
 
+function sessionIdsInFolder(folderId: string): string[] {
+  const { store } = getConfig();
+  return store.getRowIds("sessions").filter((sessionId) => {
+    const current = store.getCell("sessions", sessionId, "folder_id");
+    return (
+      typeof current === "string" &&
+      (current === folderId || current.startsWith(`${folderId}/`))
+    );
+  });
+}
+
 export const sessionOps = {
+  sessionIdsInFolder,
   moveSessionToFolder,
   renameFolder,
 };

@@ -9,6 +9,7 @@ import { moveNoteToFolder } from "./actions";
 import { type FolderNode, isInFolder, useFolders } from "./hooks";
 
 import { extractPlainText } from "~/search/contexts/engine/utils";
+import { useDeleteSession } from "~/session/hooks/useDeleteSession";
 import {
   type MenuItemDef,
   useNativeContextMenu,
@@ -157,6 +158,7 @@ function NoteListItem({
   compact: boolean;
 }) {
   const openCurrent = useTabs((state) => state.openCurrent);
+  const deleteSession = useDeleteSession();
 
   const items: MenuItemDef[] = [
     {
@@ -179,6 +181,12 @@ function NoteListItem({
         action: () => void moveNoteToFolder(note.id, folder.id),
       }),
     ),
+    { separator: true },
+    {
+      id: `delete-${note.id}`,
+      text: "Delete note",
+      action: () => deleteSession(note.id),
+    },
   ];
 
   const showMenu = useNativeContextMenu(items);

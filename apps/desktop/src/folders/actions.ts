@@ -1,3 +1,5 @@
+import { ask } from "@tauri-apps/plugin-dialog";
+
 import { commands as fsSyncCommands } from "@notiz/plugin-fs-sync";
 
 import { FOLDERS_QUERY_KEY } from "./hooks";
@@ -5,6 +7,8 @@ import { FOLDERS_QUERY_KEY } from "./hooks";
 import { queryClient } from "~/shared/query-client";
 import { showTransientToast } from "~/sidebar/toast/transient";
 import { sessionOps } from "~/store/tinybase/persister/session/ops";
+import { finalizeSessionDeletion } from "~/store/tinybase/store/deleteSession";
+import { useUndoDelete } from "~/store/zustand/undo-delete";
 
 export function normalizeFolderName(raw: string): string | null {
   const name = raw.trim();
@@ -83,16 +87,59 @@ export async function renameFolder(
   return nextPath;
 }
 
+// Notes deleted moments ago still have files on disk until their undo window
+// ends, which would make their folder look occupied.
+async function finishPendingDeletions(folderId: string) {
+  const { pendingDeletions, clearDeletion } = useUndoDelete.getState();
+  for (const [sessionId, pending] of Object.entries(pendingDeletions)) {
+    const folder = pending.data.session.folder_id ?? "";
+    if (folder === folderId || folder.startsWith(`${folderId}/`)) {
+      clearDeletion(sessionId);
+      await finalizeSessionDeletion(sessionId);
+    }
+  }
+}
+
+// Deleting a folder never deletes notes: they move to "All notes" first.
 export async function deleteFolder(folderId: string): Promise<boolean> {
+  await finishPendingDeletions(folderId);
+
+  const noteIds = sessionOps.sessionIdsInFolder(folderId);
+  if (noteIds.length > 0) {
+    const name = folderId.split("/").pop() ?? folderId;
+    const count = noteIds.length === 1 ? "1 note" : `${noteIds.length} notes`;
+    const confirmed = await ask(
+      `"${name}" has ${count}. ${noteIds.length === 1 ? "It" : "They"} will move to All notes, then the folder is deleted.`,
+      {
+        title: "Delete folder?",
+        kind: "warning",
+        okLabel: "Delete folder",
+        cancelLabel: "Cancel",
+      },
+    );
+    if (!confirmed) return false;
+
+    for (const noteId of noteIds) {
+      const moved = await sessionOps.moveSessionToFolder(noteId, "");
+      if (moved.status === "error") {
+        reportFolderError("delete the folder", moved.error);
+        await refreshFolders();
+        return false;
+      }
+    }
+  }
+
   const result = await fsSyncCommands.deleteFolder(folderId);
   if (result.status === "error") {
-    reportFolderError(
-      "delete the folder",
-      "It still has notes. Move or delete them first.",
-    );
+    reportFolderError("delete the folder", result.error);
     return false;
   }
 
+  queryClient.setQueryData<string[]>(FOLDERS_QUERY_KEY, (current = []) =>
+    current.filter(
+      (path) => path !== folderId && !path.startsWith(`${folderId}/`),
+    ),
+  );
   await refreshFolders();
   return true;
 }

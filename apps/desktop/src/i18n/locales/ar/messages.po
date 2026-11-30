@@ -169,11 +169,11 @@ msgstr ""
 
 #: src/daily/day-hub.tsx:258
 #: src/folders/index.tsx:30
-#: src/sidebar/folders.tsx:75
+#: src/sidebar/folders.tsx:76
 msgid "All notes"
 msgstr ""
 
-#: src/shared/open-note-dialog.tsx:282
+#: src/shared/open-note-dialog.tsx:262
 msgid "All Notes"
 msgstr ""
 
@@ -417,7 +417,7 @@ msgstr ""
 
 #: src/changelog/index.tsx:169
 #: src/session/components/note-input/search/bar.tsx:284
-#: src/shared/open-note-dialog.tsx:223
+#: src/shared/open-note-dialog.tsx:201
 msgid "Close"
 msgstr ""
 
@@ -848,7 +848,7 @@ msgstr ""
 #~ msgid "Finalizing"
 #~ msgstr ""
 
-#: src/shared/open-note-dialog.tsx:216
+#: src/shared/open-note-dialog.tsx:194
 msgid "Find a note..."
 msgstr ""
 
@@ -872,7 +872,7 @@ msgstr ""
 msgid "Folder is not empty. Uncheck Move to use it as-is, or pick a dedicated empty folder (for example \"meetings\") for a full migration."
 msgstr ""
 
-#: src/sidebar/folders.tsx:60
+#: src/sidebar/folders.tsx:61
 msgid "Folders"
 msgstr ""
 
@@ -1245,7 +1245,7 @@ msgstr ""
 #~ msgstr ""
 
 #: src/daily/day-hub.tsx:273
-#: src/daily/day-hub.tsx:726
+#: src/daily/day-hub.tsx:733
 #: src/shared/template-picker.tsx:322
 msgid "New note"
 msgstr ""
@@ -1331,7 +1331,7 @@ msgstr "لم يتم العثور على لغات مطابقة"
 #~ msgid "No models ready to use."
 #~ msgstr ""
 
-#: src/shared/open-note-dialog.tsx:240
+#: src/shared/open-note-dialog.tsx:218
 msgid "No notes found."
 msgstr ""
 
@@ -1617,7 +1617,7 @@ msgstr ""
 msgid "Ready to go"
 msgstr ""
 
-#: src/shared/open-note-dialog.tsx:251
+#: src/shared/open-note-dialog.tsx:229
 msgid "Recent"
 msgstr ""
 
@@ -2003,7 +2003,7 @@ msgstr ""
 msgid "Star us on GitHub:"
 msgstr ""
 
-#: src/sidebar/folders.tsx:299
+#: src/sidebar/folders.tsx:311
 msgid "Starred"
 msgstr ""
 
@@ -2097,7 +2097,7 @@ msgstr ""
 msgid "System audio enabled"
 msgstr ""
 
-#: src/daily/day-hub.tsx:646
+#: src/daily/day-hub.tsx:653
 msgid "Tasks due"
 msgstr ""
 
@@ -2197,7 +2197,7 @@ msgid "Unread"
 msgstr ""
 
 #: src/daily/day-hub.tsx:299
-#: src/folders/notes-list.tsx:215
+#: src/folders/notes-list.tsx:223
 #: src/session/components/outer-header/overflow/export-modal.tsx:128
 #: src/session/components/outer-header/overflow/export-modal.tsx:153
 #: src/session/components/outer-header/overflow/export-modal.tsx:180
@@ -2207,7 +2207,7 @@ msgstr ""
 #: src/session/components/title-input.tsx:179
 #: src/session/components/title-input.tsx:180
 #: src/session/components/title-input.tsx:314
-#: src/shared/open-note-dialog.tsx:107
+#: src/shared/open-note-dialog.tsx:97
 #: src/shared/ui/resource-list/preview-header.tsx:73
 #: src/sidebar/timeline/item.tsx:222
 #: src/sidebar/timeline/item.tsx:334
