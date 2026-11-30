@@ -122,7 +122,13 @@ pub async fn main() {
         .plugin(tauri_plugin_windows::init())
         .plugin(tauri_plugin_js::init())
         .plugin(tauri_plugin_flag::init())
-        .plugin(tauri_plugin_window_state::Builder::default().build())
+        .plugin(
+            tauri_plugin_window_state::Builder::default()
+                // Fixed-size panels: restoring a saved size in physical pixels
+                // shrinks them on Retina screens.
+                .with_denylist(&["tray-panel", "capture-panel"])
+                .build(),
+        )
         .plugin(tauri_plugin_tantivy::init())
         .plugin(tauri_plugin_autostart::init(
             tauri_plugin_autostart::MacosLauncher::LaunchAgent,

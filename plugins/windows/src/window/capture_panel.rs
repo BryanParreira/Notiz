@@ -127,6 +127,8 @@ pub fn toggle(app: &AppHandle<tauri::Wry>) -> Result<(), Error> {
 
             position(&app, &window)?;
             super::mark_panel_shown();
+            // Same guard as the tray panel: keep the size in logical points.
+            window.set_size(Size::Logical(LogicalSize::new(WIDTH, HEIGHT)))?;
             panel.show_and_make_key();
             let _ = app.emit_to(LABEL, OPENED_EVENT, ());
             Ok(())

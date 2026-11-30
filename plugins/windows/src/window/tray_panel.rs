@@ -127,6 +127,7 @@ pub fn show(app: &AppHandle<tauri::Wry>) -> Result<WebviewWindow, Error> {
                 .ok_or_else(|| Error::WindowNotFound(AppWindow::TrayPanel.label()))?;
             let panel = panel(&app)?;
 
+            fit(&window)?;
             position(&app, &window)?;
             panel.show_and_make_key();
 
@@ -162,6 +163,14 @@ pub fn hide(app: &AppHandle<tauri::Wry>) -> Result<(), Error> {
 
         Ok(())
     }
+}
+
+// The panel has one fixed size. It is set again on every open because anything
+// that resizes it in physical pixels leaves it at half size on a Retina screen.
+#[cfg(target_os = "macos")]
+fn fit(window: &WebviewWindow<tauri::Wry>) -> Result<(), Error> {
+    window.set_size(Size::Logical(LogicalSize::new(WIDTH, HEIGHT)))?;
+    Ok(())
 }
 
 fn position(app: &AppHandle<tauri::Wry>, window: &WebviewWindow<tauri::Wry>) -> Result<(), Error> {
@@ -218,6 +227,7 @@ pub fn toggle_anchored(
                 .get_webview_window(&AppWindow::TrayPanel.label())
                 .ok_or_else(|| Error::WindowNotFound(AppWindow::TrayPanel.label()))?;
 
+            fit(&window)?;
             anchor(&app, &window, icon_position, icon_size)?;
             super::mark_panel_shown();
             panel.show_and_make_key();
