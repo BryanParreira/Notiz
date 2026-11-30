@@ -72,7 +72,7 @@
     }
 
     li {
-      align-items: center;
+      align-items: flex-start;
       display: flex;
       margin-bottom: 0.25rem;
 
@@ -84,6 +84,11 @@
           margin: 0;
         }
       }
+    }
+
+    /* Keeps the box on the first line when the item has subtasks. */
+    li > .task-checkbox-label {
+      height: 1lh;
     }
 
     ul[data-type="taskList"] {

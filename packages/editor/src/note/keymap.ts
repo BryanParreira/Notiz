@@ -38,7 +38,7 @@ import {
   type Transaction,
 } from "prosemirror-state";
 
-import { createTaskItemAttrs } from "../tasks";
+import { createTaskItemAttrs, createTaskStatusAttrs } from "../tasks";
 import { schema } from "./schema";
 
 function isInListItem(state: EditorState): string | null {
@@ -164,6 +164,36 @@ function moveListItem(direction: "up" | "down"): Command {
   };
 }
 
+// splitListItem would hand an item's sub-list to the new line, so Enter at the
+// end of a parent adds a first sub-item and leaves the sub-list where it is.
+const addFirstSubItem: Command = (state, dispatch) => {
+  const { $from, empty } = state.selection;
+  const itemDepth = $from.depth - 1;
+  if (!empty || itemDepth < 1 || !isInListItem(state)) return false;
+  if ($from.parentOffset !== $from.parent.content.size) return false;
+
+  const item = $from.node(itemDepth);
+  const subList = item.maybeChild($from.index(itemDepth) + 1);
+  const subItemType = subList?.firstChild?.type;
+  if (
+    subItemType !== schema.nodes.taskItem &&
+    subItemType !== schema.nodes.listItem
+  ) {
+    return false;
+  }
+
+  if (dispatch) {
+    const insertPos = $from.after() + 1;
+    const tr = state.tr.insert(
+      insertPos,
+      subItemType.create(null, schema.nodes.paragraph.create()),
+    );
+    tr.setSelection(TextSelection.create(tr.doc, insertPos + 2));
+    dispatch(tr.scrollIntoView());
+  }
+  return true;
+};
+
 function joinTaskItemBackward(
   state: EditorState,
   dispatch?: (tr: Transaction) => void,
@@ -199,6 +229,10 @@ function joinTaskItemBackward(
   const itemIndex = $from.index(itemDepth - 1);
   const currentItem = list.child(itemIndex);
   if (itemIndex === 0) {
+    const nested = $from.node(itemDepth - 2).type === schema.nodes.taskItem;
+    if (nested) {
+      return liftListItem(schema.nodes.taskItem)(state, dispatch);
+    }
     return currentItem.firstChild?.content.size ? true : false;
   }
 
@@ -485,12 +519,21 @@ export function buildKeymap(onNavigateToTitle?: (pixelWidth?: number) => void) {
       if (!nodeType) return false;
       return liftListItem(nodeType)(state, dispatch);
     },
+    addFirstSubItem,
     (state, dispatch) => {
       const itemName = isInListItem(state);
       if (!itemName) return false;
       const nodeType = state.schema.nodes[itemName];
       if (!nodeType) return false;
-      return splitListItem(nodeType)(state, dispatch);
+      // A new checklist line starts unchecked, even after a checked one.
+      const startsNewTask =
+        itemName === "taskItem" &&
+        state.selection.$to.parentOffset ===
+          state.selection.$to.parent.content.size;
+      return splitListItem(
+        nodeType,
+        startsNewTask ? createTaskStatusAttrs("todo") : undefined,
+      )(state, dispatch);
     },
     exitHeadingToParagraph,
     createParagraphNear,
@@ -548,13 +591,13 @@ export function buildKeymap(onNavigateToTitle?: (pixelWidth?: number) => void) {
     keys["Ctrl-e"] = selectTextblockEnd;
   }
 
-  // Prevent Tab from moving focus outside the editor
+  // Prevent Tab from moving focus outside the editor, including on a first
+  // list item, which has nothing to nest under.
   keys["Tab"] = (state, dispatch) => {
     const itemName = isInListItem(state);
-    if (!itemName) return true;
-    const nodeType = state.schema.nodes[itemName];
-    if (!nodeType) return true;
-    return sinkListItem(nodeType)(state, dispatch);
+    const nodeType = itemName ? state.schema.nodes[itemName] : undefined;
+    if (nodeType) sinkListItem(nodeType)(state, dispatch);
+    return true;
   };
 
   keys["Shift-Tab"] = (state, dispatch) => {

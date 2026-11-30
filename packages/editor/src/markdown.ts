@@ -580,24 +580,6 @@ function taskListPlugin(md: MarkdownIt) {
     for (let i = 0; i < tokens.length; i++) {
       if (tokens[i].type !== "bullet_list_open") continue;
 
-      let hasTask = false;
-      let j = i + 1;
-      while (j < tokens.length && tokens[j].type !== "bullet_list_close") {
-        if (tokens[j].type === "list_item_open") {
-          const inlineIdx = findInlineToken(tokens, j);
-          if (
-            inlineIdx !== -1 &&
-            isTaskItemContent(tokens[inlineIdx].content)
-          ) {
-            hasTask = true;
-            break;
-          }
-        }
-        j++;
-      }
-
-      if (!hasTask) continue;
-
       const closeIdx = findMatchingClose(
         tokens,
         i,
@@ -606,12 +588,29 @@ function taskListPlugin(md: MarkdownIt) {
       );
       if (closeIdx === -1) continue;
 
+      // Only this list's own items: a nested list decides its type by itself.
+      const itemIdxs: number[] = [];
+      for (let j = i + 1; j < closeIdx; j++) {
+        if (
+          tokens[j].type === "list_item_open" &&
+          tokens[j].level === tokens[i].level + 1
+        ) {
+          itemIdxs.push(j);
+        }
+      }
+
+      const hasTask = itemIdxs.some((j) => {
+        const inlineIdx = findInlineToken(tokens, j);
+        return inlineIdx !== -1 && isTaskItemContent(tokens[inlineIdx].content);
+      });
+      if (!hasTask) continue;
+
       tokens[i].type = "task_list_open";
       tokens[i].tag = "ul";
       tokens[closeIdx].type = "task_list_close";
       tokens[closeIdx].tag = "ul";
 
-      for (let k = i + 1; k < closeIdx; k++) {
+      for (const k of itemIdxs) {
         if (tokens[k].type === "list_item_open") {
           const inlineIdx = findInlineToken(tokens, k);
           if (inlineIdx !== -1) {
@@ -718,7 +717,7 @@ function findMatchingClose(
 }
 
 function isTaskItemContent(content: string): boolean {
-  return /^\[([ xX])\]\s/.test(content);
+  return /^\[([ xX])\](\s|$)/.test(content);
 }
 
 function stripTaskPrefix(children: Token[], prefixLen: number) {

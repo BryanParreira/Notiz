@@ -67,12 +67,8 @@ export function createStoreBackedTaskStorage(
   return {
     getTasksForSource(source) {
       const sourceKey = createTaskSourceKey(source);
-      const snapshot = sourceSnapshots.get(sourceKey);
-
-      if (snapshot) {
-        return snapshot;
-      }
-
+      // Rows also change outside this adapter (Home marks tasks done), so a
+      // cached list would undo that. Unchanged rows keep the same reference.
       refreshSourceSnapshot(source);
       return sourceSnapshots.get(sourceKey) ?? emptyTasks;
     },

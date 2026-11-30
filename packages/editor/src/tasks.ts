@@ -205,33 +205,106 @@ export function createTaskItemNode(
   };
 }
 
+// Markdown is what decides which tasks a note has. Storage only restores what
+// Markdown cannot hold (ids, status), so it never adds, removes or rewrites an
+// item: saved notes lose their task ids, and treating unmatched rows as missing
+// tasks duplicated the checklist after every restart.
 export function hydrateTaskContent(args: {
   content: JSONContent;
+  source: TaskSource;
   sourceTasks: TaskRecord[];
-  getTask: (taskId: string) => TaskRecord | null;
 }): JSONContent {
-  const sourceTasksById = new Map(
-    args.sourceTasks.map((task) => [task.taskId, task]),
-  );
-  const usedTaskIds = new Set<string>();
-  const hydratedContent = hydrateNodeContent(
-    args.content,
-    sourceTasksById,
-    usedTaskIds,
-    args.getTask,
-  );
-  const missingTasks = args.sourceTasks.filter(
-    (task) => !usedTaskIds.has(task.taskId),
-  );
+  const items: JSONContent[] = [];
+  walkContent(args.content, (node) => {
+    if (node.type === "taskItem") {
+      items.push(node);
+    }
+  });
 
-  if (missingTasks.length === 0) {
-    return hydratedContent;
+  const unused = [...args.sourceTasks].sort(
+    (left, right) => left.sourceOrder - right.sourceOrder,
+  );
+  const matches = new Map<JSONContent, TaskRecord>();
+  const claim = (item: JSONContent, isMatch: (task: TaskRecord) => boolean) => {
+    const index = unused.findIndex(isMatch);
+    if (index !== -1) {
+      matches.set(item, unused.splice(index, 1)[0]!);
+    }
+  };
+
+  for (const item of items) {
+    if (!isProvisionalTaskId(item.attrs?.taskId)) {
+      claim(item, (task) => task.taskId === item.attrs?.taskId);
+    }
+  }
+  for (const item of items) {
+    if (isProvisionalTaskId(item.attrs?.taskId)) {
+      const text = getTaskItemTextContent(item);
+      claim(item, (task) => task.textPreview === text);
+    }
   }
 
-  return appendTaskItems(
-    hydratedContent,
-    missingTasks.map((task) => createTaskItemNode(task)),
-  );
+  // Task ids are row ids shared by every note, so a placeholder has to carry
+  // its note's id or two notes would overwrite each other's rows.
+  const prefix = `auto-task:${args.source.id}:`;
+  const usedIds = new Set<string>();
+  for (const item of items) {
+    const saved = matches.get(item)?.taskId;
+    const taskId = saved ?? item.attrs?.taskId;
+    if (!isProvisionalTaskId(taskId) || saved?.startsWith(prefix)) {
+      usedIds.add(taskId as string);
+    }
+  }
+
+  let counter = 0;
+  const nextScopedId = () => {
+    while (usedIds.has(`${prefix}${counter}`)) counter++;
+    const taskId = `${prefix}${counter}`;
+    usedIds.add(taskId);
+    return taskId;
+  };
+
+  const rebuild = (node: JSONContent): JSONContent => {
+    const children = node.content?.map(rebuild);
+    const contentChanged = !!children?.some(
+      (child, index) => child !== node.content![index],
+    );
+    const next = contentChanged ? { ...node, content: children } : node;
+
+    if (node.type !== "taskItem") {
+      return next;
+    }
+
+    const match = matches.get(node);
+    let taskId = match?.taskId ?? node.attrs?.taskId;
+    if (isProvisionalTaskId(taskId)) {
+      // An id saved for this note is kept so its due date stays attached.
+      taskId = match?.taskId.startsWith(prefix) ? match.taskId : nextScopedId();
+    }
+
+    const statusChanged =
+      !!match &&
+      match.status !==
+        normalizeTaskStatus(node.attrs?.status, node.attrs?.checked);
+    if (taskId === node.attrs?.taskId && !statusChanged) {
+      return next;
+    }
+
+    return {
+      ...next,
+      attrs: {
+        ...node.attrs,
+        ...(statusChanged ? createTaskStatusAttrs(match.status) : {}),
+        taskId,
+      },
+    };
+  };
+
+  return rebuild(args.content);
+}
+
+function isProvisionalTaskId(taskId: unknown) {
+  return typeof taskId !== "string" || !taskId || /^auto-task[-:]/.test(taskId);
 }
 
 export function moveOpenTasksBetweenContents(args: {
@@ -275,85 +348,6 @@ export function moveOpenTasksBetweenContents(args: {
     ),
     currentTasks: [...args.currentTasks, ...movedTasks],
     movedTasks,
-  };
-}
-
-function hydrateNodeContent(
-  node: JSONContent,
-  sourceTasksById: ReadonlyMap<string, TaskRecord>,
-  usedTaskIds: Set<string>,
-  getTask: (taskId: string) => TaskRecord | null,
-): JSONContent {
-  const nextNode = hydrateNode(node, sourceTasksById, usedTaskIds, getTask);
-
-  if (nextNode) {
-    return nextNode;
-  }
-
-  return { type: "doc", content: [{ type: "paragraph" }] };
-}
-
-function hydrateNode(
-  node: JSONContent,
-  sourceTasksById: ReadonlyMap<string, TaskRecord>,
-  usedTaskIds: Set<string>,
-  getTask: (taskId: string) => TaskRecord | null,
-): JSONContent | null {
-  if (node.type === "taskItem") {
-    const taskId =
-      typeof node.attrs?.taskId === "string" && node.attrs.taskId.trim()
-        ? node.attrs.taskId
-        : null;
-
-    if (!taskId) {
-      return node;
-    }
-
-    const sourceTask = sourceTasksById.get(taskId);
-    if (sourceTask) {
-      usedTaskIds.add(taskId);
-      // Preserve the existing node's taskItemId. createTaskItemNode
-      // defaults to a fresh random one, which -- since this hydration
-      // path re-runs on every read of the same persisted content --
-      // would mint a new id every single pass and make the content
-      // never converge (see normalizeTaskContent for the same fix).
-      const existingTaskItemId =
-        typeof node.attrs?.taskItemId === "string" &&
-        node.attrs.taskItemId.trim()
-          ? node.attrs.taskItemId
-          : undefined;
-      return createTaskItemNode(sourceTask, existingTaskItemId);
-    }
-
-    if (getTask(taskId)) {
-      return null;
-    }
-
-    return node;
-  }
-
-  if (!node.content?.length) {
-    return node;
-  }
-
-  const nextContent = node.content
-    .map((child) => hydrateNode(child, sourceTasksById, usedTaskIds, getTask))
-    .filter((child): child is JSONContent => child !== null);
-  const changed = nextContent.some(
-    (child, index) => child !== node.content?.[index],
-  );
-
-  if (node.type === "taskList" && nextContent.length === 0) {
-    return null;
-  }
-
-  if (!changed && nextContent.length === node.content.length) {
-    return node;
-  }
-
-  return {
-    ...node,
-    content: nextContent,
   };
 }
 

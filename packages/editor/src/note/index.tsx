@@ -515,12 +515,10 @@ export const NoteEditor = forwardRef<NoteEditorRef, NoteEditorProps>(
         taskSource && taskStorage
           ? (() => {
               try {
-                const sourceTasks = taskStorage.getTasksForSource(taskSource);
-                if (sourceTasks.length === 0) return normalizedInitialContent;
                 return hydrateTaskContent({
                   content: normalizedInitialContent,
-                  sourceTasks,
-                  getTask: taskStorage.getTask,
+                  source: taskSource,
+                  sourceTasks: taskStorage.getTasksForSource(taskSource),
                 });
               } catch (error) {
                 console.error("Task hydration failed", error);

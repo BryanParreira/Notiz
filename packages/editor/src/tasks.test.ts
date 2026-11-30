@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import type { JSONContent } from "./note";
 import { createInMemoryTaskStorage } from "./task-storage";
 import {
   createStableTaskNormalizer,
@@ -9,6 +10,7 @@ import {
   hydrateTaskContent,
   moveOpenTasksBetweenContents,
   normalizeTaskContent,
+  type TaskRecord,
 } from "./tasks";
 
 describe("task content", () => {
@@ -204,83 +206,109 @@ describe("task content", () => {
     });
   });
 
-  it("hydrates a source from canonical tasks and removes moved-away tasks", () => {
-    const source = { type: "daily_note", id: "2026-04-06" };
-    const foreignTask = {
-      taskId: "task-foreign",
-      sourceId: "2026-04-05",
-      sourceType: "daily_note",
-      sourceOrder: 0,
-      status: "todo" as const,
-      textPreview: "Foreign task",
-      body: [
-        {
-          type: "paragraph",
-          content: [{ type: "text", text: "Foreign task" }],
-        },
-      ],
-    };
-    const sourceTask = {
-      taskId: "task-1",
-      sourceId: source.id,
-      sourceType: source.type,
-      sourceOrder: 0,
-      status: "done" as const,
-      textPreview: "Hydrated task",
-      dueDate: "2026-04-12",
-      body: [
-        {
-          type: "paragraph",
-          content: [{ type: "text", text: "Hydrated task" }],
-        },
-      ],
-    };
-    const content = normalizeTaskContent({
-      type: "doc",
+  describe("hydration", () => {
+    const source = { type: "session_raw_note", id: "note-1" };
+    const item = (text: string, ...children: JSONContent[]): JSONContent => ({
+      type: "taskItem",
+      attrs: { checked: false },
       content: [
-        {
-          type: "taskList",
-          content: [
-            {
-              type: "taskItem",
-              attrs: { checked: false, taskId: "task-1" },
-              content: [{ type: "paragraph" }],
-            },
-            {
-              type: "taskItem",
-              attrs: { checked: false, taskId: "task-foreign" },
-              content: [
-                {
-                  type: "paragraph",
-                  content: [{ type: "text", text: "Stale copy" }],
-                },
-              ],
-            },
-          ],
-        },
+        { type: "paragraph", content: [{ type: "text", text }] },
+        ...children,
       ],
     });
+    const list = (...items: JSONContent[]): JSONContent => ({
+      type: "taskList",
+      content: items,
+    });
+    const doc = (...content: JSONContent[]) =>
+      normalizeTaskContent({ type: "doc", content })!;
+    // What reopening the app does: saved Markdown carries no task ids.
+    const reopen = (content: JSONContent, sourceTasks: TaskRecord[]) =>
+      hydrateTaskContent({ content, source, sourceTasks });
+    const ids = (content: JSONContent) =>
+      extractTasksFromContent(content, source).map((task) => task.taskId);
 
-    const hydrated = hydrateTaskContent({
-      content: content!,
-      sourceTasks: [sourceTask],
-      getTask: (taskId) =>
-        taskId === foreignTask.taskId ? foreignTask : sourceTask,
+    it("never adds tasks that the note does not have", () => {
+      const content = doc(list(item("One"), item("Two")));
+      const saved = extractTasksFromContent(content, source).map(
+        (task, index) => ({ ...task, taskId: `saved-${index}` }),
+      );
+      const stale = saved.map((task, index) => ({
+        ...task,
+        taskId: `stale-${index}`,
+        sourceOrder: saved.length + index,
+      }));
+
+      const hydrated = reopen(content, [...saved, ...stale]);
+
+      expect(ids(hydrated)).toEqual(["saved-0", "saved-1"]);
     });
 
-    expect(hydrated).toMatchObject({
-      type: "doc",
-      content: [
-        {
-          type: "taskList",
-          content: [
-            {
-              type: "taskItem",
-              attrs: { checked: true, taskId: "task-1" },
-            },
-          ],
-        },
-      ],
+    it("stays the same size over repeated restarts", () => {
+      const content = () =>
+        doc(list(item("One", list(item("Sub"))), item("Two")));
+      let saved: TaskRecord[] = [];
+
+      for (let restart = 0; restart < 3; restart++) {
+        saved = extractTasksFromContent(reopen(content(), saved), source);
+      }
+
+      expect(saved.map((task) => task.textPreview)).toEqual([
+        "One",
+        "Sub",
+        "Two",
+      ]);
+    });
+
+    it("restores status by text after items are reordered", () => {
+      const saved = extractTasksFromContent(
+        reopen(doc(list(item("One"), item("Two"))), []),
+        source,
+      );
+      saved[1] = { ...saved[1]!, status: "done" };
+
+      const hydrated = reopen(doc(list(item("Two"), item("One"))), saved);
+
+      expect(extractTasksFromContent(hydrated, source)).toMatchObject([
+        { textPreview: "Two", status: "done", taskId: saved[1]!.taskId },
+        { textPreview: "One", status: "todo", taskId: saved[0]!.taskId },
+      ]);
+    });
+
+    it("never reuses a saved id for a newly added item", () => {
+      const saved = extractTasksFromContent(
+        reopen(doc(list(item("One"))), []),
+        source,
+      );
+
+      const hydrated = reopen(doc(list(item("New"), item("One"))), saved);
+
+      expect(new Set(ids(hydrated)).size).toBe(2);
+      expect(ids(hydrated)[1]).toBe(saved[0]!.taskId);
+    });
+
+    it("gives different notes different task ids", () => {
+      const content = doc(list(item("Same")));
+      const other = hydrateTaskContent({
+        content,
+        source: { ...source, id: "note-2" },
+        sourceTasks: [],
+      });
+
+      expect(ids(reopen(content, []))).not.toEqual(ids(other));
+    });
+
+    it("keeps text and subtasks from the note over saved copies", () => {
+      const content = doc(list(item("Parent", list(item("Child")))));
+      const saved = extractTasksFromContent(reopen(content, []), source);
+      saved[0] = { ...saved[0]!, status: "done", body: [] };
+
+      const hydrated = reopen(content, saved);
+
+      expect(extractTasksFromContent(hydrated, source)).toMatchObject([
+        { textPreview: "Parent", status: "done" },
+        { textPreview: "Child", status: "todo" },
+      ]);
     });
   });
 
