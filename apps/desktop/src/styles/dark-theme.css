@@ -7,9 +7,16 @@
 @layer theme {
   :root {
     --provider-brand-filter: none;
+    /* Calendar event blocks: what the calendar color is mixed toward. */
+    --event-ink: #1c1917;
+    --event-tint: 45%;
+    --event-fill: 18%;
   }
 
   .dark {
+    --event-ink: #fafaf9;
+    --event-tint: 40%;
+    --event-fill: 28%;
     --provider-brand-filter: brightness(0) invert(1);
     --kbd-press-shadow-outer: rgba(0, 0, 0, 0.35);
     --kbd-press-shadow-inset: rgba(255, 255, 255, 0.08);

@@ -109,8 +109,8 @@ function EventBlock({ event }: { event: GridEvent }) {
           onClick={(e) => e.stopPropagation()}
           className={cn([
             "absolute overflow-hidden rounded-lg border-l-[3px] px-2 py-1 text-left text-xs leading-tight",
-            "transition-[filter,opacity] hover:brightness-95 focus-visible:outline-none",
-            past && "opacity-55",
+            "transition-[filter,opacity] hover:brightness-95 focus-visible:outline-none dark:hover:brightness-125",
+            past && "opacity-55 dark:opacity-60",
           ])}
           style={{
             top,
@@ -118,8 +118,8 @@ function EventBlock({ event }: { event: GridEvent }) {
             left: `calc(${event.column * width}% + 1px)`,
             width: `calc(${width}% - 3px)`,
             borderColor: color,
-            backgroundColor: `color-mix(in srgb, ${color} 18%, transparent)`,
-            color: `color-mix(in srgb, ${color} 45%, #1c1917)`,
+            backgroundColor: `color-mix(in srgb, ${color} var(--event-fill), transparent)`,
+            color: `color-mix(in srgb, ${color} var(--event-tint), var(--event-ink))`,
           }}
         >
           <div className="truncate font-semibold">{event.title}</div>
