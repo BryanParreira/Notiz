@@ -832,9 +832,9 @@ function MessagePreview({
     openNew({ type: "sessions", id: sessionId });
   };
 
-  const addTask = () => {
+  const addTask = async () => {
     if (!store) return;
-    appendToDailyNote(
+    await appendToDailyNote(
       store as main.Store,
       todayKey(),
       `- [ ] Reply to ${sender}: ${message.subject || "(no subject)"}`,

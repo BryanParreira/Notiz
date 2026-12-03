@@ -5,6 +5,7 @@ import { normalizeTaskContent } from "@notiz/editor/tasks";
 
 import { DAILY_DATE_FORMAT } from "./open-daily-tab";
 
+import { hydrateSessionContent } from "~/store/tinybase/persister/session/hydrate";
 import type * as main from "~/store/tinybase/store/main";
 import { createSession } from "~/store/tinybase/store/sessions";
 
@@ -30,17 +31,26 @@ export function captureNoteTitle(date: string) {
 // Adds markdown blocks (lines or "- [ ]" tasks) to the end of the day's capture
 // note. It is an ordinary note, so what was captured shows up in the notes
 // list and in search.
-export function appendToDailyNote(
+export async function appendToDailyNote(
   store: main.Store,
   date: string,
   markdown: string,
-): string {
+): Promise<string> {
   const title = captureNoteTitle(date);
-  const sessionId =
-    store
-      .getRowIds("sessions")
-      .find((id) => store.getCell("sessions", id, "title") === title) ??
-    createSession(store, title);
+  const existingId = store
+    .getRowIds("sessions")
+    .find((id) => store.getCell("sessions", id, "title") === title);
+  const sessionId = existingId ?? createSession(store, title);
+
+  // A note that was not opened has no text in memory; appending to that blank
+  // would overwrite what is on disk.
+  if (
+    existingId &&
+    !store.getCell("sessions", existingId, "raw_md") &&
+    !(await hydrateSessionContent(store, existingId))
+  ) {
+    throw new Error("Could not read the capture note");
+  }
 
   const existing = parseJsonContent(
     store.getCell("sessions", sessionId, "raw_md") as string | undefined,

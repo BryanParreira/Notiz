@@ -51,7 +51,15 @@ fn prune_old_backups(root: &Path) {
                     .is_some_and(|n| n.starts_with(BACKUP_PREFIX))
         })
         .collect();
-    backups.sort();
+    // By the trailing timestamp: sorted as text, 1.7.10 comes before 1.7.9 and
+    // each new backup was removed as soon as it was made.
+    backups.sort_by_key(|p| {
+        p.file_name()
+            .and_then(|n| n.to_str())
+            .and_then(|n| n.rsplit('-').next())
+            .and_then(|ts| ts.parse::<u64>().ok())
+            .unwrap_or(0)
+    });
     while backups.len() > KEEP_BACKUPS {
         let oldest = backups.remove(0);
         let _ = std::fs::remove_dir_all(oldest);
@@ -129,5 +137,21 @@ mod tests {
         assert!(!parent.join("backups/pre-update-1.0.0-1").exists());
 
         let _ = std::fs::remove_dir_all(&tmp);
+    }
+
+    #[test]
+    fn keeps_the_newest_backups_across_version_digits() {
+        let root = std::env::temp_dir().join(format!("notiz-prune-test-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        for name in ["1.7.7-1", "1.7.8-2", "1.7.9-3", "1.7.10-4"] {
+            std::fs::create_dir_all(root.join(format!("{BACKUP_PREFIX}{name}"))).unwrap();
+        }
+
+        prune_old_backups(&root);
+
+        assert!(root.join("pre-update-1.7.10-4").exists());
+        assert!(!root.join("pre-update-1.7.7-1").exists());
+
+        let _ = std::fs::remove_dir_all(&root);
     }
 }

@@ -56,7 +56,7 @@ export function CapturePanel() {
 
   const close = () => void windowsCommands.captureHide();
 
-  const save = () => {
+  const save = async () => {
     const value = text.trim();
     if (!value || !store) return;
 
@@ -68,7 +68,7 @@ export function CapturePanel() {
     if (target === "today") {
       const time = format(new Date(), "h:mm a");
       const [first, ...rest] = lines;
-      appendToDailyNote(
+      await appendToDailyNote(
         store as main.Store,
         todayKey(),
         [`**${time}** ${first}`, ...rest].join("\n\n"),
@@ -103,7 +103,7 @@ export function CapturePanel() {
         onKeyDown={(e) => {
           if (e.key === "Enter" && !e.shiftKey) {
             e.preventDefault();
-            save();
+            void save();
           }
         }}
         placeholder="What's on your mind?"

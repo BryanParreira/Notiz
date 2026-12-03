@@ -97,13 +97,15 @@ function collectMemos(ctx: BuildContext): {
     );
     const memoPath = [sessionDir, SESSION_MEMO_FILE].join(sep());
 
-    const markdown = session.raw_md
-      ? tryParseAndConvertToMarkdown(session.raw_md)
-      : null;
+    // Notes load without their text, so a blank raw_md means "not loaded" and
+    // says nothing about the file. A note the user cleared still holds an empty
+    // document.
+    if (!session.raw_md) continue;
+
+    const markdown = tryParseAndConvertToMarkdown(session.raw_md);
     if (!markdown) {
-      // Notes load without their text and fill it in when opened, so an empty
-      // raw_md can just mean "not opened yet". Only remove a memo for a note
-      // the user actually changed, never during a save that covers every note.
+      // Only remove a memo for a note the user actually changed, never during a
+      // save that covers every note.
       if (deleteEmptyMemos && changedSessionIds?.has(session.id)) {
         deletePaths.push(memoPath);
       }

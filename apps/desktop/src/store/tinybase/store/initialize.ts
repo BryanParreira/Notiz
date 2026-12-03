@@ -1,5 +1,7 @@
 import { useEffect } from "react";
 
+import { getCurrentWebviewWindowLabel } from "@notiz/plugin-windows";
+
 import type { Store } from "./main";
 
 import { DEFAULT_USER_ID } from "~/shared/utils";
@@ -11,6 +13,11 @@ export function useInitializeStore(
   const { session, human, values } = persisters;
 
   useEffect(() => {
+    // Other windows start empty until synced, and would add a "Welcome" note.
+    if (getCurrentWebviewWindowLabel() !== "main") {
+      return;
+    }
+
     if (!store || !session || !human || !values) {
       return;
     }

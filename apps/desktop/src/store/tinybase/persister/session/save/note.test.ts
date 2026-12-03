@@ -39,7 +39,7 @@ describe("buildNoteSaveOps", () => {
       title: "Test Session",
       folder_id: "work",
       event_json: "",
-      raw_md: "",
+      raw_md: JSON.stringify({ type: "doc", content: [{ type: "paragraph" }] }),
     });
 
     const ops = buildNoteSaveOps(
@@ -67,7 +67,10 @@ describe("buildNoteSaveOps", () => {
         title: id,
         folder_id: "",
         event_json: "",
-        raw_md: "",
+        raw_md: JSON.stringify({
+          type: "doc",
+          content: [{ type: "paragraph" }],
+        }),
       });
     }
 
@@ -87,7 +90,10 @@ describe("buildNoteSaveOps", () => {
         title: id,
         folder_id: "",
         event_json: "",
-        raw_md: "",
+        raw_md: JSON.stringify({
+          type: "doc",
+          content: [{ type: "paragraph" }],
+        }),
       });
     }
 
@@ -102,5 +108,27 @@ describe("buildNoteSaveOps", () => {
     expect(ops).toEqual([
       { type: "delete", paths: ["/data/sessions/opened/_memo.md"] },
     ]);
+  });
+
+  test("never deletes the memo of a note whose text is not loaded", () => {
+    const store = createTestMainStore();
+    store.setRow("sessions", "session-1", {
+      user_id: "user-1",
+      created_at: "2024-01-01T00:00:00Z",
+      title: "Test Session",
+      folder_id: "",
+      event_json: "",
+      raw_md: "",
+    });
+
+    const ops = buildNoteSaveOps(
+      store,
+      store.getTables(),
+      "/data",
+      new Set(["session-1"]),
+      { deleteEmptyMemos: true },
+    );
+
+    expect(ops).toEqual([]);
   });
 });
