@@ -1,4 +1,5 @@
-import { format } from "date-fns";
+import { format, set } from "date-fns";
+import { PlusIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import {
@@ -10,6 +11,7 @@ import {
 import { cn } from "@notiz/utils";
 
 import { EventChip } from "./event-chip";
+import { QuickAdd } from "./quick-add";
 import { SessionChip } from "./session-chip";
 
 import type { CalendarData } from "~/calendar/hooks";
@@ -91,16 +93,55 @@ export function DayCell({
   const visibleSessions = sessionIds.slice(0, remainingSlots);
   const shownCount = visibleEvents.length + visibleSessions.length;
   const overflow = totalItems - shownCount;
+  const [adding, setAdding] = useState(false);
 
   return (
     <div
+      onClick={(e) => {
+        // Only the blank part of the day; chips and popups handle their own.
+        if (e.target === e.currentTarget || e.target === itemsRef.current) {
+          setAdding(true);
+        }
+      }}
       className={cn([
-        "border-r-border border-b-border border-r border-b",
+        "group border-r-border border-b-border border-r border-b",
         "flex min-w-0 flex-col p-1.5 select-none",
         (day.getDay() === 0 || day.getDay() === 6) && "bg-muted",
       ])}
     >
-      <div className="flex shrink-0 justify-end">
+      <div className="flex shrink-0 items-start justify-between">
+        <Popover open={adding} onOpenChange={setAdding}>
+          <PopoverTrigger asChild>
+            <button
+              type="button"
+              aria-label={`Add event on ${format(day, "MMM d")}`}
+              className={cn([
+                "text-muted-foreground hover:bg-accent hover:text-foreground",
+                "flex size-6 items-center justify-center rounded-full",
+                "opacity-0 group-hover:opacity-100 focus-visible:opacity-100",
+                adding && "opacity-100",
+              ])}
+            >
+              <PlusIcon className="size-4" />
+            </button>
+          </PopoverTrigger>
+          <PopoverContent
+            variant="app"
+            align="start"
+            className="w-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <QuickAdd
+              start={set(day, {
+                hours: 9,
+                minutes: 0,
+                seconds: 0,
+                milliseconds: 0,
+              })}
+              onClose={() => setAdding(false)}
+            />
+          </PopoverContent>
+        </Popover>
         <div
           className={cn([
             "mb-1 flex h-7 w-7 items-center justify-center rounded-full text-sm font-medium",
