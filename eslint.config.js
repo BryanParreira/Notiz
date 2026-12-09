@@ -7,7 +7,7 @@ export default defineConfig(
     ignores: ["**/target/**", "**/dist/**", "**/node_modules/**", "**/*.gen.*"],
   },
   {
-    files: ["apps/web/**/*.{ts,tsx}", "apps/desktop/**/*.{ts,tsx}"],
+    files: ["apps/desktop/**/*.{ts,tsx}"],
     extends: [
       tseslint.configs.base,
       ...pluginQuery.configs["flat/recommended"],
