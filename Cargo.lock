@@ -3235,7 +3235,7 @@ dependencies = [
 
 [[package]]
 name = "desktop"
-version = "1.7.18"
+version = "1.7.19"
 dependencies = [
  "audio-actual",
  "audio-mock",
