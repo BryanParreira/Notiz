@@ -149,33 +149,10 @@ function PermissionGroup({
 export function Permissions() {
   const { t } = useLingui();
   const calendar = usePermission("calendar");
-  const mic = usePermission("microphone");
-  const systemAudio = usePermission("systemAudio");
   const accessibility = usePermission("accessibility");
 
   return (
     <div className="flex flex-col gap-8">
-      <PermissionGroup title={<Trans>Audio</Trans>}>
-        <PermissionRow
-          title={t`Microphone`}
-          description={t`Required to record your voice during meetings and calls`}
-          status={mic.status}
-          isPending={mic.isPending}
-          onRequest={mic.request}
-          onReset={mic.reset}
-          onOpen={mic.open}
-        />
-        <PermissionRow
-          title={t`System audio`}
-          description={t`Required to capture other participants' voices in meetings`}
-          status={systemAudio.status}
-          isPending={systemAudio.isPending}
-          onRequest={systemAudio.request}
-          onReset={systemAudio.reset}
-          onOpen={systemAudio.open}
-        />
-      </PermissionGroup>
-
       <PermissionRow
         title={t`Accessibility`}
         description={t`Required to detect meeting apps and sync mute status`}

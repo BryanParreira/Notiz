@@ -12,7 +12,11 @@ env:
   NODE_OPTIONS: "--max-old-space-size=4096"
 
 jobs:
+  ci:
+    uses: ./.github/workflows/ci.yaml
+
   build:
+    needs: ci
     permissions:
       contents: write
     runs-on: macos-latest
@@ -28,6 +32,25 @@ jobs:
         with:
           lfs: true
           submodules: recursive
+
+      - name: Check tag matches app version
+        run: |
+          TAG="${{ inputs.tag }}"
+          TAG_VERSION="${TAG#desktop_v}"
+          TAG_VERSION="${TAG_VERSION#v}"
+          APP_VERSION=$(grep -m1 '^version' apps/desktop/src-tauri/Cargo.toml | cut -d'"' -f2)
+          if [ "$TAG_VERSION" != "$APP_VERSION" ]; then
+            echo "::error::Tag $TAG ($TAG_VERSION) does not match apps/desktop/src-tauri/Cargo.toml version $APP_VERSION."
+            exit 1
+          fi
+          # Uploading into a release that is already public lets the updater see
+          # it before latest.json exists; the job publishes it at the end.
+          if [ "$(gh release view "$TAG" --json isDraft --jq .isDraft)" != "true" ]; then
+            echo "::error::Release $TAG must be a draft. Create it as a draft; this job publishes it after uploading."
+            exit 1
+          fi
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - uses: ./.github/actions/rust_install
         with:
@@ -140,11 +163,17 @@ jobs:
           SIG=$(cat "$TARBALL.sig")
           VERSION="${{ inputs.tag }}"
           VERSION="${VERSION#desktop_v}"
+          VERSION="${VERSION#v}"
           ASSET=Notiz-macos-silicon.app.tar.gz
           cp "$TARBALL" "$ASSET"
           URL="https://github.com/${{ github.repository }}/releases/download/${{ inputs.tag }}/$ASSET"
           jq -n --arg v "$VERSION" --arg sig "$SIG" --arg url "$URL" \
             '{version: $v, pub_date: (now | todate), platforms: {"darwin-aarch64": {signature: $sig, url: $url}}}' > latest.json
           gh release upload "${{ inputs.tag }}" "$ASSET" latest.json --clobber
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publish release
+        run: gh release edit "${{ inputs.tag }}" --draft=false --latest
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

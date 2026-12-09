@@ -1,6 +1,7 @@
 #[cfg(test)]
 mod test_fixtures;
 
+pub mod atomic;
 pub mod audio;
 pub mod error;
 pub mod folder;
@@ -15,6 +16,7 @@ pub mod types;
 
 pub use runtime::*;
 
+pub use atomic::atomic_write;
 pub use error::{Error, Result};
 pub use path::{build_session_dir, is_uuid, normalize_folder_path, resolve_path_inside_base};
 pub use session::find_session_dir;

@@ -25,5 +25,6 @@ serde = { workspace = true }
 serde_json = { workspace = true }
 specta = { workspace = true, features = ["derive", "serde_json"] }
 
+keyring = { version = "3", default-features = false, features = ["apple-native", "windows-native", "sync-secret-service", "crypto-rust"] }
 thiserror = { workspace = true }
 tokio = { workspace = true, features = ["fs"] }

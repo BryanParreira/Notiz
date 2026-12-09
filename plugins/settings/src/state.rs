@@ -31,13 +31,28 @@ impl StartupSnapshot {
     }
 
     pub async fn load(&self) -> crate::Result<serde_json::Value> {
-        let _guard = self.io_lock.read().await;
-        self.read_or_default().await
+        let mut settings = {
+            let _guard = self.io_lock.read().await;
+            self.read_or_default().await?
+        };
+
+        let has_plaintext = crate::secrets::fill_keys_from_store(&mut settings, &crate::secrets::Keychain);
+        if has_plaintext {
+            // Older versions kept API keys in this file; move them out once.
+            let _guard = self.io_lock.write().await;
+            let mut stripped = settings.clone();
+            crate::secrets::move_keys_to_store(&mut stripped, &crate::secrets::Keychain);
+            let content = serde_json::to_string_pretty(&stripped)?;
+            notiz_storage::fs::atomic_write_async(&self.settings_path(), &content).await?;
+        }
+
+        Ok(settings)
     }
 
-    pub async fn save(&self, settings: serde_json::Value) -> crate::Result<()> {
+    pub async fn save(&self, mut settings: serde_json::Value) -> crate::Result<()> {
         let _guard = self.io_lock.write().await;
 
+        crate::secrets::move_keys_to_store(&mut settings, &crate::secrets::Keychain);
         let existing = self.read_or_default().await?;
         let merged = merge_settings(existing, settings);
         let content = serde_json::to_string_pretty(&merged)?;

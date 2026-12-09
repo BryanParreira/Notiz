@@ -19,7 +19,6 @@ import {
 import { FinalDescription, FinalSection, finishOnboarding } from "./final";
 import { FolderLocationSection } from "./folder-location";
 import { MailSection } from "./mail";
-import { PermissionsSection } from "./permissions";
 import { ProfileSection } from "./profile";
 import { OnboardingSection } from "./shared";
 
@@ -229,23 +228,6 @@ function OnboardingScreenContent({
             onNext={goNext}
           >
             <ProfileSection onContinue={goNext} />
-          </OnboardingSection>
-
-          <OnboardingSection
-            title={<Trans>Start with permissions</Trans>}
-            completedTitle={<Trans>Permissions granted</Trans>}
-            description={
-              <Trans>
-                Notiz needs access to your microphone and system audio to record
-                and transcribe your meetings
-              </Trans>
-            }
-            status={getStepStatus("permissions", currentStep)}
-            skippable={false}
-            onBack={goBack}
-            onNext={goNext}
-          >
-            <PermissionsSection onContinue={goNext} />
           </OnboardingSection>
 
           <OnboardingSection

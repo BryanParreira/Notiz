@@ -25,13 +25,19 @@ fn copy_notes_tree(src: &Path, dest: &Path) -> std::io::Result<()> {
         if file_type.is_symlink() {
             continue;
         }
+        // One unreadable file (an offloaded iCloud placeholder, a permissions
+        // problem) should not cancel the whole backup.
         if file_type.is_dir() {
-            copy_notes_tree(&path, &target)?;
+            if let Err(e) = copy_notes_tree(&path, &target) {
+                tracing::warn!("notes_backup_skipped_dir: {}: {}", path.display(), e);
+            }
         } else if file_type.is_file() && !is_skipped(&path) {
-            if entry.metadata()?.len() > MAX_FILE_BYTES {
+            if entry.metadata().map(|m| m.len() > MAX_FILE_BYTES).unwrap_or(true) {
                 continue;
             }
-            std::fs::copy(&path, &target)?;
+            if let Err(e) = std::fs::copy(&path, &target) {
+                tracing::warn!("notes_backup_skipped_file: {}: {}", path.display(), e);
+            }
         }
     }
     Ok(())

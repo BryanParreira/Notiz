@@ -55,7 +55,7 @@ msgstr "3 days"
 msgid "A to Z"
 msgstr "A to Z"
 
-#: src/settings/general/permissions.tsx:180
+#: src/settings/general/permissions.tsx:157
 msgid "Accessibility"
 msgstr "Accessibility"
 
@@ -178,7 +178,6 @@ msgid "All Notes"
 msgstr "All Notes"
 
 #: src/calendar/components/sidebar.tsx:153
-#: src/onboarding/permissions.tsx:46
 msgid "Allow access"
 msgstr "Allow access"
 
@@ -187,16 +186,16 @@ msgid "Allow access to show the calendars on this Mac next to your notes. Nothin
 msgstr "Allow access to show the calendars on this Mac next to your notes. Nothing leaves this device."
 
 #: src/onboarding/permissions.tsx:142
-msgid "Allow microphone access"
-msgstr "Allow microphone access"
+#~ msgid "Allow microphone access"
+#~ msgstr "Allow microphone access"
 
 #: src/session/components/note-input/action-items.tsx:191
 #~ msgid "Allow Reminders access, then try again."
 #~ msgstr "Allow Reminders access, then try again."
 
 #: src/onboarding/permissions.tsx:154
-msgid "Allow system audio access"
-msgstr "Allow system audio access"
+#~ msgid "Allow system audio access"
+#~ msgstr "Allow system audio access"
 
 #: src/session/components/outer-header/overflow/follow-up-modal.tsx:81
 #~ msgid "An AI-drafted follow-up based on this note."
@@ -260,7 +259,6 @@ msgstr "Applying..."
 msgid "Assignees:"
 msgstr "Assignees:"
 
-#: src/settings/general/permissions.tsx:158
 #: src/settings/general/storage/index.tsx:193
 msgid "Audio"
 msgstr "Audio"
@@ -308,7 +306,7 @@ msgstr "Browse all"
 msgid "Browser handoff not working? Paste the callback link instead"
 msgstr "Browser handoff not working? Paste the callback link instead"
 
-#: src/settings/general/permissions.tsx:191
+#: src/settings/general/permissions.tsx:168
 #: src/sidebar/calendar.tsx:10
 #: src/sidebar/nav.tsx:66
 msgid "Calendar"
@@ -322,7 +320,7 @@ msgstr "Calendar access is turned off. Turn it on in System Settings to see your
 msgid "Calendar added."
 msgstr "Calendar added."
 
-#: src/onboarding/index.tsx:259
+#: src/onboarding/index.tsx:241
 msgid "Calendar connected"
 msgstr "Calendar connected"
 
@@ -501,7 +499,7 @@ msgstr "Connect an email account to read your mail next to your notes. It is opt
 #~ msgid "Connect calendar"
 #~ msgstr "Connect calendar"
 
-#: src/onboarding/index.tsx:252
+#: src/onboarding/index.tsx:234
 msgid "Connect calendar (optional)"
 msgstr "Connect calendar (optional)"
 
@@ -517,7 +515,7 @@ msgstr "Connect GitHub for private repos."
 msgid "Connect Google Calendar"
 msgstr "Connect Google Calendar"
 
-#: src/onboarding/index.tsx:268
+#: src/onboarding/index.tsx:250
 msgid "Connect mail (optional)"
 msgstr "Connect mail (optional)"
 
@@ -723,10 +721,9 @@ msgstr "Edit date"
 msgid "Email"
 msgstr "Email"
 
-#. placeholder {0}: permissionName.toLowerCase()
 #: src/onboarding/permissions.tsx:64
-msgid "Enable {0}"
-msgstr "Enable {0}"
+#~ msgid "Enable {0}"
+#~ msgstr "Enable {0}"
 
 #: src/settings/dictation/index.tsx:71
 #~ msgid "Enable dictation"
@@ -900,7 +897,7 @@ msgstr "General"
 #~ msgid "Generating title..."
 #~ msgstr "Generating title..."
 
-#: src/onboarding/index.tsx:254
+#: src/onboarding/index.tsx:236
 msgid "Get meeting reminders from your calendar. Accounts stay on this device, and you can skip this and add one later in Calendar."
 msgstr "Get meeting reminders from your calendar. Accounts stay on this device, and you can skip this and add one later in Calendar."
 
@@ -934,12 +931,12 @@ msgid "Having trouble?"
 msgstr "Having trouble?"
 
 #: src/onboarding/permissions.tsx:156
-msgid "Help Notiz listen to others"
-msgstr "Help Notiz listen to others"
+#~ msgid "Help Notiz listen to others"
+#~ msgstr "Help Notiz listen to others"
 
 #: src/onboarding/permissions.tsx:144
-msgid "Help Notiz listen to you"
-msgstr "Help Notiz listen to you"
+#~ msgid "Help Notiz listen to you"
+#~ msgstr "Help Notiz listen to you"
 
 #: src/chat/page.tsx:147
 #~ msgid "Hi {firstName}, ask anything"
@@ -1081,11 +1078,11 @@ msgstr "Language for summaries, chats, and AI-generated responses"
 #~ msgid "Learn how to fix this"
 #~ msgstr "Learn how to fix this"
 
-#: src/onboarding/index.tsx:270
+#: src/onboarding/index.tsx:252
 msgid "Let your assistant read your inbox to summarise it and draft replies. Read-only and kept on this device. You can skip this and add inboxes later in Settings."
 msgstr "Let your assistant read your inbox to summarise it and draft replies. Read-only and kept on this device. You can skip this and add inboxes later in Settings."
 
-#: src/onboarding/index.tsx:219
+#: src/onboarding/index.tsx:218
 msgid "Let's get to know each other"
 msgstr "Let's get to know each other"
 
@@ -1118,7 +1115,7 @@ msgstr "Loading calendars..."
 msgid "Loading..."
 msgstr "Loading..."
 
-#: src/onboarding/index.tsx:276
+#: src/onboarding/index.tsx:258
 msgid "Mail connected"
 msgstr "Mail connected"
 
@@ -1131,8 +1128,8 @@ msgid "Main language"
 msgstr "Main language"
 
 #: src/onboarding/permissions.tsx:43
-msgid "Manage"
-msgstr "Manage"
+#~ msgid "Manage"
+#~ msgstr "Manage"
 
 #: src/inbox/index.tsx:876
 #~ msgid "Mark read"
@@ -1186,12 +1183,12 @@ msgstr "Metadata"
 
 #: src/onboarding/permissions.tsx:146
 #: src/settings/general/permissions.tsx:160
-msgid "Microphone"
-msgstr "Microphone"
+#~ msgid "Microphone"
+#~ msgstr "Microphone"
 
 #: src/onboarding/permissions.tsx:143
-msgid "Microphone access turned on"
-msgstr "Microphone access turned on"
+#~ msgid "Microphone access turned on"
+#~ msgstr "Microphone access turned on"
 
 #: src/settings/general/notification.tsx:235
 msgid "Microphone detection"
@@ -1262,7 +1259,7 @@ msgstr "Newest"
 msgid "Next match"
 msgstr "Next match"
 
-#: src/onboarding/index.tsx:220
+#: src/onboarding/index.tsx:219
 msgid "Nice to meet you"
 msgstr "Nice to meet you"
 
@@ -1406,16 +1403,16 @@ msgid "Notiz {0} is up to date."
 msgstr "Notiz {0} is up to date."
 
 #: src/onboarding/permissions.tsx:153
-msgid "Notiz can hear others"
-msgstr "Notiz can hear others"
+#~ msgid "Notiz can hear others"
+#~ msgstr "Notiz can hear others"
 
 #: src/onboarding/permissions.tsx:141
-msgid "Notiz can hear your voice"
-msgstr "Notiz can hear your voice"
+#~ msgid "Notiz can hear your voice"
+#~ msgstr "Notiz can hear your voice"
 
 #: src/onboarding/index.tsx:238
-msgid "Notiz needs access to your microphone and system audio to record and transcribe your meetings"
-msgstr "Notiz needs access to your microphone and system audio to record and transcribe your meetings"
+#~ msgid "Notiz needs access to your microphone and system audio to record and transcribe your meetings"
+#~ msgstr "Notiz needs access to your microphone and system audio to record and transcribe your meetings"
 
 #: src/onboarding/index.tsx:208
 #~ msgid "Notiz will sync your calendar to get meeting reminders"
@@ -1442,10 +1439,8 @@ msgstr "Only public repositories are supported."
 msgid "Open"
 msgstr "Open"
 
-#. placeholder {0}: permissionName.toLowerCase()
 #. placeholder {0}: title.toLowerCase()
 #: src/calendar/components/apple/permission.tsx:105
-#: src/onboarding/permissions.tsx:63
 #: src/settings/general/permissions.tsx:118
 msgid "Open {0} settings"
 msgstr "Open {0} settings"
@@ -1502,8 +1497,8 @@ msgid "Open repository on GitHub"
 msgstr "Open repository on GitHub"
 
 #: src/onboarding/permissions.tsx:45
-msgid "Open settings"
-msgstr "Open settings"
+#~ msgid "Open settings"
+#~ msgstr "Open settings"
 
 #: src/calendar/components/sidebar.tsx:151
 msgid "Open System Settings"
@@ -1543,7 +1538,7 @@ msgstr "Organization"
 msgid "Organization name"
 msgstr "Organization name"
 
-#: src/settings/general/permissions.tsx:189
+#: src/settings/general/permissions.tsx:166
 #: src/settings/general/storage/index.tsx:126
 msgid "Others"
 msgstr "Others"
@@ -1577,8 +1572,8 @@ msgid "Permissions"
 msgstr "Permissions"
 
 #: src/onboarding/index.tsx:236
-msgid "Permissions granted"
-msgstr "Permissions granted"
+#~ msgid "Permissions granted"
+#~ msgstr "Permissions granted"
 
 #: src/settings/personalization/index.tsx:27
 #: src/sidebar/settings.tsx:75
@@ -1613,7 +1608,7 @@ msgstr "Reads your Mail app inbox, every account you have added there. macOS wil
 #~ msgid "Reads your Mail app inbox, every account you have added there. macOS will ask once to let Notiz control Mail. Read-only; no password is stored."
 #~ msgstr "Reads your Mail app inbox, every account you have added there. macOS will ask once to let Notiz control Mail. Read-only; no password is stored."
 
-#: src/onboarding/index.tsx:298
+#: src/onboarding/index.tsx:280
 msgid "Ready to go"
 msgstr "Ready to go"
 
@@ -1735,10 +1730,10 @@ msgid "Request,"
 msgstr "Request,"
 
 #: src/settings/general/permissions.tsx:170
-msgid "Required to capture other participants' voices in meetings"
-msgstr "Required to capture other participants' voices in meetings"
+#~ msgid "Required to capture other participants' voices in meetings"
+#~ msgstr "Required to capture other participants' voices in meetings"
 
-#: src/settings/general/permissions.tsx:181
+#: src/settings/general/permissions.tsx:158
 msgid "Required to detect meeting apps and sync mute status"
 msgstr "Required to detect meeting apps and sync mute status"
 
@@ -1751,10 +1746,10 @@ msgstr "Required to detect meeting apps and sync mute status"
 #~ msgstr "Required to notice when you press and release the hotkey"
 
 #: src/settings/general/permissions.tsx:161
-msgid "Required to record your voice during meetings and calls"
-msgstr "Required to record your voice during meetings and calls"
+#~ msgid "Required to record your voice during meetings and calls"
+#~ msgstr "Required to record your voice during meetings and calls"
 
-#: src/settings/general/permissions.tsx:192
+#: src/settings/general/permissions.tsx:169
 msgid "Required to sync Apple Calendar events into Notiz"
 msgstr "Required to sync Apple Calendar events into Notiz"
 
@@ -2024,8 +2019,8 @@ msgid "Start with an empty page"
 msgstr "Start with an empty page"
 
 #: src/onboarding/index.tsx:235
-msgid "Start with permissions"
-msgstr "Start with permissions"
+#~ msgid "Start with permissions"
+#~ msgstr "Start with permissions"
 
 #: src/shared/template-picker.tsx:476
 msgid "Start writing"
@@ -2047,12 +2042,12 @@ msgstr "Stop listening"
 #~ msgid "Stop response"
 #~ msgstr "Stop response"
 
-#: src/onboarding/index.tsx:285
+#: src/onboarding/index.tsx:267
 #: src/settings/general/storage/index.tsx:103
 msgid "Storage"
 msgstr "Storage"
 
-#: src/onboarding/index.tsx:289
+#: src/onboarding/index.tsx:271
 msgid "Storage configured"
 msgstr "Storage configured"
 
@@ -2090,12 +2085,12 @@ msgstr "System"
 
 #: src/onboarding/permissions.tsx:158
 #: src/settings/general/permissions.tsx:169
-msgid "System audio"
-msgstr "System audio"
+#~ msgid "System audio"
+#~ msgstr "System audio"
 
 #: src/onboarding/permissions.tsx:155
-msgid "System audio enabled"
-msgstr "System audio enabled"
+#~ msgid "System audio enabled"
+#~ msgstr "System audio enabled"
 
 #: src/daily/day-hub.tsx:653
 msgid "Tasks due"
@@ -2297,7 +2292,7 @@ msgstr "Want to use with your vault?"
 msgid "Week starts on"
 msgstr "Week starts on"
 
-#: src/onboarding/index.tsx:210
+#: src/onboarding/index.tsx:209
 msgid "Welcome to Notiz"
 msgstr "Welcome to Notiz"
 
@@ -2313,7 +2308,7 @@ msgstr "What should I call you?"
 msgid "What's new in {version}?"
 msgstr "What's new in {version}?"
 
-#: src/onboarding/index.tsx:287
+#: src/onboarding/index.tsx:269
 msgid "Where your notes and recordings are stored"
 msgstr "Where your notes and recordings are stored"
 
@@ -2355,7 +2350,7 @@ msgstr "You can"
 msgid "You're all caught up."
 msgstr "You're all caught up."
 
-#: src/onboarding/index.tsx:222
+#: src/onboarding/index.tsx:221
 msgid "Your assistant will use your name and what you share here to feel like yours. Everything stays on this device."
 msgstr "Your assistant will use your name and what you share here to feel like yours. Everything stays on this device."
 

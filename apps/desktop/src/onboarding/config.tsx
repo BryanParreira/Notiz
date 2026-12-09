@@ -10,8 +10,9 @@ export type OnboardingStep =
   | "folder-location"
   | "final";
 
+// The app no longer records audio, so onboarding asks for no microphone or
+// system audio access.
 const STEPS_MACOS: OnboardingStep[] = [
-  "permissions",
   "calendar",
   "mail",
   "final",

@@ -1,3 +1,4 @@
+import { emit, listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { useEffect } from "react";
 
@@ -6,7 +7,12 @@ import { getCurrentWebviewWindowLabel } from "@notiz/plugin-windows";
 
 import { useInitializeStore } from "./initialize";
 import { type Store } from "./main";
-import { registerSaveHandler, save } from "./save";
+import {
+  FLUSH_DONE_EVENT,
+  FLUSH_REQUEST_EVENT,
+  registerSaveHandler,
+  save,
+} from "./save";
 
 import { useCalendarPersister } from "~/store/tinybase/persister/calendar";
 import { useDailyNotePersister } from "~/store/tinybase/persister/daily-note";
@@ -67,34 +73,41 @@ export function useMainPersisters(store: Store) {
 
   // The editor debounces store writes by 500ms (packages/editor/src/note/index.tsx),
   // and TinyBase persister saves are fire-and-forget from the store's perspective —
-  // neither has any way to know the window is about to close. Without this, closing
-  // the app within that window drops whatever was typed since the last flush.
+  // neither has any way to know the window is about to close or the app is about
+  // to exit. Only the main window persists, so it flushes on both.
   useEffect(() => {
     if (getCurrentWebviewWindowLabel() !== "main") {
       return;
     }
 
-    let closing = false;
-    const window = getCurrentWindow();
-    const unlistenPromise = window.onCloseRequested(async (event) => {
-      if (closing) {
-        return;
-      }
-      closing = true;
-      event.preventDefault();
-
+    const flush = async () => {
       try {
         flushAllPendingNoteUpdates();
         await save();
       } catch (error) {
-        console.error("[persisters] flush-on-close failed:", error);
+        console.error("[persisters] flush failed:", error);
       }
+    };
 
-      await window.close();
+    const window = getCurrentWindow();
+    // The Rust side hides the main window instead of closing it. Always prevent
+    // the close here: letting it through makes the JS API destroy the window,
+    // and with it the only window that saves notes.
+    const unlistenClose = window.onCloseRequested(async (event) => {
+      event.preventDefault();
+      await flush();
+    });
+
+    // Quit, update restarts and supervisor restarts exit without closing
+    // windows; Rust asks for a flush first and waits for the answer.
+    const unlistenExit = listen(FLUSH_REQUEST_EVENT, async () => {
+      await flush();
+      await emit(FLUSH_DONE_EVENT);
     });
 
     return () => {
-      void unlistenPromise.then((unlisten) => unlisten());
+      void unlistenClose.then((unlisten) => unlisten());
+      void unlistenExit.then((unlisten) => unlisten());
     };
   }, []);
 

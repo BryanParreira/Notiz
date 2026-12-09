@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_call:
+
+env:
+  NODE_OPTIONS: "--max-old-space-size=4096"
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  frontend:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+          submodules: recursive
+      - uses: ./.github/actions/pnpm_install
+      - name: Build UI
+        run: pnpm -F @notiz/ui build
+      - name: Typecheck desktop
+        run: pnpm -F @notiz/desktop typecheck
+      - name: Test desktop
+        run: pnpm -F @notiz/desktop test
+
+  rust:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+          submodules: recursive
+      - uses: ./.github/actions/rust_install
+        with:
+          platform: macos
+      - uses: ./.github/actions/pnpm_install
+      - name: Build UI
+        run: pnpm -F @notiz/ui build
+      - name: Build frontend for Tauri context
+        run: pnpm -F @notiz/desktop build
+      - name: Check desktop app
+        run: cargo check -p desktop
+      - name: Test storage and update plugins
+        run: |
+          cargo test \
+            -p fs-sync-core \
+            -p tauri-plugin-fs2 \
+            -p tauri-plugin-fs-sync \
+            -p tauri-plugin-settings \
+            -p tauri-plugin-updater2 \
+            -p tauri-plugin-notify \
+            -p notiz-mail

@@ -29,11 +29,18 @@ pub fn scan_and_read(
     let mut files = HashMap::new();
     let mut dirs = Vec::new();
 
+    // A filter naming one session ("/<uuid>/") only needs that session's
+    // folder, so skip listing every other session folder in the vault.
+    let only_session = path_filter
+        .map(|f| f.trim_matches('/'))
+        .filter(|f| is_uuid(f));
+
     scan_directory_for_files(
         relative_to,
         scan_dir,
         &patterns,
         recursive,
+        only_session,
         &mut files,
         &mut dirs,
     );
@@ -60,6 +67,7 @@ fn scan_directory_for_files(
     current_path: &Path,
     patterns: &[Pattern],
     recursive: bool,
+    only_session: Option<&str>,
     files: &mut HashMap<String, PathBuf>,
     dirs: &mut Vec<String>,
 ) {
@@ -82,14 +90,54 @@ fn scan_directory_for_files(
             }
 
             if recursive && !is_uuid(name) {
-                scan_directory_for_files(base_path, &path, patterns, recursive, files, dirs);
-            } else if is_uuid(name) {
-                scan_directory_for_files(base_path, &path, patterns, false, files, dirs);
+                scan_directory_for_files(
+                    base_path,
+                    &path,
+                    patterns,
+                    recursive,
+                    only_session,
+                    files,
+                    dirs,
+                );
+            } else if is_uuid(name) && only_session.is_none_or(|id| id == name) {
+                scan_directory_for_files(base_path, &path, patterns, false, None, files, dirs);
             }
         } else if path.is_file() && patterns.iter().any(|p| p.matches(name)) {
             files.insert(to_relative_path(&path, base_path), path);
+        } else if let Some(offloaded) = icloud_placeholder_name(name)
+            && patterns.iter().any(|p| p.matches(offloaded))
+        {
+            request_icloud_download(&path);
         }
     }
+}
+
+// iCloud Drive with "Optimize Mac Storage" replaces an offloaded `name` with a
+// `.name.icloud` placeholder. The note then looks missing until it downloads.
+fn icloud_placeholder_name(name: &str) -> Option<&str> {
+    name.strip_prefix('.')?.strip_suffix(".icloud")
+}
+
+// Ask iCloud to bring the file back; the file watcher reloads the note once
+// it arrives.
+fn request_icloud_download(path: &Path) {
+    #[cfg(target_os = "macos")]
+    {
+        if let Ok(mut child) = std::process::Command::new("/usr/bin/brctl")
+            .arg("download")
+            .arg(path)
+            .stdin(std::process::Stdio::null())
+            .stdout(std::process::Stdio::null())
+            .stderr(std::process::Stdio::null())
+            .spawn()
+        {
+            std::thread::spawn(move || {
+                let _ = child.wait();
+            });
+        }
+    }
+    #[cfg(not(target_os = "macos"))]
+    let _ = path;
 }
 
 #[cfg(test)]
@@ -97,6 +145,39 @@ mod tests {
     use super::*;
     use crate::test_fixtures::{TestEnv, UUID_1};
     use assert_fs::TempDir;
+
+    #[test]
+    fn recognizes_icloud_placeholders() {
+        assert_eq!(icloud_placeholder_name("._meta.json.icloud"), Some("_meta.json"));
+        assert_eq!(icloud_placeholder_name("_meta.json"), None);
+    }
+
+    #[test]
+    fn session_filter_reads_only_that_session() {
+        let temp = TempDir::new().unwrap();
+        let a = "11111111-1111-4111-8111-111111111111";
+        let b = "22222222-2222-4222-8222-222222222222";
+        for id in [a, b] {
+            let dir = temp.path().join("folder").join(id);
+            std::fs::create_dir_all(&dir).unwrap();
+            std::fs::write(dir.join("_meta.json"), id).unwrap();
+        }
+
+        let filter = format!("/{a}/");
+        let result = scan_and_read(
+            temp.path(),
+            temp.path(),
+            &["_meta.json".into()],
+            true,
+            Some(&filter),
+        );
+
+        assert_eq!(result.files.len(), 1);
+        assert_eq!(
+            result.files.get(&format!("folder/{a}/_meta.json")),
+            Some(&a.to_string())
+        );
+    }
 
     #[test]
     fn nonexistent_dir_returns_empty() {

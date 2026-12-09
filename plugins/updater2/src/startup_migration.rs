@@ -147,10 +147,10 @@ fi"#,
         current = shell_quote(current_app_path),
         target = shell_quote(target_app_path),
         relaunch_args = relaunch_args,
-        authorization = do_shell_script_with_privileges(&authorization_script(
+        authorization = shell_quote_str(&do_shell_script_with_privileges(&authorization_script(
             current_app_path,
             target_app_path,
-        )),
+        ))),
     );
 
     let mut command = Command::new("/bin/sh");
@@ -173,8 +173,12 @@ fn authorization_script(current_app_path: &Path, target_app_path: &Path) -> Stri
 }
 
 fn shell_quote(path: &Path) -> String {
-    let path = path.display().to_string().replace('\'', "'\"'\"'");
-    format!("'{path}'")
+    shell_quote_str(&path.display().to_string())
+}
+
+fn shell_quote_str(value: &str) -> String {
+    let value = value.replace('\'', "'\"'\"'");
+    format!("'{value}'")
 }
 
 fn shell_quote_arg(arg: &OsStr) -> String {
@@ -189,12 +193,12 @@ fn shell_join_args(args: &[OsString]) -> String {
         .join(" ")
 }
 
+// Returns the AppleScript source; the caller shell-quotes it as one argument.
+// It used to wrap the script in single quotes itself, which broke when the
+// script contained the single-quoted paths from `shell_quote`.
 fn do_shell_script_with_privileges(shell_script: &str) -> String {
     let escaped = shell_script.replace('\\', "\\\\").replace('"', "\\\"");
-    format!(
-        "'do shell script \"{}\" with administrator privileges'",
-        escaped
-    )
+    format!("do shell script \"{}\" with administrator privileges", escaped)
 }
 
 #[cfg(test)]
@@ -376,5 +380,20 @@ mod tests {
         assert!(args[1].contains(
             "open -n '/Applications/Notiz.app' --args '--updater2-skip-startup-migration=1'"
         ));
+    }
+
+    #[test]
+    fn authorization_script_survives_shell_quoting_with_spaces() {
+        let script = do_shell_script_with_privileges(&authorization_script(
+            Path::new("/Applications/Old Name.app"),
+            Path::new("/Applications/New Name.app"),
+        ));
+        let output = Command::new("/bin/sh")
+            .arg("-c")
+            .arg(format!("printf %s {}", shell_quote_str(&script)))
+            .output()
+            .unwrap();
+        assert_eq!(String::from_utf8(output.stdout).unwrap(), script);
+        assert!(script.contains("'/Applications/Old Name.app'"));
     }
 }

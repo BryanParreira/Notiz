@@ -21,6 +21,7 @@ import {
   createFileListener,
   type NotifyListenerHandle,
 } from "~/store/tinybase/persister/shared/listener";
+import { reportSaveFailure } from "~/store/tinybase/persister/shared/save-failure";
 import { getDataDir } from "~/store/tinybase/persister/shared/paths";
 import {
   type ChangedTables,
@@ -130,12 +131,21 @@ export function createCollectorPersister<Schemas extends OptionalSchemas>(
         await writeDocumentBatch(documentItems, options.label);
         await deleteFiles(deletePaths, options.label);
       }
+      saveFailed = false;
     } catch (error) {
-      console.error(`[${options.label}] save error:`, error);
+      reportSaveFailure(options.label, error);
+      // Retry once with a full save; the next edit also triggers a save.
+      if (!saveFailed) {
+        saveFailed = true;
+        setTimeout(() => {
+          void persister.save().catch(() => undefined);
+        }, SAVE_RETRY_DELAY_MS);
+      }
     }
   };
 
-  return createCustomPersister(
+  let saveFailed = false;
+  const persister = createCustomPersister(
     store,
     loadFn,
     saveFn,
@@ -169,7 +179,11 @@ export function createCollectorPersister<Schemas extends OptionalSchemas>(
     (error) => console.error(`[${options.label}]:`, error),
     StoreOrMergeableStore,
   );
+
+  return persister;
 }
+
+const SAVE_RETRY_DELAY_MS = 5000;
 
 async function writeJsonBatch(
   items: Array<[JsonValue, string]>,
@@ -179,7 +193,7 @@ async function writeJsonBatch(
 
   const result = await fsSyncCommands.writeJsonBatch(items);
   if (result.status === "error") {
-    console.error(`[${label}] Failed to export json batch:`, result.error);
+    throw new Error(`[${label}] Failed to write json batch: ${result.error}`);
   }
 }
 
@@ -191,7 +205,7 @@ async function writeDocumentBatch(
 
   const result = await fsSyncCommands.writeDocumentBatch(items);
   if (result.status === "error") {
-    console.error(`[${label}] Failed to write document batch:`, result.error);
+    throw new Error(`[${label}] Failed to write document batch: ${result.error}`);
   }
 }
 

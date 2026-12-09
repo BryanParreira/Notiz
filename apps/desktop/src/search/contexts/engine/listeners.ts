@@ -2,14 +2,10 @@ import { RowListener } from "tinybase/with-schemas";
 
 import { commands as tantivy } from "@notiz/plugin-tantivy";
 
-import {
-  createHumanSearchableContent,
-  createSessionSearchableContent,
-} from "./content";
+import { createHumanSearchableContent } from "./content";
+import { buildSessionDocument } from "./indexing";
 import {
   collectCells,
-  collectEnhancedNotesContent,
-  getSessionSearchTimestamp,
   toEpochMs,
   toTrimmedString,
 } from "./utils";
@@ -17,48 +13,48 @@ import {
 import { Schemas } from "~/store/tinybase/store/main";
 import { type Store as MainStore } from "~/store/tinybase/store/main";
 
+const SESSION_INDEX_DEBOUNCE_MS = 2000;
+
+// The editor writes to the store about every 500ms while typing; re-indexing
+// the whole note each time is wasted work, so wait for a pause per note.
 export function createSessionListener(): RowListener<
   Schemas,
   "sessions",
   null,
   MainStore
 > {
+  const pending = new Map<string, ReturnType<typeof setTimeout>>();
+
   return (store, _, rowId) => {
-    try {
-      const rowExists = store.getRow("sessions", rowId);
-
-      if (!rowExists) {
-        void tantivy.removeDocument(rowId, null);
-      } else {
-        const fields = [
-          "user_id",
-          "created_at",
-          "event_json",
-          "title",
-          "raw_md",
-          "transcript",
-        ];
-        const row = collectCells(store, "sessions", rowId, fields);
-        row.enhanced_notes_content = collectEnhancedNotesContent(store, rowId);
-        const title = toTrimmedString(row.title) || "Untitled";
-
-        void tantivy.updateDocument(
-          {
-            id: rowId,
-            doc_type: "session",
-            language: null,
-            title,
-            content: createSessionSearchableContent(row),
-            created_at: getSessionSearchTimestamp(row),
-            facets: [],
-          },
-          null,
-        );
-      }
-    } catch (error) {
-      console.error("Failed to update session in search index:", error);
+    const existing = pending.get(rowId);
+    if (existing) {
+      clearTimeout(existing);
     }
+
+    pending.set(
+      rowId,
+      setTimeout(() => {
+        pending.delete(rowId);
+        void updateSessionInIndex(store, rowId);
+      }, SESSION_INDEX_DEBOUNCE_MS),
+    );
   };
+}
+
+async function updateSessionInIndex(store: MainStore, rowId: string) {
+  try {
+    if (!store.hasRow("sessions", rowId)) {
+      await tantivy.removeDocument(rowId, null);
+      return;
+    }
+
+    await tantivy.updateDocument(
+      await buildSessionDocument(store, rowId),
+      null,
+    );
+  } catch (error) {
+    console.error("Failed to update session in search index:", error);
+  }
 }
 
 export function createHumanListener(): RowListener<

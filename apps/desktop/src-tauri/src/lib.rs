@@ -1,6 +1,7 @@
 mod appearance;
 mod commands;
 mod db;
+mod exit_flush;
 mod ext;
 mod store;
 mod supervisor;
@@ -73,7 +74,9 @@ pub async fn main() {
     // should always be the first plugin
     {
         builder = builder.plugin(tauri_plugin_single_instance::init(|app, _argv, _cwd| {
-            app.windows().show(AppWindow::Main).unwrap();
+            if let Err(e) = app.windows().show(AppWindow::Main) {
+                tracing::error!("single_instance_show_main_failed: {e:?}");
+            }
         }));
     }
 
@@ -162,6 +165,24 @@ pub async fn main() {
 
             specta_builder.mount_events(&app_handle);
 
+            // The asset protocol only serves app data by default; the notes
+            // folder can live anywhere, so it is allowed here at startup. A
+            // folder change relaunches the app, which allows the new one.
+            {
+                use tauri_plugin_settings::SettingsPluginExt;
+                match app_handle.settings().vault_base() {
+                    Ok(vault) => {
+                        if let Err(e) = app_handle
+                            .asset_protocol_scope()
+                            .allow_directory(vault.as_std_path(), true)
+                        {
+                            tracing::warn!("asset_scope_vault_failed: {e}");
+                        }
+                    }
+                    Err(e) => tracing::warn!("asset_scope_vault_unavailable: {e}"),
+                }
+            }
+
             #[cfg(any(windows, target_os = "linux"))]
             {
                 // https://v2.tauri.app/ko/plugin/deep-linking/#desktop-1
@@ -176,15 +197,21 @@ pub async fn main() {
                 let appearance_settings =
                     appearance::load_app_appearance_settings::<tauri::Wry, _>(&app_handle);
 
-                app_handle
+                if let Err(e) = app_handle
                     .windows()
                     .set_show_app_in_dock(appearance_settings.show_app_in_dock)
-                    .unwrap();
+                {
+                    tracing::error!("set_show_app_in_dock_failed: {e:?}");
+                }
 
                 if appearance_settings.show_tray_icon {
-                    app_handle.tray().create_tray_menu().unwrap();
+                    if let Err(e) = app_handle.tray().create_tray_menu() {
+                        tracing::error!("create_tray_menu_failed: {e:?}");
+                    }
                 }
-                app_handle.tray().create_app_menu().unwrap();
+                if let Err(e) = app_handle.tray().create_app_menu() {
+                    tracing::error!("create_app_menu_failed: {e:?}");
+                }
             }
 
             {
@@ -207,7 +234,11 @@ pub async fn main() {
 
     match get_onboarding_flag() {
         None => {}
-        Some(false) => app.set_onboarding_needed(false).unwrap(),
+        Some(false) => {
+            if let Err(e) = app.set_onboarding_needed(false) {
+                tracing::error!("set_onboarding_needed_failed: {e:?}");
+            }
+        }
         Some(true) => {
             use tauri_plugin_settings::SettingsPluginExt;
             use tauri_plugin_store2::Store2PluginExt;
@@ -231,7 +262,9 @@ pub async fn main() {
 
     {
         let app_handle = app.handle().clone();
-        AppWindow::Main.show(&app_handle).unwrap();
+        if let Err(e) = AppWindow::Main.show(&app_handle) {
+            tracing::error!("show_main_window_failed: {e:?}");
+        }
     }
 
     #[cfg(target_os = "macos")]
@@ -245,7 +278,9 @@ pub async fn main() {
             ..
         } => {
             if !has_visible_windows && !tauri_plugin_windows::panel_shown_recently() {
-                AppWindow::Main.show(app).unwrap();
+                if let Err(e) = AppWindow::Main.show(app) {
+                    tracing::error!("reopen_show_main_failed: {e:?}");
+                }
             }
         }
         #[cfg(target_os = "macos")]
@@ -255,6 +290,20 @@ pub async fn main() {
             }
 
             if notiz_intercept::should_force_quit() || code == Some(tauri::RESTART_EXIT_CODE) {
+                // Quit, update restarts and supervisor restarts end the process
+                // right away, so give the main window a moment to save first.
+                if exit_flush::should_flush_before_exit() {
+                    api.prevent_exit();
+                    let app = app.clone();
+                    tauri::async_runtime::spawn(async move {
+                        exit_flush::flush_main_window(&app).await;
+                        if code == Some(tauri::RESTART_EXIT_CODE) {
+                            app.restart();
+                        } else {
+                            app.exit(code.unwrap_or(0));
+                        }
+                    });
+                }
                 return;
             }
 
@@ -333,7 +382,6 @@ fn make_specta_builder<R: tauri::Runtime>() -> tauri_specta::Builder<R> {
             commands::set_onboarding_needed::<tauri::Wry>,
             commands::get_dismissed_toasts::<tauri::Wry>,
             commands::set_dismissed_toasts::<tauri::Wry>,
-            commands::get_env::<tauri::Wry>,
             commands::show_devtool::<tauri::Wry>,
             commands::get_tinybase_values::<tauri::Wry>,
             commands::set_tinybase_values::<tauri::Wry>,

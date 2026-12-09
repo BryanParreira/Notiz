@@ -2,6 +2,9 @@ import { events as notifyEvents } from "@notiz/plugin-notify";
 
 export type NotifyListenerHandle = {
   unlisten: (() => void) | null;
+  // Set when the listener is removed before `listen()` resolved, so the late
+  // subscription is dropped instead of leaking.
+  removed?: boolean;
   interval: ReturnType<typeof setInterval> | null;
   debounceTimeout?: ReturnType<typeof setTimeout> | null;
 };
@@ -91,6 +94,7 @@ export function createFileListener<TConfig extends FileListenerConfig>(
   config: TConfig,
 ): FileListenerResult<TConfig> {
   const delListener = (handle: NotifyListenerHandle) => {
+    handle.removed = true;
     handle.unlisten?.();
     if (handle.interval) clearInterval(handle.interval);
     if (handle.debounceTimeout) clearTimeout(handle.debounceTimeout);
@@ -129,7 +133,15 @@ export function createFileListener<TConfig extends FileListenerConfig>(
               batcher.add(entityId, { entityId, path });
               handle.debounceTimeout = batcher.getTimeoutHandle();
             });
-            handle.unlisten = unlisten;
+            if (handle.removed) {
+              unlisten();
+              batcher.clear();
+              return;
+            }
+            handle.unlisten = () => {
+              unlisten();
+              batcher.clear();
+            };
           } catch (error) {
             console.error(
               "[FileListener:entity] Failed to setup notify listener:",
@@ -157,6 +169,10 @@ export function createFileListener<TConfig extends FileListenerConfig>(
               listener();
             }
           });
+          if (handle.removed) {
+            unlisten();
+            return;
+          }
           handle.unlisten = unlisten;
         } catch (error) {
           console.error(

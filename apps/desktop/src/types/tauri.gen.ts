@@ -38,9 +38,6 @@ async setDismissedToasts(v: string[]) : Promise<Result<null, string>> {
     else return { status: "error", error: e  as any };
 }
 },
-async getEnv(key: string) : Promise<string> {
-    return await TAURI_INVOKE("get_env", { key });
-},
 async showDevtool() : Promise<boolean> {
     return await TAURI_INVOKE("show_devtool");
 },

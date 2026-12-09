@@ -13,6 +13,24 @@ use crate::events::{
 static DOWNLOAD_MUTEX: LazyLock<tokio::sync::Mutex<()>> =
     LazyLock::new(|| tokio::sync::Mutex::new(()));
 
+// The update found when its bytes were downloaded, so installing them later
+// does not need the network again.
+static CHECKED_UPDATE: std::sync::Mutex<Option<tauri_plugin_updater::Update>> =
+    std::sync::Mutex::new(None);
+
+fn remember_update(update: &tauri_plugin_updater::Update) {
+    *CHECKED_UPDATE.lock().unwrap_or_else(|e| e.into_inner()) = Some(update.clone());
+}
+
+fn remembered_update(version: &str) -> Option<tauri_plugin_updater::Update> {
+    CHECKED_UPDATE
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .as_ref()
+        .filter(|u| u.version == version)
+        .cloned()
+}
+
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize, specta::Type)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum InstallResult {
@@ -150,6 +168,8 @@ impl<'a, R: tauri::Runtime, M: tauri::Manager<R>> Updater2<'a, R, M> {
             });
         }
 
+        remember_update(&update);
+
         let _ = UpdateDownloadingEvent {
             version: version.to_string(),
         }
@@ -196,11 +216,15 @@ impl<'a, R: tauri::Runtime, M: tauri::Manager<R>> Updater2<'a, R, M> {
     pub async fn install(&self, version: &str) -> Result<InstallResult, crate::Error> {
         let bytes = self.get_cached_update_bytes(version)?;
 
-        let updater = self.manager.updater()?;
-        let update = updater
-            .check()
-            .await?
-            .ok_or(crate::Error::UpdateNotAvailable)?;
+        let update = match remembered_update(version) {
+            Some(update) => update,
+            None => self
+                .manager
+                .updater()?
+                .check()
+                .await?
+                .ok_or(crate::Error::UpdateNotAvailable)?,
+        };
 
         if update.version != version {
             return Err(crate::Error::VersionMismatch {
@@ -213,7 +237,11 @@ impl<'a, R: tauri::Runtime, M: tauri::Manager<R>> Updater2<'a, R, M> {
             let _ = store.save();
         }
 
-        self.backup_notes_before_install();
+        let manager_handle = self.manager.app_handle().clone();
+        let _ = tokio::task::spawn_blocking(move || {
+            manager_handle.updater2().backup_notes_before_install();
+        })
+        .await;
 
         update.install(&bytes)?;
         Ok(InstallResult::RelaunchCurrent)

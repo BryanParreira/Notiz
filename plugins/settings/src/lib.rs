@@ -3,6 +3,7 @@ use tauri::Manager;
 mod commands;
 mod error;
 mod ext;
+mod secrets;
 mod state;
 
 pub use error::{Error, Result};

@@ -98,6 +98,7 @@ export function EmailFrame({
   loadImages: boolean;
 }) {
   const frameRef = useRef<HTMLIFrameElement>(null);
+  const observerRef = useRef<ResizeObserver | null>(null);
   const [height, setHeight] = useState(240);
   const srcDoc = useMemo(
     () => buildEmailDocument(html, loadImages),
@@ -132,10 +133,22 @@ export function EmailFrame({
     doc.addEventListener("click", onLink, true);
     doc.addEventListener("auxclick", onLink, true);
 
+    observerRef.current?.disconnect();
+    observerRef.current = null;
     if (doc.body && typeof ResizeObserver !== "undefined") {
-      new ResizeObserver(measure).observe(doc.body);
+      const observer = new ResizeObserver(measure);
+      observer.observe(doc.body);
+      observerRef.current = observer;
     }
   }, [measure]);
+
+  useEffect(
+    () => () => {
+      observerRef.current?.disconnect();
+      observerRef.current = null;
+    },
+    [],
+  );
 
   return (
     <iframe

@@ -7,10 +7,12 @@ import {
   events as updaterEvents,
   type Result,
 } from "@notiz/plugin-updater2";
+import { flushAllPendingNoteUpdates } from "@notiz/editor/note";
 import { cn } from "@notiz/utils";
 
 import { useConfigValue } from "~/shared/config";
 import { useMountEffect } from "~/shared/hooks/useMountEffect";
+import { save } from "~/store/tinybase/store/save";
 import { useDevtoolsOtaPreview } from "~/store/zustand/devtools-ota-preview";
 
 export type UpdateBannerStatus =
@@ -242,6 +244,9 @@ export function useDesktopUpdateControl(): DesktopUpdateControl {
 
   const { mutate: installUpdate, isPending: installing } = useMutation({
     mutationFn: async (version: string) => {
+      // Write pending edits before the backup is taken and the app restarts.
+      flushAllPendingNoteUpdates();
+      await save();
       const result = unwrapResult(await updaterCommands.install(version));
       unwrapResult(await updaterCommands.postinstall(result));
     },

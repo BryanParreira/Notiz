@@ -176,9 +176,21 @@ tell application "Mail"
 end tell
 set out to ""
 repeat with i from 1 to n
-  set out to out & (item i of ids) & US & (item i of subs) & US & (item i of snds) & US & (round (nowEpoch + ((item i of dts) - nowDate))) & US & (item i of rds) & RS
+  set out to out & (item i of ids) & US & my clean(item i of subs) & US & my clean(item i of snds) & US & (round (nowEpoch + ((item i of dts) - nowDate))) & US & (item i of rds) & RS
 end repeat
-return out"#
+return out
+
+-- A subject or sender holding the separator characters would split a record.
+on clean(t)
+  if t is missing value then return ""
+  set saved to AppleScript's text item delimiters
+  set AppleScript's text item delimiters to {{character id 30, character id 31}}
+  set parts to text items of (t as text)
+  set AppleScript's text item delimiters to " "
+  set t to parts as text
+  set AppleScript's text item delimiters to saved
+  return t
+end clean"#
     )
 }
 

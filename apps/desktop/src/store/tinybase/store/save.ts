@@ -4,6 +4,10 @@ import { commands as store2Commands } from "@notiz/plugin-store2";
 
 import { commands } from "~/types/tauri.gen";
 
+// Must match apps/desktop/src-tauri/src/exit_flush.rs.
+export const FLUSH_REQUEST_EVENT = "notiz://flush-request";
+export const FLUSH_DONE_EVENT = "notiz://flush-done";
+
 const saveHandlers = new Map<string, () => Promise<void>>();
 let pendingAutomaticRelaunch = false;
 let automaticRelaunchTimeout: ReturnType<typeof setTimeout> | null = null;

@@ -19,8 +19,9 @@
       "assetProtocol": {
         "enable": true,
         "scope": [
-          "**/*",
-          "$APPDATA/**"
+          "$APPDATA/**",
+          "$APPLOCALDATA/**",
+          "$APPCACHE/**"
         ]
       }
     }

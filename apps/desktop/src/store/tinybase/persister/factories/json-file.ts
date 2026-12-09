@@ -16,6 +16,7 @@ import { commands as settingsCommands } from "@notiz/plugin-settings";
 import { asTablesChanges, extractChangedTables } from "@notiz/tinybase-utils";
 
 import { isFileNotFoundError } from "~/store/tinybase/persister/shared/fs";
+import { reportSaveFailure } from "~/store/tinybase/persister/shared/save-failure";
 import type { ChangedTables } from "~/store/tinybase/persister/shared/types";
 import { StoreOrMergeableStore } from "~/store/tinybase/store/shared";
 
@@ -141,7 +142,7 @@ async function saveContent<
       throw new Error(result.error);
     }
   } catch (error) {
-    console.error(`[${label}] save error:`, error);
+    reportSaveFailure(label, error);
   }
 }
 

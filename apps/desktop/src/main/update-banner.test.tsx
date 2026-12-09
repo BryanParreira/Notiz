@@ -65,6 +65,14 @@ const {
   },
 }));
 
+vi.mock("~/store/tinybase/store/save", () => ({
+  save: vi.fn().mockResolvedValue(undefined),
+}));
+
+vi.mock("@notiz/editor/note", () => ({
+  flushAllPendingNoteUpdates: vi.fn(),
+}));
+
 vi.mock("@notiz/plugin-updater2", () => ({
   commands: {
     check: checkMock,

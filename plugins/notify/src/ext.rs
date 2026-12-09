@@ -19,7 +19,7 @@ pub struct Notify<'a, R: tauri::Runtime, M: tauri::Manager<R>> {
 impl<'a, R: tauri::Runtime, M: tauri::Manager<R>> Notify<'a, R, M> {
     pub fn start(&self) -> Result<(), crate::Error> {
         let state = self.manager.state::<WatcherState>();
-        let mut guard = state.debouncer.lock().unwrap();
+        let mut guard = state.debouncer.lock().unwrap_or_else(|e| e.into_inner());
 
         if guard.is_some() {
             return Ok(());
@@ -76,14 +76,14 @@ impl<'a, R: tauri::Runtime, M: tauri::Manager<R>> Notify<'a, R, M> {
                     }
 
                     {
-                        let mut own = own_writes.lock().unwrap();
+                        let mut own = own_writes.lock().unwrap_or_else(|e| e.into_inner());
                         let now = std::time::Instant::now();
                         own.retain(|_, ts| now.duration_since(*ts).as_millis() < OWN_WRITES_TTL_MS);
                     }
 
                     for path in changed_paths {
                         let skip = {
-                            let own = own_writes.lock().unwrap();
+                            let own = own_writes.lock().unwrap_or_else(|e| e.into_inner());
                             own.contains_key(&path)
                         };
                         if skip {
@@ -104,14 +104,14 @@ impl<'a, R: tauri::Runtime, M: tauri::Manager<R>> Notify<'a, R, M> {
 
     pub fn stop(&self) -> Result<(), crate::Error> {
         let state = self.manager.state::<WatcherState>();
-        let mut guard = state.debouncer.lock().unwrap();
+        let mut guard = state.debouncer.lock().unwrap_or_else(|e| e.into_inner());
         *guard = None;
         Ok(())
     }
 
     pub fn mark_own_writes(&self, paths: &[String]) {
         let state = self.manager.state::<WatcherState>();
-        let mut guard = state.own_writes.lock().unwrap();
+        let mut guard = state.own_writes.lock().unwrap_or_else(|e| e.into_inner());
         let now = std::time::Instant::now();
         for path in paths {
             guard.insert(path.clone(), now);
@@ -162,14 +162,14 @@ mod tests {
 
         let paths = vec!["test/path.txt".to_string()];
         {
-            let mut guard = own_writes.lock().unwrap();
+            let mut guard = own_writes.lock().unwrap_or_else(|e| e.into_inner());
             let now = Instant::now();
             for path in &paths {
                 guard.insert(path.clone(), now);
             }
         }
 
-        let guard = own_writes.lock().unwrap();
+        let guard = own_writes.lock().unwrap_or_else(|e| e.into_inner());
         assert!(guard.contains_key("test/path.txt"));
         assert_eq!(guard.len(), 1);
     }
@@ -184,14 +184,14 @@ mod tests {
             "path/three.txt".to_string(),
         ];
         {
-            let mut guard = own_writes.lock().unwrap();
+            let mut guard = own_writes.lock().unwrap_or_else(|e| e.into_inner());
             let now = Instant::now();
             for path in &paths {
                 guard.insert(path.clone(), now);
             }
         }
 
-        let guard = own_writes.lock().unwrap();
+        let guard = own_writes.lock().unwrap_or_else(|e| e.into_inner());
         assert!(guard.contains_key("path/one.txt"));
         assert!(guard.contains_key("path/two.txt"));
         assert!(guard.contains_key("path/three.txt"));
@@ -205,7 +205,7 @@ mod tests {
         let path = "test/path.txt".to_string();
 
         let first_ts = {
-            let mut guard = own_writes.lock().unwrap();
+            let mut guard = own_writes.lock().unwrap_or_else(|e| e.into_inner());
             let now = Instant::now();
             guard.insert(path.clone(), now);
             now
@@ -214,13 +214,13 @@ mod tests {
         std::thread::sleep(std::time::Duration::from_millis(10));
 
         let second_ts = {
-            let mut guard = own_writes.lock().unwrap();
+            let mut guard = own_writes.lock().unwrap_or_else(|e| e.into_inner());
             let now = Instant::now();
             guard.insert(path.clone(), now);
             now
         };
 
-        let guard = own_writes.lock().unwrap();
+        let guard = own_writes.lock().unwrap_or_else(|e| e.into_inner());
         let stored_ts = guard.get(&path).unwrap();
         assert!(*stored_ts > first_ts);
         assert_eq!(*stored_ts, second_ts);
@@ -231,18 +231,18 @@ mod tests {
         let own_writes: Arc<Mutex<HashMap<String, Instant>>> = Arc::new(Mutex::new(HashMap::new()));
 
         {
-            let mut guard = own_writes.lock().unwrap();
+            let mut guard = own_writes.lock().unwrap_or_else(|e| e.into_inner());
             let now = Instant::now();
             guard.insert("recent.txt".to_string(), now);
         }
 
         {
-            let mut guard = own_writes.lock().unwrap();
+            let mut guard = own_writes.lock().unwrap_or_else(|e| e.into_inner());
             let now = Instant::now();
             guard.retain(|_, ts| now.duration_since(*ts).as_millis() < OWN_WRITES_TTL_MS);
         }
 
-        let guard = own_writes.lock().unwrap();
+        let guard = own_writes.lock().unwrap_or_else(|e| e.into_inner());
         assert!(guard.contains_key("recent.txt"));
     }
 
@@ -251,7 +251,7 @@ mod tests {
         let own_writes: Arc<Mutex<HashMap<String, Instant>>> = Arc::new(Mutex::new(HashMap::new()));
 
         {
-            let mut guard = own_writes.lock().unwrap();
+            let mut guard = own_writes.lock().unwrap_or_else(|e| e.into_inner());
             guard.insert("marked.txt".to_string(), Instant::now());
         }
 
@@ -260,7 +260,7 @@ mod tests {
 
         for path in changed_paths {
             let skip = {
-                let own = own_writes.lock().unwrap();
+                let own = own_writes.lock().unwrap_or_else(|e| e.into_inner());
                 own.contains_key(&path)
             };
             if !skip {
@@ -278,14 +278,14 @@ mod tests {
 
         let paths: Vec<String> = vec![];
         {
-            let mut guard = own_writes.lock().unwrap();
+            let mut guard = own_writes.lock().unwrap_or_else(|e| e.into_inner());
             let now = Instant::now();
             for path in &paths {
                 guard.insert(path.clone(), now);
             }
         }
 
-        let guard = own_writes.lock().unwrap();
+        let guard = own_writes.lock().unwrap_or_else(|e| e.into_inner());
         assert!(guard.is_empty());
     }
 
@@ -295,18 +295,18 @@ mod tests {
 
         let own_writes_clone = own_writes.clone();
         let handle = std::thread::spawn(move || {
-            let mut guard = own_writes_clone.lock().unwrap();
+            let mut guard = own_writes_clone.lock().unwrap_or_else(|e| e.into_inner());
             guard.insert("thread1.txt".to_string(), Instant::now());
         });
 
         {
-            let mut guard = own_writes.lock().unwrap();
+            let mut guard = own_writes.lock().unwrap_or_else(|e| e.into_inner());
             guard.insert("main.txt".to_string(), Instant::now());
         }
 
         handle.join().unwrap();
 
-        let guard = own_writes.lock().unwrap();
+        let guard = own_writes.lock().unwrap_or_else(|e| e.into_inner());
         assert!(guard.contains_key("main.txt"));
         assert!(guard.contains_key("thread1.txt"));
     }

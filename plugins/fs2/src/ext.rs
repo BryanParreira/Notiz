@@ -18,6 +18,20 @@ impl<'a, R: tauri::Runtime, M: tauri::Manager<R>> Fs2<'a, R, M> {
 
     fn validate_path(&self, path: &Path) -> Result<PathBuf, crate::Error> {
         let base = self.base()?;
+        Self::validate_path_in(&base, path)
+    }
+
+    fn validate_path_in(base: &Path, path: &Path) -> Result<PathBuf, crate::Error> {
+        // `..` in a path whose parent does not exist yet would pass the
+        // component-wise prefix check below without being resolved.
+        if path
+            .components()
+            .any(|c| matches!(c, std::path::Component::ParentDir))
+        {
+            return Err(crate::Error::PathForbidden(path.to_path_buf()));
+        }
+
+        let base = base.to_path_buf();
 
         let resolved = if path.is_absolute() {
             path.to_path_buf()
@@ -50,6 +64,33 @@ impl<'a, R: tauri::Runtime, M: tauri::Manager<R>> Fs2<'a, R, M> {
         } else {
             Err(crate::Error::PathForbidden(resolved))
         }
+    }
+
+    /// Writes inside the notes folder or the Downloads folder (where exports go),
+    /// and nowhere else.
+    pub fn write_text_file(&self, path: &Path, content: &str) -> Result<(), crate::Error> {
+        if !path.is_absolute() {
+            return Err(crate::Error::PathForbidden(path.to_path_buf()));
+        }
+
+        let mut allowed = Vec::new();
+        if let Ok(base) = self.base() {
+            allowed.push(base);
+        }
+        if let Ok(downloads) = tauri::Manager::path(self.manager.app_handle()).download_dir() {
+            allowed.push(downloads);
+        }
+
+        let validated = allowed
+            .iter()
+            .find_map(|base| Self::validate_path_in(base, path).ok())
+            .ok_or_else(|| crate::Error::PathForbidden(path.to_path_buf()))?;
+
+        if let Some(parent) = validated.parent() {
+            std::fs::create_dir_all(parent)?;
+        }
+        atomic_write(&validated, content.as_bytes())?;
+        Ok(())
     }
 
     pub fn read_text_file(&self, path: &Path) -> Result<String, crate::Error> {
@@ -92,5 +133,46 @@ impl<R: tauri::Runtime, T: tauri::Manager<R>> Fs2PluginExt<R> for T {
             manager: self,
             _runtime: std::marker::PhantomData,
         }
+    }
+}
+
+fn atomic_write(path: &Path, contents: &[u8]) -> std::io::Result<()> {
+    use std::io::Write;
+
+    let parent = path.parent().unwrap_or_else(|| Path::new("."));
+    let tmp = parent.join(format!(".tmp-notiz-fs2-{}", std::process::id()));
+    let result = (|| {
+        let mut file = std::fs::File::create(&tmp)?;
+        file.write_all(contents)?;
+        file.sync_all()?;
+        drop(file);
+        std::fs::rename(&tmp, path)
+    })();
+    if result.is_err() {
+        let _ = std::fs::remove_file(&tmp);
+    }
+    result
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn rejects_parent_dir_components() {
+        let base = std::env::temp_dir();
+        let path = base.join("missing").join("..").join("..").join("etc").join("x");
+        assert!(matches!(
+            Fs2::<tauri::Wry, tauri::AppHandle<tauri::Wry>>::validate_path_in(&base, &path),
+            Err(crate::Error::PathForbidden(_))
+        ));
+    }
+
+    #[test]
+    fn rejects_paths_outside_base() {
+        let base = std::env::temp_dir().join("notiz-fs2-base");
+        std::fs::create_dir_all(&base).unwrap();
+        assert!(Fs2::<tauri::Wry, tauri::AppHandle<tauri::Wry>>::validate_path_in(&base, Path::new("/etc/hosts")).is_err());
+        assert!(Fs2::<tauri::Wry, tauri::AppHandle<tauri::Wry>>::validate_path_in(&base, &base.join("note.md")).is_ok());
     }
 }
