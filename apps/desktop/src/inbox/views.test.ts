@@ -21,9 +21,9 @@ describe("saved inbox views", () => {
 
   it("compares filters ignoring case and spaces in the search", () => {
     expect(sameFilter(view("a", "Invoice "), view("b", "invoice"))).toBe(true);
-    expect(
-      sameFilter(view("a"), { ...view("b"), unreadOnly: true }),
-    ).toBe(false);
+    expect(sameFilter(view("a"), { ...view("b"), unreadOnly: true })).toBe(
+      false,
+    );
   });
 
   it("suggests a readable name", () => {

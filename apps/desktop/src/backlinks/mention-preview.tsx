@@ -75,7 +75,10 @@ export function AppMentionPreviewProvider({
 
       if (type === "task") {
         if (!store.hasRow("tasks", id)) {
-          return { title: t`Task not found`, subtitle: t`It may have been deleted.` };
+          return {
+            title: t`Task not found`,
+            subtitle: t`It may have been deleted.`,
+          };
         }
         const text = store.getCell("tasks", id, "text_preview");
         const status = store.getCell("tasks", id, "status");
@@ -122,7 +125,9 @@ export function AppMentionPreviewProvider({
 
       if (type === "date") {
         const subtitle = formatDate(id);
-        return subtitle ? { title: subtitle, subtitle: t`Open this day` } : null;
+        return subtitle
+          ? { title: subtitle, subtitle: t`Open this day` }
+          : null;
       }
 
       if (type === "organization") {

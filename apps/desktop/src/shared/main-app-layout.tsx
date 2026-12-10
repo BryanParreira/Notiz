@@ -58,7 +58,9 @@ const useNavigationEvents = () => {
         case "task": {
           // A task opens the note it lives in, or the Tasks list.
           const source = store?.getCell("tasks", id, "source_id");
-          const sourceType = String(store?.getCell("tasks", id, "source_type") ?? "");
+          const sourceType = String(
+            store?.getCell("tasks", id, "source_type") ?? "",
+          );
           if (
             typeof source === "string" &&
             sourceType.startsWith("session") &&

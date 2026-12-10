@@ -543,7 +543,6 @@ function OpenNoteDialog({
                       ))}
                     </CommandPrimitive.Group>
                   )}
-
                 </>
               )}
             </CommandPrimitive.List>

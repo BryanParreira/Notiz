@@ -60,7 +60,9 @@ export function TaskChip({ task }: { task: TaskItem }) {
       {...taskDragProps(task)}
       onClick={(event) => event.stopPropagation()}
       onDoubleClick={() => openTaskSource(task)}
-      title={task.sourceTitle ? `${task.text} · ${task.sourceTitle}` : task.text}
+      title={
+        task.sourceTitle ? `${task.text} · ${task.sourceTitle}` : task.text
+      }
       className="hover:bg-accent flex min-w-0 shrink-0 cursor-grab items-center gap-1.5 rounded px-1 py-0.5 text-xs"
     >
       <StatusBox task={task} onToggle={() => setStatus(task.id, "done")} />

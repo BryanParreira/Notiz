@@ -10,7 +10,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@notiz/ui/components/ui/select";
-
 import { cn } from "@notiz/utils";
 
 import { moveNoteToFolder } from "./actions";
@@ -124,7 +123,17 @@ function useNotesByDay(
       total: sorted.length,
       groups: groupNotes(sorted.slice(0, limit), group, labels),
     };
-  }, [sessions, folderId, limit, recentOnly, onlyIds, sort, group, filter, labels]);
+  }, [
+    sessions,
+    folderId,
+    limit,
+    recentOnly,
+    onlyIds,
+    sort,
+    group,
+    filter,
+    labels,
+  ]);
 }
 
 export function NotesList({

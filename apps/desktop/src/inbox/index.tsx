@@ -322,7 +322,10 @@ export function TabContentInbox() {
   const currentFilter = { account: accountFilter, lane, unreadOnly, query };
   const activeView = views.find((view) => sameFilter(view, currentFilter));
   const isDefaultFilter =
-    accountFilter === "all" && lane === "signal" && !unreadOnly && !query.trim();
+    accountFilter === "all" &&
+    lane === "signal" &&
+    !unreadOnly &&
+    !query.trim();
   const applyView = (view: SavedView) => {
     selectAccount(
       view.account === "all" || accounts.some((a) => a.id === view.account)

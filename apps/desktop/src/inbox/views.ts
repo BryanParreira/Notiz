@@ -43,10 +43,7 @@ export function sameFilter(view: ViewFilter, current: ViewFilter): boolean {
 }
 
 /** Adds a view, replacing one with the same name, newest last, capped. */
-export function addView(
-  views: SavedView[],
-  view: SavedView,
-): SavedView[] {
+export function addView(views: SavedView[], view: SavedView): SavedView[] {
   const name = view.name.trim();
   if (!name) return views;
   const rest = views.filter(

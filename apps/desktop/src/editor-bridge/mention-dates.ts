@@ -48,7 +48,11 @@ export function parseMentionDate(
   query: string,
   now = new Date(),
 ): DateSuggestion | null {
-  const text = query.trim().toLowerCase().replace(/,/g, "").replace(/\s+/g, " ");
+  const text = query
+    .trim()
+    .toLowerCase()
+    .replace(/,/g, "")
+    .replace(/\s+/g, " ");
   if (text.length < 2) return null;
   const today = startOfDay(now);
 
@@ -62,7 +66,8 @@ export function parseMentionDate(
 
   const relative = /^in (\d{1,3}) (day|days|week|weeks)$/.exec(text);
   if (relative) {
-    const amount = Number(relative[1]) * (relative[2].startsWith("week") ? 7 : 1);
+    const amount =
+      Number(relative[1]) * (relative[2].startsWith("week") ? 7 : 1);
     return suggestion(addDays(today, amount), now);
   }
 

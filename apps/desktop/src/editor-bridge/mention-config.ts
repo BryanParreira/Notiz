@@ -75,7 +75,11 @@ export function useMentionConfig(): MentionConfig {
             .sort((a, b) => (a.distance || 0) - (b.distance || 0))
             .slice(0, 2);
           for (const event of matchingEvents) {
-            results.push({ id: event.rowId, type: "event", label: event.title });
+            results.push({
+              id: event.rowId,
+              type: "event",
+              label: event.title,
+            });
           }
           return results.slice(0, 8);
         } else {

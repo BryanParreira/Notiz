@@ -62,5 +62,4 @@ describe("noteMatches", () => {
       noteMatches({ ...facts, openTasks: 0 }, parseQuery("is:done", now)),
     ).toBe(true);
   });
-
 });

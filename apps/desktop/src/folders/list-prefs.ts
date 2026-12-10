@@ -8,7 +8,9 @@ type Prefs = { sort: NoteSort; group: NoteGroup };
 
 function load(): Prefs {
   try {
-    const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "{}") as Partial<Prefs>;
+    const parsed = JSON.parse(
+      localStorage.getItem(STORAGE_KEY) ?? "{}",
+    ) as Partial<Prefs>;
     return {
       sort:
         parsed.sort === "oldest" || parsed.sort === "title"

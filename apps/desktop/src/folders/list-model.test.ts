@@ -8,7 +8,12 @@ const labels = {
   noFolder: "No folder",
   all: "All",
 };
-const note = (id: string, title: string, date: Date, folderId = ""): ListNote => ({
+const note = (
+  id: string,
+  title: string,
+  date: Date,
+  folderId = "",
+): ListNote => ({
   id,
   title,
   folderId,
@@ -26,13 +31,25 @@ const notes = [
 describe("notes list toolbar", () => {
   it("sorts by date either way, or by title with untitled last", () => {
     expect(sortNotes(notes, "newest").map((n) => n.id)).toEqual([
-      "c", "b", "a", "e", "d",
+      "c",
+      "b",
+      "a",
+      "e",
+      "d",
     ]);
     expect(sortNotes(notes, "oldest").map((n) => n.id)).toEqual([
-      "d", "e", "a", "b", "c",
+      "d",
+      "e",
+      "a",
+      "b",
+      "c",
     ]);
     expect(sortNotes(notes, "title").map((n) => n.id)).toEqual([
-      "b", "a", "e", "d", "c",
+      "b",
+      "a",
+      "e",
+      "d",
+      "c",
     ]);
   });
 

@@ -293,7 +293,6 @@ function TasksList({
   );
 }
 
-
 function TasksBoard({ tasks, now }: { tasks: TaskItem[]; now: Date }) {
   const labels = useTaskLabels();
   const { setStatus } = useTaskActions();
