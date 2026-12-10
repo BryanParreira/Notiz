@@ -89,6 +89,7 @@ export function buildTrayRecent(
   recentIds: string[],
   sessions: Record<string, Row>,
   untitled: string,
+  max = TRAY_RECENT_MAX,
 ): TrayNoteItem[] {
   const ids = [...recentIds];
   const byCreated = Object.entries(sessions)
@@ -97,7 +98,7 @@ export function buildTrayRecent(
     )
     .map(([id]) => id);
   for (const id of byCreated) {
-    if (ids.length >= TRAY_RECENT_MAX * 2) break;
+    if (ids.length >= max * 2) break;
     ids.push(id);
   }
 
@@ -108,7 +109,7 @@ export function buildTrayRecent(
     seen.add(id);
     const title = String(sessions[id].title ?? "").trim();
     notes.push({ id, title: title || untitled });
-    if (notes.length >= TRAY_RECENT_MAX) break;
+    if (notes.length >= max) break;
   }
   return notes;
 }

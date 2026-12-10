@@ -213,13 +213,13 @@ export function DayHub({
     <StandardTabWrapper>
       <div
         data-tauri-drag-region
-        className="relative flex h-full flex-col overflow-y-auto"
+        className="relative flex h-full flex-col overflow-y-auto md:overflow-hidden"
       >
         <div
           aria-hidden
           className="pointer-events-none absolute inset-x-0 top-0 h-72 bg-[radial-gradient(60%_100%_at_20%_0%,color-mix(in_oklab,var(--primary)_10%,transparent),transparent)]"
         />
-        <div className="relative mx-auto flex w-full max-w-[68rem] flex-1 flex-col gap-6 px-10 pt-8 pb-6">
+        <div className="relative mx-auto flex min-h-0 w-full max-w-[96rem] flex-1 flex-col gap-6 px-8 pt-8 pb-8 xl:px-10">
           <header className="flex items-end justify-between gap-6">
             <div className="flex min-w-0 flex-col gap-2">
               <span className="text-muted-foreground text-[11px] font-semibold tracking-[0.14em] uppercase">
@@ -249,7 +249,7 @@ export function DayHub({
           </header>
 
           <div
-            className="grid gap-4 md:grid-cols-2"
+            className="grid gap-4 md:min-h-0 md:flex-1 md:grid-cols-2 md:grid-rows-[minmax(0,1fr)_minmax(0,1fr)]"
             data-tauri-drag-region="false"
           >
             {today && <HomeInbox />}

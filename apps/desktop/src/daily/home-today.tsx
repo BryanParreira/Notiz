@@ -21,7 +21,7 @@ import {
   NotebookPenIcon,
   VideoIcon,
 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import { cn } from "@notiz/utils";
 
@@ -35,8 +35,28 @@ import { useTaskActions, useTaskItems } from "~/tasks-hub/hooks";
 import { dueBucket, parseDue, triageTasks } from "~/tasks-hub/model";
 import { openTasksTab } from "~/tasks-hub/open-tasks-tab";
 
-// Each panel shows at most this many rows, so Home never needs to scroll.
-const ROWS = 4;
+// Panels show as many rows as fit their height, so Home fills the window
+// without ever scrolling.
+const ROW_PX = 42;
+const MAX_ROWS = 14;
+
+function useFitRows() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [rows, setRows] = useState(4);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const measure = () =>
+      setRows(
+        Math.max(1, Math.min(MAX_ROWS, Math.floor(el.clientHeight / ROW_PX))),
+      );
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+  return [ref, rows] as const;
+}
 export const INBOX_LIMIT = 40;
 
 export type HomeEvent = {
@@ -66,8 +86,10 @@ function Panel({
   count,
   action,
   onAction,
+  bodyRef,
   children,
 }: {
+  bodyRef?: React.Ref<HTMLDivElement>;
   icon: typeof InboxIcon;
   tone: Tone;
   title: React.ReactNode;
@@ -79,7 +101,7 @@ function Panel({
   return (
     <section
       className={cn([
-        "group/panel relative flex min-w-0 flex-col overflow-hidden rounded-2xl p-2",
+        "group/panel relative flex min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl p-2",
         "border-border/70 bg-card border",
         "shadow-[0_1px_2px_rgba(0,0,0,0.04),0_8px_24px_-12px_rgba(0,0,0,0.12)]",
         "dark:bg-card/70 dark:shadow-[0_1px_0_rgba(255,255,255,0.04)_inset,0_12px_32px_-16px_rgba(0,0,0,0.6)]",
@@ -109,7 +131,12 @@ function Panel({
           </button>
         )}
       </header>
-      <div className="flex flex-col">{children}</div>
+      <div
+        ref={bodyRef}
+        className="flex min-h-0 flex-1 flex-col overflow-hidden"
+      >
+        {children}
+      </div>
     </section>
   );
 }
@@ -143,7 +170,7 @@ function Empty({
   children: React.ReactNode;
 }) {
   return (
-    <div className="text-muted-foreground flex h-[10.5rem] flex-col items-center justify-center gap-2.5 text-sm">
+    <div className="text-muted-foreground flex min-h-[7rem] flex-1 flex-col items-center justify-center gap-2.5 text-sm">
       <span className="bg-muted/70 flex size-9 items-center justify-center rounded-full">
         <Icon className="size-4 opacity-70" />
       </span>
@@ -204,12 +231,14 @@ export function useHomeInbox() {
 export function HomeInbox() {
   const openCurrent = useTabs((state) => state.openCurrent);
   const { data, isLoading } = useHomeInbox();
+  const [bodyRef, rows] = useFitRows();
   const messages = data?.messages ?? [];
   const unread = messages.filter((m) => m.unread).length;
   const openInbox = () => openCurrent({ type: "inbox" });
 
   return (
     <Panel
+      bodyRef={bodyRef}
       icon={InboxIcon}
       tone="blue"
       title={<Trans>Inbox</Trans>}
@@ -244,8 +273,8 @@ export function HomeInbox() {
           <Trans>Mail isn't available right now</Trans>
         </Empty>
       )}
-      {!data && isLoading && <div className="h-[10.5rem]" />}
-      {messages.slice(0, ROWS).map((message) => {
+      {!data && isLoading && <div className="flex-1" />}
+      {messages.slice(0, rows).map((message) => {
         const sender = message.fromName || message.fromEmail;
         return (
           <button
@@ -303,7 +332,7 @@ function useUpcomingEvents(now: Date): HomeEvent[] {
   const events = main.UI.useTable("events", main.STORE_ID);
   const calendars = main.UI.useTable("calendars", main.STORE_ID);
   return useMemo(() => {
-    const until = addDays(now, 7);
+    const until = addDays(now, 14);
     const seen = new Set<string>();
     return Object.entries(events)
       .map(([id, row]) => {
@@ -359,7 +388,8 @@ export function HomeSchedule({
   const openCurrent = useTabs((state) => state.openCurrent);
   const openNew = useTabs((state) => state.openNew);
   const upcoming = useUpcomingEvents(now);
-  const visible = (today ? upcoming : dayEvents).slice(0, ROWS);
+  const [bodyRef, rows] = useFitRows();
+  const visible = (today ? upcoming : dayEvents).slice(0, rows);
 
   const open = (event: HomeEvent) => {
     if (!store) return;
@@ -373,6 +403,7 @@ export function HomeSchedule({
 
   return (
     <Panel
+      bodyRef={bodyRef}
       icon={CalendarDaysIcon}
       tone="violet"
       title={today ? <Trans>Coming up</Trans> : <Trans>Schedule</Trans>}
@@ -452,6 +483,7 @@ export function useHomeTasks(day: Date, now: Date) {
 export function HomeTasks({ day, now }: { day: Date; now: Date }) {
   const tasks = useHomeTasks(day, now);
   const { setStatus } = useTaskActions();
+  const [bodyRef, rows] = useFitRows();
   const openCurrent = useTabs((state) => state.openCurrent);
   // Ticked tasks show a check for a moment before they leave the list.
   const [ticking, setTicking] = useState<Set<string>>(() => new Set());
@@ -470,6 +502,7 @@ export function HomeTasks({ day, now }: { day: Date; now: Date }) {
 
   return (
     <Panel
+      bodyRef={bodyRef}
       icon={ListTodoIcon}
       tone="emerald"
       title={<Trans>Tasks</Trans>}
@@ -482,7 +515,7 @@ export function HomeTasks({ day, now }: { day: Date; now: Date }) {
           <Trans>Nothing due. Enjoy the calm.</Trans>
         </Empty>
       )}
-      {tasks.slice(0, ROWS).map((task) => {
+      {tasks.slice(0, rows).map((task) => {
         const overdue = dueBucket(task.dueDate, now) === "overdue";
         const done = ticking.has(task.id);
         return (
@@ -549,10 +582,11 @@ export function HomeNotes({ day, now }: { day: Date; now: Date }) {
   const recentIds = useTabs((state) => state.recentlyOpenedSessionIds);
   const openCurrent = useTabs((state) => state.openCurrent);
   const today = isSameDay(day, now);
+  const [bodyRef, rows] = useFitRows();
 
   const notes = useMemo(() => {
     const list = today
-      ? buildTrayRecent(recentIds, sessions, "Untitled")
+      ? buildTrayRecent(recentIds, sessions, "Untitled", MAX_ROWS)
       : Object.entries(sessions)
           .filter(([, row]) => {
             if (typeof row.created_at !== "string") return false;
@@ -563,7 +597,7 @@ export function HomeNotes({ day, now }: { day: Date; now: Date }) {
             id,
             title: String(row.title || "").trim() || "Untitled",
           }));
-    return list.slice(0, ROWS).map((note) => {
+    return list.slice(0, MAX_ROWS).map((note) => {
       const created = sessions[note.id]?.created_at;
       const date = typeof created === "string" ? parseISO(created) : null;
       return {
@@ -578,6 +612,7 @@ export function HomeNotes({ day, now }: { day: Date; now: Date }) {
 
   return (
     <Panel
+      bodyRef={bodyRef}
       icon={NotebookPenIcon}
       tone="amber"
       title={today ? <Trans>Recent notes</Trans> : <Trans>Notes</Trans>}
@@ -587,7 +622,7 @@ export function HomeNotes({ day, now }: { day: Date; now: Date }) {
           <Trans>No notes yet</Trans>
         </Empty>
       )}
-      {notes.map((note) => (
+      {notes.slice(0, rows).map((note) => (
         <button
           key={note.id}
           type="button"
