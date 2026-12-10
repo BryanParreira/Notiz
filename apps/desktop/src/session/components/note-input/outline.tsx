@@ -58,7 +58,9 @@ export function NoteOutline({
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
         const next = readHeadings(root);
-        setHeadings((current) => (sameHeadings(current, next) ? current : next));
+        setHeadings((current) =>
+          sameHeadings(current, next) ? current : next,
+        );
       });
     };
     const observer = new MutationObserver(read);
@@ -80,7 +82,8 @@ export function NoteOutline({
       const line = scroller.getBoundingClientRect().top + 96;
       let current = 0;
       headings.forEach((heading, index) => {
-        if (heading.element.getBoundingClientRect().top <= line) current = index;
+        if (heading.element.getBoundingClientRect().top <= line)
+          current = index;
       });
       setActive(current);
     };
@@ -122,13 +125,13 @@ export function NoteOutline({
               aria-current={index === active ? "location" : undefined}
               className={cn([
                 "flex w-full items-center text-left",
-                open
-                  ? "hover:bg-accent rounded-md px-2 py-1 text-sm"
-                  : "h-1.5",
+                open ? "hover:bg-accent rounded-md px-2 py-1 text-sm" : "h-1.5",
               ])}
               style={
                 open
-                  ? { paddingLeft: `${8 + Math.max(0, heading.level - 2) * 12}px` }
+                  ? {
+                      paddingLeft: `${8 + Math.max(0, heading.level - 2) * 12}px`,
+                    }
                   : {}
               }
             >
@@ -149,7 +152,9 @@ export function NoteOutline({
                   className={cn([
                     "block h-0.5 rounded-full transition-colors",
                     heading.level <= 2 ? "w-5" : "ml-1 w-3",
-                    index === active ? "bg-foreground" : "bg-muted-foreground/40",
+                    index === active
+                      ? "bg-foreground"
+                      : "bg-muted-foreground/40",
                   ])}
                 />
               )}

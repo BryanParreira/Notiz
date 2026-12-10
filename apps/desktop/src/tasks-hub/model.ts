@@ -229,7 +229,10 @@ export function scopeTasks(
     if (task.status === "done") {
       if (!keepDone) return false;
       // Overdue means nothing for a finished task.
-      return scope === "all" || (scope !== "overdue" && matchesDate(task, scope, now));
+      return (
+        scope === "all" ||
+        (scope !== "overdue" && matchesDate(task, scope, now))
+      );
     }
     return matchesDate(task, scope, now);
   });

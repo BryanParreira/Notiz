@@ -1,6 +1,6 @@
-import { parseMentionDate } from "~/editor-bridge/mention-dates";
-
 import type { TaskPriority } from "./model";
+
+import { parseMentionDate } from "~/editor-bridge/mention-dates";
 
 export type QuickTask = {
   text: string;
@@ -69,7 +69,10 @@ export function parseQuickTask(input: string, now = new Date()): QuickTask {
       due = found;
       words.splice(words.length - size, size);
       const last = words[words.length - 1]?.toLowerCase();
-      if (words.length > 1 && (last === "on" || last === "by" || last === "due")) {
+      if (
+        words.length > 1 &&
+        (last === "on" || last === "by" || last === "due")
+      ) {
         words.pop();
       }
       break;

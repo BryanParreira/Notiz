@@ -175,9 +175,9 @@ describe("scopes", () => {
       "finished",
       "finished-late",
     ]);
-    expect(
-      ids(scopeTasks(tasks, "overdue", now, { keepDone: true })),
-    ).toEqual(["late"]);
+    expect(ids(scopeTasks(tasks, "overdue", now, { keepDone: true }))).toEqual([
+      "late",
+    ]);
   });
 
   it("counts each view", () => {

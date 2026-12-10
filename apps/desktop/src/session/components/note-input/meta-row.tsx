@@ -10,8 +10,8 @@ import { forwardRef, useState } from "react";
 import { cn } from "@notiz/utils";
 
 import { createFolder, moveNoteToFolder } from "~/folders/actions";
-import { useConfigValue } from "~/shared/config";
 import { useFolders } from "~/folders/hooks";
+import { useConfigValue } from "~/shared/config";
 import {
   type MenuItemDef,
   useNativeContextMenu,

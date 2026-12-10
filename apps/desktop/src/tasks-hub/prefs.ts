@@ -32,20 +32,20 @@ function load(): Prefs {
   }
 }
 
-export const useTasksPrefs = create<Prefs & { set: (next: Partial<Prefs>) => void }>(
-  (set, get) => ({
-    ...load(),
-    set: (next) => {
-      set(next);
-      const { view, groupBy, scope } = get();
-      try {
-        localStorage.setItem(
-          STORAGE_KEY,
-          JSON.stringify({ view, groupBy, scope }),
-        );
-      } catch {
-        // Storage can be full or blocked; the view still works.
-      }
-    },
-  }),
-);
+export const useTasksPrefs = create<
+  Prefs & { set: (next: Partial<Prefs>) => void }
+>((set, get) => ({
+  ...load(),
+  set: (next) => {
+    set(next);
+    const { view, groupBy, scope } = get();
+    try {
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({ view, groupBy, scope }),
+      );
+    } catch {
+      // Storage can be full or blocked; the view still works.
+    }
+  },
+}));

@@ -64,7 +64,9 @@ export function NoteTags({ sessionId }: { sessionId: string }) {
           <button
             type="button"
             aria-label={t`Remove tag ${name}`}
-            onClick={() => store && removeTagFromSession(store, sessionId, name)}
+            onClick={() =>
+              store && removeTagFromSession(store, sessionId, name)
+            }
             className="hover:text-foreground rounded-md pr-1.5 pl-0.5 transition-colors"
           >
             <XIcon className="size-3" />

@@ -116,7 +116,11 @@ export function TabContentTasks() {
                       : "text-muted-foreground hover:text-foreground",
                   ])}
                 >
-                  {option === "list" ? <Trans>List</Trans> : <Trans>Board</Trans>}
+                  {option === "list" ? (
+                    <Trans>List</Trans>
+                  ) : (
+                    <Trans>Board</Trans>
+                  )}
                 </button>
               ))}
             </div>
@@ -394,7 +398,9 @@ function TasksList({
         focusedIndex === -1 ? (delta > 0 ? -1 : flat.length) : focusedIndex;
       const next = Math.min(flat.length - 1, Math.max(0, start + delta));
       if (event.shiftKey && focusedId) {
-        setSelected((current) => new Set([...current, focusedId, flat[next].id]));
+        setSelected(
+          (current) => new Set([...current, focusedId, flat[next].id]),
+        );
       }
       setFocusedId(flat[next].id);
       event.preventDefault();
@@ -431,7 +437,8 @@ function TasksList({
       openTaskSource(focused);
       event.preventDefault();
     } else if (event.key in PRIORITY_KEYS) {
-      if (targets.length === 1) setPriority(targets[0], PRIORITY_KEYS[event.key]);
+      if (targets.length === 1)
+        setPriority(targets[0], PRIORITY_KEYS[event.key]);
       else bulk.setPriority(targets, PRIORITY_KEYS[event.key]);
       event.preventDefault();
     }

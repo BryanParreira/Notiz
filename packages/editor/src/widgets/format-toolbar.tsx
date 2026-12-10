@@ -78,10 +78,7 @@ type BlockButton = {
 };
 
 // Turning a block on again turns it back into plain text.
-function headingButton(
-  level: 2 | 3,
-  icon: BlockButton["icon"],
-): BlockButton {
+function headingButton(level: 2 | 3, icon: BlockButton["icon"]): BlockButton {
   return {
     id: `heading${level}`,
     label: `Heading ${level}`,
