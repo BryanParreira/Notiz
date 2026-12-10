@@ -1,6 +1,6 @@
 [package]
 name = "desktop"
-version = "1.7.19"
+version = "1.8.0"
 authors = ["you"]
 edition = "2024"
 description = "Notiz Desktop App"
