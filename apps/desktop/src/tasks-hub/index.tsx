@@ -65,12 +65,7 @@ import {
 import { useTasksPrefs } from "./prefs";
 import { addQuickTask } from "./quick-add";
 import { parseQuickTask } from "./quick-parse";
-import {
-  DueChip,
-  openTaskSource,
-  StatusBox,
-  TaskMenu,
-} from "./task-row";
+import { DueChip, openTaskSource, StatusBox, TaskMenu } from "./task-row";
 
 import { StandardTabWrapper } from "~/shared/main";
 import { showTransientToast } from "~/sidebar/toast/transient";
@@ -217,13 +212,13 @@ export function TabContentTasks() {
                       set({ groupBy: value as GroupBy })
                     }
                   >
-                    {(["priority", "due", "note", "status", "none"] as const).map(
-                      (option) => (
-                        <DropdownMenuRadioItem key={option} value={option}>
-                          {labels.groupBy[option]}
-                        </DropdownMenuRadioItem>
-                      ),
-                    )}
+                    {(
+                      ["priority", "due", "note", "status", "none"] as const
+                    ).map((option) => (
+                      <DropdownMenuRadioItem key={option} value={option}>
+                        {labels.groupBy[option]}
+                      </DropdownMenuRadioItem>
+                    ))}
                   </DropdownMenuRadioGroup>
                 </DropdownMenuContent>
               </DropdownMenu>
@@ -703,10 +698,7 @@ function TasksTable({
       case "note":
         return (
           <span
-            className={cn([
-              "size-2 rounded-full",
-              noteColor(sample.sourceId),
-            ])}
+            className={cn(["size-2 rounded-full", noteColor(sample.sourceId)])}
           />
         );
       case "due":
@@ -849,10 +841,7 @@ function TasksTable({
                       <button
                         type="button"
                         onClick={() =>
-                          bulk.setDue(
-                            overdueIds(allItems, now),
-                            dueKey(0, now),
-                          )
+                          bulk.setDue(overdueIds(allItems, now), dueKey(0, now))
                         }
                         className="text-primary hover:bg-accent rounded-md px-2 py-0.5 text-xs"
                       >

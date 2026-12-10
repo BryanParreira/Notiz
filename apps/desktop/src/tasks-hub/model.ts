@@ -169,12 +169,12 @@ export function groupTasks(
       groupBy === "none"
         ? "all"
         : groupBy === "due"
-        ? dueBucket(task.dueDate, now)
-        : groupBy === "priority"
-          ? task.priority
-          : groupBy === "status"
-            ? task.status
-            : task.sourceId;
+          ? dueBucket(task.dueDate, now)
+          : groupBy === "priority"
+            ? task.priority
+            : groupBy === "status"
+              ? task.status
+              : task.sourceId;
     const list = groups.get(key);
     if (list) list.push(task);
     else groups.set(key, [task]);

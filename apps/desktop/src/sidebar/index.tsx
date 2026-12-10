@@ -23,8 +23,7 @@ export function LeftSidebar(
   const isSettingsMode = currentTab?.type === "settings";
   const isCalendarMode = currentTab?.type === "calendar";
   const isTemplatesMode = currentTab?.type === "templates";
-  const isSpecialMode =
-    isSettingsMode || isCalendarMode || isTemplatesMode;
+  const isSpecialMode = isSettingsMode || isCalendarMode || isTemplatesMode;
   const isTimelineSidebarLayout = !isSpecialMode;
   // Notes shows folders and tags; Home (and the other day-to-day areas) show
   // the day: today, next event, tasks, starred and recent notes.

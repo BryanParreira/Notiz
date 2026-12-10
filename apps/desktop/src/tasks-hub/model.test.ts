@@ -205,9 +205,27 @@ describe("scopes", () => {
 
 describe("sorting and notes", () => {
   const tasks = [
-    task({ id: "b", text: "beta", priority: "low", sourceId: "n2", sourceTitle: "Zeta" }),
-    task({ id: "a", text: "Alpha", priority: "urgent", sourceId: "n1", sourceTitle: "Alpha note" }),
-    task({ id: "c", text: "gamma", status: "done", sourceId: "n1", sourceTitle: "Alpha note" }),
+    task({
+      id: "b",
+      text: "beta",
+      priority: "low",
+      sourceId: "n2",
+      sourceTitle: "Zeta",
+    }),
+    task({
+      id: "a",
+      text: "Alpha",
+      priority: "urgent",
+      sourceId: "n1",
+      sourceTitle: "Alpha note",
+    }),
+    task({
+      id: "c",
+      text: "gamma",
+      status: "done",
+      sourceId: "n1",
+      sourceTitle: "Alpha note",
+    }),
   ];
   it("sorts by name and priority", () => {
     expect(sortTasks(tasks, "title").map((t) => t.id)).toEqual(["a", "b", "c"]);

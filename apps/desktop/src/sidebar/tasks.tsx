@@ -19,11 +19,7 @@ import { useTabs } from "~/store/zustand/tabs";
 import { noteColor } from "~/tasks-hub/cells";
 import { useTaskItems } from "~/tasks-hub/hooks";
 import { useTaskLabels } from "~/tasks-hub/labels";
-import {
-  notesWithTasks,
-  scopeCounts,
-  type TaskScope,
-} from "~/tasks-hub/model";
+import { notesWithTasks, scopeCounts, type TaskScope } from "~/tasks-hub/model";
 import { openTasksTab } from "~/tasks-hub/open-tasks-tab";
 import { useTasksPrefs } from "~/tasks-hub/prefs";
 
@@ -137,9 +133,7 @@ export function SidebarTasks() {
     <div className="scrollbar-hide flex min-h-0 flex-1 flex-col overflow-y-auto px-2 pt-2 pb-4">
       <button
         type="button"
-        onClick={() =>
-          go(() => prefs.set({ composing: true, view: "list" }))
-        }
+        onClick={() => go(() => prefs.set({ composing: true, view: "list" }))}
         className="border-border bg-card hover:bg-accent text-foreground mx-1 mb-3 flex h-9 items-center gap-2 rounded-lg border px-3 text-sm shadow-xs transition-colors"
       >
         <PlusIcon size={15} />

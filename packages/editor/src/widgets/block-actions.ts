@@ -7,7 +7,12 @@ import type { EditorView } from "prosemirror-view";
 import { schema } from "../note/schema";
 import { createTaskItemAttrs } from "../tasks";
 
-export type InsertKind = "table" | "divider" | "checklist" | "codeBlock" | "quote";
+export type InsertKind =
+  | "table"
+  | "divider"
+  | "checklist"
+  | "codeBlock"
+  | "quote";
 export type TextStyle = 0 | 1 | 2 | 3;
 export type ListKind = "bullet" | "ordered";
 

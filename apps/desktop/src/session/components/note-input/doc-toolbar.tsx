@@ -127,10 +127,26 @@ export function DocToolbar({
         <Table2Icon size={17} />
       </button>
       <Menu label={t`Text style`} icon={<Heading2Icon size={17} />}>
-        <Item icon={<PilcrowIcon size={15} />} label={t`Text`} onSelect={style(0)} />
-        <Item icon={<Heading1Icon size={15} />} label={t`Heading 1`} onSelect={style(1)} />
-        <Item icon={<Heading2Icon size={15} />} label={t`Heading 2`} onSelect={style(2)} />
-        <Item icon={<Heading3Icon size={15} />} label={t`Heading 3`} onSelect={style(3)} />
+        <Item
+          icon={<PilcrowIcon size={15} />}
+          label={t`Text`}
+          onSelect={style(0)}
+        />
+        <Item
+          icon={<Heading1Icon size={15} />}
+          label={t`Heading 1`}
+          onSelect={style(1)}
+        />
+        <Item
+          icon={<Heading2Icon size={15} />}
+          label={t`Heading 2`}
+          onSelect={style(2)}
+        />
+        <Item
+          icon={<Heading3Icon size={15} />}
+          label={t`Heading 3`}
+          onSelect={style(3)}
+        />
       </Menu>
       <Menu label={t`Lists`} icon={<ListIcon size={17} />}>
         <Item

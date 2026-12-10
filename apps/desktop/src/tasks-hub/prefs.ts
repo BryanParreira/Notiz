@@ -1,11 +1,6 @@
 import { create } from "zustand";
 
-import {
-  type GroupBy,
-  SCOPES,
-  type SortBy,
-  type TaskScope,
-} from "./model";
+import { type GroupBy, SCOPES, type SortBy, type TaskScope } from "./model";
 
 const STORAGE_KEY = "notiz-tasks-view";
 
@@ -39,7 +34,13 @@ type Prefs = {
   composing: boolean;
 };
 
-const GROUPS: readonly GroupBy[] = ["priority", "due", "note", "status", "none"];
+const GROUPS: readonly GroupBy[] = [
+  "priority",
+  "due",
+  "note",
+  "status",
+  "none",
+];
 const SORTS: readonly SortBy[] = ["due", "priority", "title", "note"];
 
 const DEFAULTS: Prefs = {

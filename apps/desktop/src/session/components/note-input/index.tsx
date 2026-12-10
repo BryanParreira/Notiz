@@ -139,7 +139,10 @@ export const NoteInput = forwardRef<
           onScroll={onScroll}
           className="scroll-fade-y h-full overflow-auto px-6 pt-16 pb-32 md:px-16"
         >
-          <div ref={setColumn} className="relative mx-auto w-full max-w-[46rem]">
+          <div
+            ref={setColumn}
+            className="relative mx-auto w-full max-w-[46rem]"
+          >
             <NoteMetaRow
               ref={setMeta}
               sessionId={sessionId}
