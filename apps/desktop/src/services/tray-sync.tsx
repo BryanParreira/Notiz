@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { listen } from "@tauri-apps/api/event";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { commands as openerCommands } from "@notiz/plugin-opener2";
 import { commands as trayCommands } from "@notiz/plugin-tray";
@@ -22,7 +22,7 @@ import {
   getOrCreateSessionForEventId,
 } from "~/store/tinybase/store/sessions";
 import { useTabs } from "~/store/zustand/tabs";
-import { useTaskItems } from "~/tasks-hub/hooks";
+import { rowsToItems } from "~/tasks-hub/model";
 import { openTasksTab } from "~/tasks-hub/open-tasks-tab";
 import { useTasksPrefs } from "~/tasks-hub/prefs";
 
@@ -32,7 +32,18 @@ export function TraySync() {
   const calendars = main.UI.useTable("calendars", main.STORE_ID);
   const sessions = main.UI.useTable("sessions", main.STORE_ID);
   const indexes = main.UI.useIndexes(main.STORE_ID);
-  const taskItems = useTaskItems();
+  const tasks = main.UI.useTable("tasks", main.STORE_ID);
+  // TraySync is mounted outside the i18n provider, so no useLingui here.
+  const taskItems = useMemo(
+    () =>
+      rowsToItems(tasks, (sessionId) => {
+        const row = sessions[sessionId];
+        if (!row) return null;
+        const title = typeof row.title === "string" ? row.title.trim() : "";
+        return title || "Untitled";
+      }),
+    [tasks, sessions],
+  );
   const recentIds = useTabs((state) => state.recentlyOpenedSessionIds);
   const [now, setNow] = useState(() => new Date());
   const lastSent = useRef("");
