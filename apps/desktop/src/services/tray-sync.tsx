@@ -14,17 +14,17 @@ import {
 } from "./tray-summary";
 
 import { captureLine } from "~/daily/capture";
-import { showTransientToast } from "~/sidebar/toast/transient";
-import { useTaskItems } from "~/tasks-hub/hooks";
-import { openTasksTab } from "~/tasks-hub/open-tasks-tab";
-import { useTasksPrefs } from "~/tasks-hub/prefs";
 import { fetchInboxMessages } from "~/inbox/data";
+import { showTransientToast } from "~/sidebar/toast/transient";
 import * as main from "~/store/tinybase/store/main";
 import {
   createSession,
   getOrCreateSessionForEventId,
 } from "~/store/tinybase/store/sessions";
 import { useTabs } from "~/store/zustand/tabs";
+import { useTaskItems } from "~/tasks-hub/hooks";
+import { openTasksTab } from "~/tasks-hub/open-tasks-tab";
+import { useTasksPrefs } from "~/tasks-hub/prefs";
 
 export function TraySync() {
   const store = main.UI.useStore(main.STORE_ID);

@@ -64,8 +64,7 @@ export function buildTrayTasks(items: TaskItem[], now: Date): TrayTasks {
   const tasks = pressing.map((task) => {
     const due = parseDue(task.dueDate);
     const late =
-      !!due &&
-      differenceInCalendarDays(startOfDay(due), startOfDay(now)) < 0;
+      !!due && differenceInCalendarDays(startOfDay(due), startOfDay(now)) < 0;
     if (late) overdue += 1;
     return {
       id: task.id,

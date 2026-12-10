@@ -34,9 +34,18 @@ describe("buildSections", () => {
   });
 
   it("keeps search-only items out of the default list", () => {
-    const hidden = { ...SLASH_COMMANDS[0], id: "x", label: "Weekly review", searchOnly: true };
+    const hidden = {
+      ...SLASH_COMMANDS[0],
+      id: "x",
+      label: "Weekly review",
+      searchOnly: true,
+    };
     const all = [...SLASH_COMMANDS, hidden];
-    expect(buildSections("", all).flatMap((s) => s.items).some((i) => i.id === "x")).toBe(false);
+    expect(
+      buildSections("", all)
+        .flatMap((s) => s.items)
+        .some((i) => i.id === "x"),
+    ).toBe(false);
     expect(buildSections("weekly", all)[0].items[0].id).toBe("x");
   });
 });

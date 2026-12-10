@@ -482,10 +482,7 @@ export function TrayPanel() {
       </div>
 
       <div className="scrollbar-hide flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-3 pb-3">
-        <Section
-          title="Schedule"
-          onTitleClick={() => act("open_calendar")}
-        >
+        <Section title="Schedule" onTitleClick={() => act("open_calendar")}>
           {next ? (
             <div className="flex flex-col gap-0.5">
               <NextCard item={next} now={now} />

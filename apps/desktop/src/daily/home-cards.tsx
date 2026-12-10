@@ -14,8 +14,8 @@ import { cn } from "@notiz/utils";
 
 import { captureLine, TASK_PREFIX } from "./capture";
 
-import { showTransientToast } from "~/sidebar/toast/transient";
 import { useStarredIds } from "~/shared/starred";
+import { showTransientToast } from "~/sidebar/toast/transient";
 import * as main from "~/store/tinybase/store/main";
 import { useTabs } from "~/store/zustand/tabs";
 import { useTaskItems } from "~/tasks-hub/hooks";
@@ -44,7 +44,6 @@ export function HomeCard({
   );
 }
 
-
 /**
  * One box for anything on your mind. Lines go into today's capture note;
  * lines starting with [] become tasks, with dates like "fri" read.
@@ -70,7 +69,8 @@ export function QuickCapture() {
       const saved = await captureLine(store as main.Store, indexes, text);
       if (!saved) return;
       showTransientToast({
-        description: saved === "task" ? t`Task added` : t`Saved to today's note`,
+        description:
+          saved === "task" ? t`Task added` : t`Saved to today's note`,
       });
       setValue("");
     } catch (error) {

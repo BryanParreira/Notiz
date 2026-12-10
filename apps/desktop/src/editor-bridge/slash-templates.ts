@@ -1,7 +1,10 @@
 import { LayoutTemplateIcon } from "lucide-react";
 import { useMemo } from "react";
 
-import { replaceSlashBlock, type SlashCommandItem } from "@notiz/editor/widgets";
+import {
+  replaceSlashBlock,
+  type SlashCommandItem,
+} from "@notiz/editor/widgets";
 
 import {
   BUILT_IN_TEMPLATES,
@@ -17,7 +20,9 @@ import {
 const SUGGESTED = new Set(["meeting", "checklist", "project", "journal"]);
 
 /** "/" menu entries that drop a template in where the slash was typed. */
-export function useTemplateSlashCommands(sessionId: string): SlashCommandItem[] {
+export function useTemplateSlashCommands(
+  sessionId: string,
+): SlashCommandItem[] {
   const custom = useCustomTemplates();
 
   return useMemo(() => {

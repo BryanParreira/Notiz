@@ -145,9 +145,7 @@ export function RemindersSection({ day }: { day: Date }) {
 
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="text-foreground text-sm font-semibold">
-        Reminders
-      </h2>
+      <h2 className="text-foreground text-sm font-semibold">Reminders</h2>
 
       {!authorized ? (
         <div className="border-border text-muted-foreground flex flex-col items-start gap-3 rounded-2xl border border-dashed px-5 py-4 text-sm">

@@ -108,7 +108,12 @@ export function replaceSlashBlock(
   view.dispatch(tr.scrollIntoView());
 }
 
-function insertInline(view: EditorView, from: number, to: number, node: PMNode) {
+function insertInline(
+  view: EditorView,
+  from: number,
+  to: number,
+  node: PMNode,
+) {
   const tr = view.state.tr.replaceWith(from, to, [node, schema.text(" ")]);
   view.dispatch(tr.scrollIntoView());
 }
@@ -230,9 +235,13 @@ export const SLASH_COMMANDS: SlashCommandItem[] = [
         createTaskItemAttrs(false),
         schema.nodes.paragraph.create(),
       );
-      replaceSlashBlock(view, from, to, [
-        schema.nodes.taskList.create(null, taskItem),
-      ], 3);
+      replaceSlashBlock(
+        view,
+        from,
+        to,
+        [schema.nodes.taskList.create(null, taskItem)],
+        3,
+      );
     },
   },
   {
@@ -276,10 +285,13 @@ export const SLASH_COMMANDS: SlashCommandItem[] = [
     icon: Table2Icon,
     keywords: ["table", "grid", "rows", "columns", "spreadsheet"],
     action(view, from, to) {
-      replaceSlashBlock(view, from, to, [
-        table(),
-        schema.nodes.paragraph.create(),
-      ], 4);
+      replaceSlashBlock(
+        view,
+        from,
+        to,
+        [table(), schema.nodes.paragraph.create()],
+        4,
+      );
     },
   },
   {
@@ -291,10 +303,13 @@ export const SLASH_COMMANDS: SlashCommandItem[] = [
     hint: "---",
     keywords: ["divider", "horizontal", "rule", "line", "hr", "separator"],
     action(view, from, to) {
-      replaceSlashBlock(view, from, to, [
-        schema.nodes.horizontalRule.create(),
-        schema.nodes.paragraph.create(),
-      ], 2);
+      replaceSlashBlock(
+        view,
+        from,
+        to,
+        [schema.nodes.horizontalRule.create(), schema.nodes.paragraph.create()],
+        2,
+      );
     },
   },
   {
@@ -427,8 +442,9 @@ export function buildSections(
   if (query) {
     const ranked = commands
       .map((item) => ({ item, score: scoreCommand(query, item) }))
-      .filter((entry): entry is { item: SlashCommandItem; score: number } =>
-        entry.score !== null,
+      .filter(
+        (entry): entry is { item: SlashCommandItem; score: number } =>
+          entry.score !== null,
       )
       .sort((a, b) => b.score - a.score)
       .map((entry) => entry.item);

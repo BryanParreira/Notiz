@@ -13,8 +13,8 @@ import { AppLinkView } from "~/editor-bridge/app-link-view";
 import { useMentionConfig } from "~/editor-bridge/mention-config";
 import { openEditorLink } from "~/editor-bridge/open-editor-link";
 import { sessionMentionDropConfig } from "~/editor-bridge/session-mention-drop";
-import { useTemplateSlashCommands } from "~/editor-bridge/slash-templates";
 import { SessionNodeView } from "~/editor-bridge/session-view";
+import { useTemplateSlashCommands } from "~/editor-bridge/slash-templates";
 import { hasStoredNoteContent } from "~/session/components/shared";
 import { emitRawEditorSync } from "~/session/raw-editor-sync";
 import {
