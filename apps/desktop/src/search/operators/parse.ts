@@ -25,7 +25,6 @@ export type ParsedQuery = {
 export const OPERATOR_HINTS = [
   "tag:",
   "in:",
-  "type:",
   "is:open",
   "is:done",
   "before:",
@@ -182,19 +181,4 @@ export function noteMatches(facts: NoteFacts, query: ParsedQuery): boolean {
     if (query.after && created < query.after.getTime()) return false;
   }
   return true;
-}
-
-/** People and companies only pass when no note-only operator is used. */
-export function contactMatches(
-  type: "person" | "company",
-  query: ParsedQuery,
-): boolean {
-  if (query.types.length > 0 && !query.types.includes(type)) return false;
-  return (
-    query.tags.length === 0 &&
-    query.folders.length === 0 &&
-    query.states.length === 0 &&
-    !query.before &&
-    !query.after
-  );
 }

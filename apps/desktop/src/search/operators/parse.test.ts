@@ -1,11 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  contactMatches,
-  noteMatches,
-  parseQuery,
-  type NoteFacts,
-} from "./parse";
+import { noteMatches, parseQuery, type NoteFacts } from "./parse";
 
 const now = new Date(2026, 11, 10, 15, 0);
 
@@ -68,11 +63,4 @@ describe("noteMatches", () => {
     ).toBe(true);
   });
 
-  it("keeps people out of note-only searches", () => {
-    expect(contactMatches("person", parseQuery("ana", now))).toBe(true);
-    expect(contactMatches("person", parseQuery("type:company", now))).toBe(
-      false,
-    );
-    expect(contactMatches("company", parseQuery("tag:work", now))).toBe(false);
-  });
 });

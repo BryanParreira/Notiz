@@ -11,6 +11,7 @@ import {
 } from "@notiz/ui/components/ui/select";
 import { cn } from "@notiz/utils";
 
+import { TASK_DRAG_TYPE } from "./drag-data";
 import { useTaskActions, useTaskItems } from "./hooks";
 import { useTaskLabels } from "./labels";
 import {
@@ -292,7 +293,6 @@ function TasksList({
   );
 }
 
-const DRAG_TYPE = "application/x-notiz-task";
 
 function TasksBoard({ tasks, now }: { tasks: TaskItem[]; now: Date }) {
   const labels = useTaskLabels();
@@ -314,13 +314,13 @@ function TasksBoard({ tasks, now }: { tasks: TaskItem[]; now: Date }) {
             key={status}
             aria-label={labels.status[status]}
             onDragOver={(event) => {
-              if (!event.dataTransfer.types.includes(DRAG_TYPE)) return;
+              if (!event.dataTransfer.types.includes(TASK_DRAG_TYPE)) return;
               event.preventDefault();
               setOver(status);
             }}
             onDragLeave={() => setOver(null)}
             onDrop={(event) => {
-              const id = event.dataTransfer.getData(DRAG_TYPE);
+              const id = event.dataTransfer.getData(TASK_DRAG_TYPE);
               setOver(null);
               if (id) setStatus(id, status);
             }}
@@ -339,7 +339,7 @@ function TasksBoard({ tasks, now }: { tasks: TaskItem[]; now: Date }) {
                   key={task.id}
                   draggable
                   onDragStart={(event) => {
-                    event.dataTransfer.setData(DRAG_TYPE, task.id);
+                    event.dataTransfer.setData(TASK_DRAG_TYPE, task.id);
                     event.dataTransfer.setData("text/plain", task.text);
                   }}
                   onDoubleClick={() => openTaskSource(task)}

@@ -22,6 +22,7 @@ import {
 } from "@notiz/ui/components/ui/dropdown-menu";
 import { cn } from "@notiz/utils";
 
+import { taskDragProps } from "./drag-data";
 import { useTaskActions } from "./hooks";
 import { PRIORITY_DOT, useTaskLabels } from "./labels";
 import {
@@ -216,6 +217,7 @@ export const TaskRow = forwardRef<HTMLLIElement, RowProps>(function TaskRow(
     <li
       ref={ref}
       data-task-id={task.id}
+      {...taskDragProps(task)}
       aria-selected={focused}
       onClick={onFocus}
       onDoubleClick={() => openTaskSource(task)}

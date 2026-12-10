@@ -16,6 +16,12 @@ import { SessionChip } from "./session-chip";
 
 import type { CalendarData } from "~/calendar/hooks";
 import { useNow } from "~/calendar/hooks";
+import {
+  dropHighlight,
+  TaskChip,
+  useOpenTasksByDay,
+  useTaskDateDrop,
+} from "~/tasks-hub/drag";
 
 function useVisibleItemCount(
   ref: React.RefObject<HTMLDivElement | null>,
@@ -81,22 +87,30 @@ export function DayCell({
   const dateKey = format(day, "yyyy-MM-dd");
   const eventIds = calendarData.eventIdsByDate[dateKey] ?? [];
   const sessionIds = calendarData.sessionIdsByDate[dateKey] ?? [];
+  const dueTasks = useOpenTasksByDay()[dateKey] ?? [];
+  const drop = useTaskDateDrop(dateKey);
 
   const now = useNow();
   const itemsRef = useRef<HTMLDivElement>(null);
-  const totalItems = eventIds.length + sessionIds.length;
+  const totalItems = eventIds.length + sessionIds.length + dueTasks.length;
   const maxVisible = useVisibleItemCount(itemsRef, totalItems);
   const today = format(day, "yyyy-MM-dd") === format(now, "yyyy-MM-dd");
 
   const visibleEvents = eventIds.slice(0, maxVisible);
   const remainingSlots = Math.max(0, maxVisible - visibleEvents.length);
   const visibleSessions = sessionIds.slice(0, remainingSlots);
-  const shownCount = visibleEvents.length + visibleSessions.length;
+  const visibleTasks = dueTasks.slice(
+    0,
+    Math.max(0, remainingSlots - visibleSessions.length),
+  );
+  const shownCount =
+    visibleEvents.length + visibleSessions.length + visibleTasks.length;
   const overflow = totalItems - shownCount;
   const [adding, setAdding] = useState(false);
 
   return (
     <div
+      {...drop.props}
       onClick={(e) => {
         // Only the blank part of the day; chips and popups handle their own.
         if (e.target === e.currentTarget || e.target === itemsRef.current) {
@@ -107,6 +121,7 @@ export function DayCell({
         "group border-r-border border-b-border border-r border-b",
         "flex min-w-0 flex-col p-1.5 select-none",
         (day.getDay() === 0 || day.getDay() === 6) && "bg-muted",
+        dropHighlight(drop.over),
       ])}
     >
       <div className="flex shrink-0 items-start justify-between">
@@ -171,6 +186,9 @@ export function DayCell({
         {visibleSessions.map((sessionId) => (
           <SessionChip key={sessionId} sessionId={sessionId} />
         ))}
+        {visibleTasks.map((task) => (
+          <TaskChip key={task.id} task={task} />
+        ))}
         {overflow > 0 && (
           <Popover>
             <PopoverTrigger asChild>
@@ -194,6 +212,9 @@ export function DayCell({
                   ))}
                   {sessionIds.map((sessionId) => (
                     <SessionChip key={sessionId} sessionId={sessionId} />
+                  ))}
+                  {dueTasks.map((task) => (
+                    <TaskChip key={task.id} task={task} />
                   ))}
                 </div>
               </AppFloatingPanel>

@@ -8,6 +8,7 @@ import { format, isThisYear, isToday, isYesterday, parseISO } from "date-fns";
 import {
   AlarmClockIcon,
   BellIcon,
+  BookmarkIcon,
   BellOffIcon,
   ImageIcon,
   ImageOffIcon,
@@ -57,6 +58,14 @@ import {
   snoozeUntil,
 } from "./lanes";
 import { takePendingInboxSelection } from "./pending-selection";
+import {
+  addView,
+  loadViews,
+  sameFilter,
+  type SavedView,
+  saveViews,
+  suggestViewName,
+} from "./views";
 
 import { appendToDailyNote } from "~/daily/append";
 import { todayKey } from "~/daily/open-daily-tab";
@@ -308,6 +317,26 @@ export function TabContentInbox() {
     }
     return emails;
   }, [humans]);
+  const [views, setViews] = useState<SavedView[]>(loadViews);
+  const [namingView, setNamingView] = useState<string | null>(null);
+  const currentFilter = { account: accountFilter, lane, unreadOnly, query };
+  const activeView = views.find((view) => sameFilter(view, currentFilter));
+  const isDefaultFilter =
+    accountFilter === "all" && lane === "signal" && !unreadOnly && !query.trim();
+  const applyView = (view: SavedView) => {
+    selectAccount(
+      view.account === "all" || accounts.some((a) => a.id === view.account)
+        ? view.account
+        : "all",
+    );
+    setLane(view.lane);
+    setUnreadOnly(view.unreadOnly);
+    setQuery(view.query);
+  };
+  const storeViews = (next: SavedView[]) => {
+    setViews(next);
+    saveViews(next);
+  };
   const laneOf = (message: InboxMessage): Lane =>
     isSnoozed(message.key, snoozes, clock)
       ? "snoozed"
@@ -714,6 +743,81 @@ export function TabContentInbox() {
                   )}
                 </button>
               ))}
+              <div className="ml-auto flex min-w-0 items-center gap-1 pb-1.5">
+                {views.map((view) => (
+                  <span
+                    key={view.id}
+                    className={cn([
+                      "group flex max-w-40 items-center rounded-full text-xs transition-colors",
+                      activeView?.id === view.id
+                        ? "bg-foreground text-background"
+                        : "bg-accent text-muted-foreground hover:text-foreground",
+                    ])}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => applyView(view)}
+                      className="truncate py-1 pl-2.5"
+                    >
+                      {view.name}
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={`Delete view ${view.name}`}
+                      onClick={() =>
+                        storeViews(views.filter((v) => v.id !== view.id))
+                      }
+                      className="py-1 pr-2 pl-1 opacity-0 transition-opacity group-hover:opacity-70 hover:opacity-100"
+                    >
+                      <XIcon className="size-3" />
+                    </button>
+                  </span>
+                ))}
+                {namingView !== null ? (
+                  <input
+                    autoFocus
+                    aria-label="View name"
+                    value={namingView}
+                    onChange={(e) => setNamingView(e.target.value)}
+                    onBlur={() => setNamingView(null)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Escape") setNamingView(null);
+                      if (e.key === "Enter") {
+                        storeViews(
+                          addView(views, {
+                            id: crypto.randomUUID(),
+                            name: namingView,
+                            ...currentFilter,
+                          }),
+                        );
+                        setNamingView(null);
+                      }
+                    }}
+                    className="border-border bg-card h-6 w-32 rounded-full border px-2.5 text-xs outline-none"
+                  />
+                ) : (
+                  !isDefaultFilter &&
+                  !activeView && (
+                    <button
+                      type="button"
+                      aria-label="Save this view"
+                      title="Save these filters as a view"
+                      onClick={() =>
+                        setNamingView(
+                          suggestViewName(
+                            currentFilter,
+                            accountLabels.get(accountFilter),
+                          ),
+                        )
+                      }
+                      className="text-muted-foreground hover:text-foreground flex items-center gap-1 rounded-full px-2 py-1 text-xs transition-colors"
+                    >
+                      <BookmarkIcon className="size-3.5" />
+                      <Trans>Save view</Trans>
+                    </button>
+                  )
+                )}
+              </div>
             </div>
           )}
 

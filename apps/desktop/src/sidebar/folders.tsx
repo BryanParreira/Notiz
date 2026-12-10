@@ -89,8 +89,6 @@ export function SidebarFolders() {
           onClick={() => openFolder(null)}
         />
 
-        <StarredNotes />
-
         {creating && (
           <NameInput
             placeholder="Folder name"
@@ -263,7 +261,7 @@ function FolderItem({
   );
 }
 
-function FolderRow({
+export function FolderRow({
   icon,
   label,
   count,
@@ -346,7 +344,7 @@ function NameInput({
   );
 }
 
-function StarredNotes() {
+export function StarredNotes() {
   const starred = useStarredIds();
   if (starred.length === 0) return null;
 

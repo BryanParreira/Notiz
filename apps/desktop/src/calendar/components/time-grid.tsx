@@ -21,6 +21,13 @@ import {
   useTimezone,
 } from "~/calendar/hooks";
 import * as main from "~/store/tinybase/store/main";
+import {
+  dropHighlight,
+  TaskChip,
+  useOpenTasksByDay,
+  useTaskDateDrop,
+} from "~/tasks-hub/drag";
+import type { TaskItem } from "~/tasks-hub/model";
 
 const HOUR_HEIGHT = 48;
 const SNAP_MINUTES = 30;
@@ -211,6 +218,7 @@ export function TimeGrid({
     [days, calendarData, eventsTable, tz],
   );
 
+  const tasksByDay = useOpenTasksByDay();
   const hasAllDay = columns.some((c) => c.allDay.length > 0);
   const gridTemplateColumns = `${GUTTER_WIDTH}px repeat(${days.length}, minmax(0, 1fr))`;
   const nowOffset = (minutesOfDay(now) / 60) * HOUR_HEIGHT;
@@ -225,29 +233,14 @@ export function TimeGrid({
         style={{ gridTemplateColumns }}
       >
         <div />
-        {columns.map(({ day }) => {
-          const today = isSameDay(day, now);
-          return (
-            <div
-              key={day.toISOString()}
-              className="border-border flex flex-col items-center gap-0.5 border-l py-1.5"
-            >
-              <span className="text-muted-foreground text-[11px] font-medium uppercase">
-                {format(day, "EEE")}
-              </span>
-              <span
-                className={cn([
-                  "flex size-7 items-center justify-center rounded-full text-sm",
-                  today
-                    ? "bg-primary text-primary-foreground font-semibold"
-                    : "text-foreground",
-                ])}
-              >
-                {format(day, "d")}
-              </span>
-            </div>
-          );
-        })}
+        {columns.map(({ day }) => (
+          <DayHeader
+            key={day.toISOString()}
+            day={day}
+            today={isSameDay(day, now)}
+            tasks={tasksByDay[format(day, "yyyy-MM-dd")] ?? []}
+          />
+        ))}
       </div>
 
       {hasAllDay && (
@@ -393,6 +386,54 @@ export function TimeGrid({
           ))}
         </div>
       </div>
+    </div>
+  );
+}
+
+/** A day's heading in week view. Drop a task here to make it due that day. */
+function DayHeader({
+  day,
+  today,
+  tasks,
+}: {
+  day: Date;
+  today: boolean;
+  tasks: TaskItem[];
+}) {
+  const drop = useTaskDateDrop(format(day, "yyyy-MM-dd"));
+  return (
+    <div
+      {...drop.props}
+      className={cn([
+        "border-border flex min-w-0 flex-col items-center gap-0.5 border-l py-1.5",
+        dropHighlight(drop.over),
+      ])}
+    >
+      <span className="text-muted-foreground text-[11px] font-medium uppercase">
+        {format(day, "EEE")}
+      </span>
+      <span
+        className={cn([
+          "flex size-7 items-center justify-center rounded-full text-sm",
+          today
+            ? "bg-primary text-primary-foreground font-semibold"
+            : "text-foreground",
+        ])}
+      >
+        {format(day, "d")}
+      </span>
+      {tasks.length > 0 && (
+        <div className="flex w-full min-w-0 flex-col gap-0.5 px-1 pt-1">
+          {tasks.slice(0, 3).map((task) => (
+            <TaskChip key={task.id} task={task} />
+          ))}
+          {tasks.length > 3 && (
+            <span className="text-muted-foreground pl-1 text-[11px]">
+              +{tasks.length - 3}
+            </span>
+          )}
+        </div>
+      )}
     </div>
   );
 }

@@ -1,5 +1,7 @@
 import { lazy, Suspense } from "react";
 
+import { RemovedContactsTab } from "./removed-contacts";
+
 import { TabContentNote } from "~/session";
 import { type Tab } from "~/store/zustand/tabs";
 
@@ -10,12 +12,6 @@ const TabContentCalendar = lazy(() =>
 );
 const TabContentChangelog = lazy(() =>
   import("~/changelog").then((m) => ({ default: m.TabContentChangelog })),
-);
-const TabContentContact = lazy(() =>
-  import("~/contacts").then((m) => ({ default: m.TabContentContact })),
-);
-const TabContentHuman = lazy(() =>
-  import("~/contacts/humans").then((m) => ({ default: m.TabContentHuman })),
 );
 const TabContentDaily = lazy(() =>
   import("~/daily").then((m) => ({ default: m.TabContentDaily })),
@@ -51,11 +47,14 @@ export function MainTabContent({ tab }: { tab: Tab }) {
 }
 
 function renderLazyTab(tab: Tab) {
-  if (tab.type === "humans") {
-    return <TabContentHuman tab={tab} />;
-  }
-  if (tab.type === "contacts") {
-    return <TabContentContact tab={tab} />;
+  // Contacts were removed. Tabs saved before that (or opened by an old link)
+  // show a short note instead of an empty pane.
+  if (
+    tab.type === "humans" ||
+    tab.type === "organizations" ||
+    tab.type === "contacts"
+  ) {
+    return <RemovedContactsTab />;
   }
   if (tab.type === "calendar") {
     return <TabContentCalendar />;

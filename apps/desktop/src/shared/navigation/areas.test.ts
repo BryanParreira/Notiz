@@ -16,7 +16,7 @@ describe("navigation areas", () => {
   it("maps tab types to their area", () => {
     expect(findAreaForTabType("empty")?.id).toBe("home");
     expect(findAreaForTabType("sessions")?.id).toBe("notes");
-    expect(findAreaForTabType("humans")?.id).toBe("contacts");
+    expect(findAreaForTabType("humans")).toBeNull();
     expect(findAreaForTabType("settings")?.id).toBe("settings");
     expect(findAreaForTabType("tasks")?.id).toBe("tasks");
     expect(findAreaForTabType("onboarding")).toBeNull();

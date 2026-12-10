@@ -1,12 +1,27 @@
-import { Trans } from "@lingui/react/macro";
+import { Trans, useLingui } from "@lingui/react/macro";
 import { format, isToday, isYesterday, parseISO } from "date-fns";
 import { FileTextIcon, MoreHorizontalIcon } from "lucide-react";
-import { type MouseEvent, useMemo } from "react";
+import { type MouseEvent, useMemo, useState } from "react";
+
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@notiz/ui/components/ui/select";
 
 import { cn } from "@notiz/utils";
 
 import { moveNoteToFolder } from "./actions";
 import { type FolderNode, isInFolder, useFolders } from "./hooks";
+import {
+  groupNotes,
+  type NoteGroup,
+  type NoteSort,
+  sortNotes,
+} from "./list-model";
+import { useNotesListPrefs } from "./list-prefs";
 
 import { extractPlainText } from "~/search/contexts/engine/utils";
 import { useDeleteSession } from "~/session/hooks/useDeleteSession";
@@ -57,9 +72,22 @@ function useNotesByDay(
   folderId: string | null,
   limit: number,
   recentOnly: boolean,
-  onlyIds: Set<string> | null = null,
+  onlyIds: Set<string> | null,
+  sort: NoteSort,
+  group: NoteGroup,
+  filter: string,
 ) {
+  const { t } = useLingui();
   const sessions = main.UI.useTable("sessions", main.STORE_ID);
+  const labels = useMemo(
+    () => ({
+      today: t`Today`,
+      yesterday: t`Yesterday`,
+      noFolder: t`No folder`,
+      all: t`All notes`,
+    }),
+    [t],
+  );
 
   return useMemo(() => {
     const notes: NoteRow[] = [];
@@ -83,24 +111,20 @@ function useNotesByDay(
       });
     }
 
-    notes.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
-
-    const groups: { label: string; notes: NoteRow[] }[] = [];
-    for (const note of notes.slice(0, limit)) {
-      const label = isToday(note.createdAt)
-        ? "Today"
-        : isYesterday(note.createdAt)
-          ? "Yesterday"
-          : format(note.createdAt, "EEE, MMM d");
-      const last = groups[groups.length - 1];
-      if (last && last.label === label) {
-        last.notes.push(note);
-      } else {
-        groups.push({ label, notes: [note] });
-      }
-    }
-    return groups;
-  }, [sessions, folderId, limit, recentOnly, onlyIds]);
+    const needle = filter.trim().toLowerCase();
+    const matching = needle
+      ? notes.filter(
+          (note) =>
+            note.title.toLowerCase().includes(needle) ||
+            note.preview.toLowerCase().includes(needle),
+        )
+      : notes;
+    const sorted = sortNotes(matching, sort);
+    return {
+      total: sorted.length,
+      groups: groupNotes(sorted.slice(0, limit), group, labels),
+    };
+  }, [sessions, folderId, limit, recentOnly, onlyIds, sort, group, filter, labels]);
 }
 
 export function NotesList({
@@ -120,15 +144,81 @@ export function NotesList({
   compact?: boolean;
   empty: React.ReactNode;
 }) {
-  const groups = useNotesByDay(folderId, limit, recentOnly, onlyIds);
+  const { t } = useLingui();
+  const { sort, group: groupBy, set } = useNotesListPrefs();
+  const [filter, setFilter] = useState("");
+  const [expanded, setExpanded] = useState(false);
+  const { groups, total } = useNotesByDay(
+    folderId,
+    expanded ? Number.MAX_SAFE_INTEGER : limit,
+    recentOnly,
+    onlyIds,
+    compact ? "newest" : sort,
+    compact ? "day" : groupBy,
+    filter,
+  );
   const folders = useFolders();
+  const shown = groups.reduce((sum, g) => sum + g.notes.length, 0);
 
-  if (groups.length === 0) {
+  if (groups.length === 0 && !filter) {
     return <>{empty}</>;
   }
 
   return (
     <section className={cn(["flex flex-col", compact ? "gap-3" : "gap-6"])}>
+      {!compact && (
+        <div
+          role="toolbar"
+          aria-label={t`Notes list options`}
+          className="flex flex-wrap items-center gap-2 px-3"
+        >
+          <input
+            value={filter}
+            onChange={(event) => setFilter(event.target.value)}
+            placeholder={t`Filter notes`}
+            aria-label={t`Filter notes`}
+            className="border-border bg-card h-8 min-w-0 flex-1 rounded-full border px-3 text-sm outline-none"
+          />
+          <Select
+            value={sort}
+            onValueChange={(value) => set({ sort: value as NoteSort })}
+          >
+            <SelectTrigger
+              aria-label={t`Sort`}
+              className="bg-card h-8 w-36 rounded-full shadow-none focus:ring-0"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="newest">{t`Newest first`}</SelectItem>
+              <SelectItem value="oldest">{t`Oldest first`}</SelectItem>
+              <SelectItem value="title">{t`Title A to Z`}</SelectItem>
+            </SelectContent>
+          </Select>
+          <Select
+            value={groupBy}
+            onValueChange={(value) => set({ group: value as NoteGroup })}
+          >
+            <SelectTrigger
+              aria-label={t`Group`}
+              className="bg-card h-8 w-36 rounded-full shadow-none focus:ring-0"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="day">{t`Group by day`}</SelectItem>
+              <SelectItem value="month">{t`Group by month`}</SelectItem>
+              <SelectItem value="folder">{t`Group by folder`}</SelectItem>
+              <SelectItem value="none">{t`No groups`}</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+      )}
+      {groups.length === 0 && (
+        <p className="text-muted-foreground px-3 text-sm">
+          <Trans>No notes match.</Trans>
+        </p>
+      )}
       {groups.map((group) => (
         <div key={group.label} className="flex flex-col gap-1">
           <h2
@@ -145,10 +235,20 @@ export function NotesList({
               note={note}
               folders={folders}
               compact={compact}
+              showDate={!compact && groupBy !== "day"}
             />
           ))}
         </div>
       ))}
+      {!compact && total > shown && (
+        <button
+          type="button"
+          onClick={() => setExpanded(true)}
+          className="text-muted-foreground hover:text-foreground self-center text-sm transition-colors"
+        >
+          <Trans>Show all {total} notes</Trans>
+        </button>
+      )}
     </section>
   );
 }
@@ -157,10 +257,12 @@ function NoteListItem({
   note,
   folders,
   compact,
+  showDate = false,
 }: {
   note: NoteRow;
   folders: FolderNode[];
   compact: boolean;
+  showDate?: boolean;
 }) {
   const openCurrent = useTabs((state) => state.openCurrent);
   const deleteSession = useDeleteSession();
@@ -239,7 +341,7 @@ function NoteListItem({
           )}
         </span>
         <span className="text-muted-foreground shrink-0 text-xs">
-          {format(note.createdAt, "h:mm a")}
+          {format(note.createdAt, showDate ? "MMM d, yyyy" : "h:mm a")}
         </span>
       </button>
       <button

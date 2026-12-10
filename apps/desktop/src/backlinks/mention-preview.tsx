@@ -73,6 +73,58 @@ export function AppMentionPreviewProvider({
         };
       }
 
+      if (type === "task") {
+        if (!store.hasRow("tasks", id)) {
+          return { title: t`Task not found`, subtitle: t`It may have been deleted.` };
+        }
+        const text = store.getCell("tasks", id, "text_preview");
+        const status = store.getCell("tasks", id, "status");
+        const due = store.getCell("tasks", id, "due_date");
+        const source = store.getCell("tasks", id, "source_id");
+        const noteTitle =
+          typeof source === "string"
+            ? store.getCell("sessions", source, "title")
+            : undefined;
+        const parts = [
+          status === "done"
+            ? t`Done`
+            : status === "in_progress"
+              ? t`In progress`
+              : t`To do`,
+          formatDate(due) ? t`due ${formatDate(due)}` : undefined,
+        ].filter(Boolean);
+        return {
+          title: (typeof text === "string" && text) || t`Task`,
+          subtitle: parts.join(" · "),
+          body:
+            typeof noteTitle === "string" && noteTitle
+              ? t`In ${noteTitle}`
+              : undefined,
+        };
+      }
+
+      if (type === "event") {
+        if (!store.hasRow("events", id)) return null;
+        const title = store.getCell("events", id, "title");
+        const start = store.getCell("events", id, "started_at");
+        const location = store.getCell("events", id, "location");
+        const startDate =
+          typeof start === "string" && start ? parseISO(start) : null;
+        return {
+          title: (typeof title === "string" && title) || t`Event`,
+          subtitle:
+            startDate && !Number.isNaN(startDate.getTime())
+              ? format(startDate, "EEE, MMM d, yyyy · h:mm a")
+              : undefined,
+          body: typeof location === "string" && location ? location : undefined,
+        };
+      }
+
+      if (type === "date") {
+        const subtitle = formatDate(id);
+        return subtitle ? { title: subtitle, subtitle: t`Open this day` } : null;
+      }
+
       if (type === "organization") {
         if (!store.hasRow("organizations", id)) return null;
         const name = store.getCell("organizations", id, "name");

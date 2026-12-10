@@ -8,7 +8,6 @@ import {
   type LucideIcon,
   SearchIcon,
   SquarePenIcon,
-  UserIcon,
   XIcon,
 } from "lucide-react";
 import {
@@ -26,7 +25,6 @@ import { cn } from "@notiz/utils";
 
 import { useSearchEngine } from "~/search/contexts/engine";
 import {
-  contactMatches,
   type NoteFacts,
   noteMatches,
   OPERATOR_HINTS,
@@ -344,25 +342,11 @@ function OpenNoteDialog({
       }),
     [textMatches, titleMatchIds, parsed, noteFacts],
   );
-  const peopleMatches = useMemo(
-    () =>
-      textMatches.filter(
-        (match) =>
-          match.type !== "session" &&
-          contactMatches(
-            match.type === "organization" ? "company" : "person",
-            parsed,
-          ),
-      ),
-    [textMatches, parsed],
-  );
-
   const hasAnyResults =
     filteredActions.length > 0 ||
     filteredRecentSessions.length > 0 ||
     filteredOtherSessions.length > 0 ||
-    bodyMatches.length > 0 ||
-    peopleMatches.length > 0;
+    bodyMatches.length > 0;
 
   const focusInput = useCallback((node: HTMLInputElement | null) => {
     node?.focus();
@@ -382,18 +366,6 @@ function OpenNoteDialog({
       action.run();
     },
     [onOpenChange],
-  );
-
-  const handlePerson = useCallback(
-    (match: TextMatch) => {
-      onOpenChange(false);
-      if (match.type === "organization") {
-        openCurrent({ type: "organizations", id: match.id });
-      } else {
-        openCurrent({ type: "humans", id: match.id });
-      }
-    },
-    [onOpenChange, openCurrent],
   );
 
   return createPortal(
@@ -572,25 +544,6 @@ function OpenNoteDialog({
                     </CommandPrimitive.Group>
                   )}
 
-                  {peopleMatches.length > 0 && (
-                    <CommandPrimitive.Group
-                      heading={
-                        <PaletteHeading divider>
-                          <Trans>People and companies</Trans>
-                        </PaletteHeading>
-                      }
-                    >
-                      {peopleMatches.map((match) => (
-                        <PaletteItem
-                          key={`person-${match.id}`}
-                          value={`person-${match.id}`}
-                          icon={UserIcon}
-                          label={match.title}
-                          onSelect={() => handlePerson(match)}
-                        />
-                      ))}
-                    </CommandPrimitive.Group>
-                  )}
                 </>
               )}
             </CommandPrimitive.List>

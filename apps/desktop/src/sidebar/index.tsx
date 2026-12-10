@@ -1,13 +1,14 @@
 import { cn } from "@notiz/utils";
 
 import { CalendarNav } from "./calendar";
-import { ContactsNav } from "./contacts";
 import { SidebarFolders } from "./folders";
+import { SidebarHome } from "./home";
 import { SidebarFooter, SidebarPanelTitle } from "./nav";
 import { AppRail } from "./rail";
 import { SettingsNav } from "./settings";
 import { TemplatesNav } from "./templates";
 
+import { findAreaForTabType } from "~/shared/navigation/areas";
 import { useTabs } from "~/store/zustand/tabs";
 
 export function LeftSidebar(
@@ -20,11 +21,14 @@ export function LeftSidebar(
 
   const isSettingsMode = currentTab?.type === "settings";
   const isCalendarMode = currentTab?.type === "calendar";
-  const isContactsMode = currentTab?.type === "contacts";
   const isTemplatesMode = currentTab?.type === "templates";
   const isSpecialMode =
-    isSettingsMode || isCalendarMode || isContactsMode || isTemplatesMode;
+    isSettingsMode || isCalendarMode || isTemplatesMode;
   const isTimelineSidebarLayout = !isSpecialMode;
+  // Notes shows folders and tags; Home (and the other day-to-day areas) show
+  // the day: today, next event, tasks, starred and recent notes.
+  const showNotesPanel =
+    findAreaForTabType(currentTab?.type)?.id === "notes";
 
   return (
     <div className="flex h-full w-full shrink-0 overflow-hidden">
@@ -48,12 +52,12 @@ export function LeftSidebar(
               <SettingsNav />
             ) : isCalendarMode ? (
               <CalendarNav />
-            ) : isContactsMode ? (
-              <ContactsNav />
             ) : isTemplatesMode ? (
               <TemplatesNav />
-            ) : (
+            ) : showNotesPanel ? (
               <SidebarFolders />
+            ) : (
+              <SidebarHome />
             )}
           </div>
         </div>

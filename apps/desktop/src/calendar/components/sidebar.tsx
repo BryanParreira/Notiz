@@ -15,6 +15,7 @@ import { useBillingAccess } from "~/auth/billing";
 import { useConnections } from "~/auth/useConnections";
 import { AddCalendarLinkForm } from "~/settings/calendar";
 import { usePermission } from "~/shared/hooks/usePermissions";
+import { UnscheduledTasks } from "~/tasks-hub/drag";
 
 function ProviderIcon({ provider }: { provider: CalendarProvider }) {
   return (
@@ -54,6 +55,8 @@ export function CalendarSidebarContent({
   return (
     <div className="flex flex-col gap-6 pt-1 pb-6">
       <MiniMonth />
+
+      <UnscheduledTasks />
 
       {isMacos && <AppleCalendarSection />}
 

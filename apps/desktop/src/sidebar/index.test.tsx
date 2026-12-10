@@ -38,8 +38,8 @@ vi.mock("~/sidebar/calendar", () => ({
   CalendarNav: () => <div data-testid="calendar-nav" />,
 }));
 
-vi.mock("~/sidebar/contacts", () => ({
-  ContactsNav: () => <div data-testid="contacts-nav" />,
+vi.mock("./home", () => ({
+  SidebarHome: () => <div data-testid="home-panel" />,
 }));
 
 vi.mock("~/sidebar/settings", () => ({
@@ -61,11 +61,12 @@ describe("LeftSidebar", () => {
     mocks.currentTab = { type: "empty" };
   });
 
-  it("shows the rail, the panel title, folders and footer", () => {
+  it("shows the rail, the panel title, the day panel and footer", () => {
     const { container } = render(<LeftSidebar />);
     const panel = container.querySelector("[data-sidebar-panel]");
 
-    expect(screen.getByTestId("folders")).toBeTruthy();
+    expect(screen.getByTestId("home-panel")).toBeTruthy();
+    expect(screen.queryByTestId("folders")).toBeNull();
     expect(panel?.className).toContain("pt-0");
     expect(
       screen.getByRole("navigation", { name: "App sections" }),
@@ -89,12 +90,13 @@ describe("LeftSidebar", () => {
       screen.getByRole("button", { name: "Home" }).getAttribute("aria-current"),
     ).toBeNull();
     expect(screen.getByRole("heading", { name: "Notes" })).toBeTruthy();
+    expect(screen.getByTestId("folders")).toBeTruthy();
+    expect(screen.queryByTestId("home-panel")).toBeNull();
   });
 
   it.each([
     ["settings", "settings-nav"],
     ["calendar", "calendar-nav"],
-    ["contacts", "contacts-nav"],
     ["templates", "templates-nav"],
   ])("keeps %s below the window chrome", (type, testId) => {
     mocks.currentTab = { type };

@@ -8,7 +8,6 @@ import {
   type LucideIcon,
   MailIcon,
   SettingsIcon,
-  UsersIcon,
 } from "lucide-react";
 import { useMemo } from "react";
 
@@ -21,7 +20,6 @@ export type AreaId =
   | "inbox"
   | "tasks"
   | "calendar"
-  | "contacts"
   | "templates"
   | "settings";
 
@@ -82,14 +80,6 @@ export const NAV_AREAS: readonly NavArea[] = [
     openIn: "new",
   },
   {
-    id: "contacts",
-    icon: UsersIcon,
-    goKey: "p",
-    tabTypes: ["contacts", "humans", "organizations"],
-    target: { type: "contacts" },
-    openIn: "new",
-  },
-  {
     id: "templates",
     icon: LayoutTemplateIcon,
     goKey: "t",
@@ -146,7 +136,6 @@ export function useAreaLabels(): Record<AreaId, string> {
       inbox: t`Inbox`,
       tasks: t`Tasks`,
       calendar: t`Calendar`,
-      contacts: t`Contacts`,
       templates: t`Templates`,
       settings: t`Settings`,
     }),

@@ -1,6 +1,13 @@
 import { type NodeViewComponentProps } from "@handlewithcare/react-prosemirror";
 import { Facehash, stringHash } from "facehash";
-import { Building2Icon, StickyNoteIcon, UserIcon } from "lucide-react";
+import {
+  Building2Icon,
+  CalendarClockIcon,
+  CalendarIcon,
+  SquareCheckIcon,
+  StickyNoteIcon,
+  UserIcon,
+} from "lucide-react";
 import type { NodeSpec } from "prosemirror-model";
 import { forwardRef, useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -136,7 +143,13 @@ function MentionAvatar({
       ? StickyNoteIcon
       : type === "organization"
         ? Building2Icon
-        : UserIcon;
+        : type === "task"
+          ? SquareCheckIcon
+          : type === "event"
+            ? CalendarClockIcon
+            : type === "date"
+              ? CalendarIcon
+              : UserIcon;
 
   return (
     <span className="mention-avatar mention-avatar-icon">

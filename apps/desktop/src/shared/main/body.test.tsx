@@ -444,7 +444,7 @@ describe("ClassicMainBody", () => {
     );
   });
 
-  it.each(["calendar", "settings", "contacts", "templates"])(
+  it.each(["calendar", "settings", "templates"])(
     "runs the escape shortcut from the %s left chrome back button",
     (type) => {
       mocks.currentTab = {
