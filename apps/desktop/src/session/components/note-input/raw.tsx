@@ -9,6 +9,7 @@ import {
 } from "@notiz/editor/note";
 import { cn } from "@notiz/utils";
 
+import { useSnippetConfig } from "~/shared/snippets";
 import { AppLinkView } from "~/editor-bridge/app-link-view";
 import { useMentionConfig } from "~/editor-bridge/mention-config";
 import { openEditorLink } from "~/editor-bridge/open-editor-link";
@@ -121,6 +122,7 @@ export const RawEditor = forwardRef<
     );
 
     const mentionConfig = useMentionConfig();
+    const snippetConfig = useSnippetConfig();
 
     return (
       <NoteEditor
@@ -131,6 +133,7 @@ export const RawEditor = forwardRef<
         handleChange={handleChange}
         placeholderComponent={notePlaceholder as never}
         mentionConfig={mentionConfig}
+        snippetConfig={snippetConfig}
         sessionMentionDropConfig={sessionMentionDropConfig}
         onNavigateToTitle={onNavigateToTitle}
         onLinkOpen={openEditorLink}

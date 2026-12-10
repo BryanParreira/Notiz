@@ -1,9 +1,10 @@
-import { Trans } from "@lingui/react/macro";
-import { FolderIcon, LockIcon } from "lucide-react";
+import { Trans, useLingui } from "@lingui/react/macro";
+import { FolderIcon, HashIcon, LockIcon, XIcon } from "lucide-react";
 
 import { NotesList } from "./notes-list";
 
 import { StandardTabWrapper } from "~/shared/main";
+import { useSessionIdsWithTag, useTagFilter } from "~/tags/hooks";
 import { type Tab } from "~/store/zustand/tabs";
 
 export function TabContentFolders({
@@ -13,6 +14,12 @@ export function TabContentFolders({
 }) {
   const folderId = tab.id;
   const name = folderId ? (folderId.split("/").pop() ?? folderId) : null;
+  const { t } = useLingui();
+  const tagFilter = useTagFilter((state) => state.tag);
+  const setTagFilter = useTagFilter((state) => state.setTag);
+  // The tag filter applies to All notes only, so a folder always shows itself.
+  const activeTag = folderId ? null : tagFilter;
+  const taggedIds = useSessionIdsWithTag(activeTag);
 
   return (
     <StandardTabWrapper>
@@ -22,24 +29,39 @@ export function TabContentFolders({
             <span className="bg-secondary text-muted-foreground flex size-11 items-center justify-center rounded-xl">
               {folderId ? (
                 <FolderIcon className="size-5" />
+              ) : activeTag ? (
+                <HashIcon className="size-5" />
               ) : (
                 <LockIcon className="size-5" />
               )}
             </span>
             <h1 className="font-display text-foreground text-4xl leading-none">
-              {name ?? <Trans>All notes</Trans>}
+              {name ?? activeTag ?? <Trans>All notes</Trans>}
             </h1>
             <p className="text-muted-foreground text-sm">
               {folderId ? (
                 folderId
+              ) : activeTag ? (
+                <Trans>Notes tagged {activeTag}</Trans>
               ) : (
                 <Trans>Every note, stored only on this device.</Trans>
               )}
             </p>
+            {activeTag ? (
+              <button
+                type="button"
+                onClick={() => setTagFilter(null)}
+                className="border-border text-muted-foreground hover:bg-accent hover:text-foreground flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm transition-colors"
+              >
+                <XIcon className="size-3.5" />
+                {t`Show all notes`}
+              </button>
+            ) : null}
           </header>
 
           <NotesList
             folderId={folderId}
+            onlyIds={taggedIds}
             empty={
               <p className="text-muted-foreground border-border rounded-2xl border border-dashed px-6 py-12 text-center text-sm">
                 {folderId ? (

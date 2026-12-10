@@ -82,6 +82,8 @@ import {
   type MentionConfig,
   MentionSuggestion,
   SlashCommandMenu,
+  type SnippetConfig,
+  SnippetMenu,
   mentionSkipPlugin,
 } from "../widgets";
 import { buildInputRules, buildKeymap } from "./keymap";
@@ -185,6 +187,7 @@ export interface NoteEditorProps {
   handleChange?: (content: JSONContent) => void;
   initialContent?: JSONContent;
   mentionConfig?: MentionConfig;
+  snippetConfig?: SnippetConfig;
   placeholderComponent?: PlaceholderFunction;
   fileHandlerConfig?: FileHandlerConfig;
   onNavigateToTitle?: (pixelWidth?: number) => void;
@@ -485,6 +488,7 @@ export const NoteEditor = forwardRef<NoteEditorRef, NoteEditorProps>(
       className,
       initialContent,
       mentionConfig,
+      snippetConfig,
       placeholderComponent,
       fileHandlerConfig,
       onNavigateToTitle,
@@ -838,6 +842,7 @@ export const NoteEditor = forwardRef<NoteEditorRef, NoteEditorProps>(
               {showFormatToolbar && <FormatToolbar />}
               <SlashCommandMenu />
               {mentionConfig && <MentionSuggestion config={mentionConfig} />}
+              {snippetConfig && <SnippetMenu config={snippetConfig} />}
             </ProseMirror>
           </EditorErrorBoundary>
         </LinkedItemOpenBehaviorContext.Provider>

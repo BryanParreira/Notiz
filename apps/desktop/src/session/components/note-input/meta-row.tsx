@@ -10,6 +10,7 @@ import {
   useNativeContextMenu,
 } from "~/shared/hooks/useNativeContextMenu";
 import * as main from "~/store/tinybase/store/main";
+import { NoteTags } from "~/tags/note-tags";
 
 const Chip = forwardRef<
   HTMLButtonElement,
@@ -99,6 +100,7 @@ export function NoteMetaRow({ sessionId }: { sessionId: string }) {
           {folderId ? (folderId.split("/").pop() ?? folderId) : "Add to folder"}
         </Chip>
       )}
+      <NoteTags sessionId={sessionId} />
     </div>
   );
 }

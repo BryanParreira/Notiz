@@ -4,6 +4,7 @@ import { TaskStorageProvider } from "@notiz/editor/task-storage";
 
 import { ClassicMainServices } from "./lifecycle";
 
+import { AppMentionPreviewProvider } from "~/backlinks/mention-preview";
 import { ShellProvider } from "~/contexts/shell";
 import { useStoreBackedTaskStorage } from "~/editor-bridge/task-storage";
 import { SearchEngineProvider } from "~/search/contexts/engine";
@@ -24,12 +25,14 @@ export function ClassicMainLayout({
   return (
     <SearchEngineProvider store={persistedStore}>
       <TaskStorageProvider storage={taskStorage}>
-        <OpenNoteDialogProvider>
-          <ShellProvider>
-            {includeServices ? <ClassicMainServices /> : null}
-            {children}
-          </ShellProvider>
-        </OpenNoteDialogProvider>
+        <AppMentionPreviewProvider>
+          <OpenNoteDialogProvider>
+            <ShellProvider>
+              {includeServices ? <ClassicMainServices /> : null}
+              {children}
+            </ShellProvider>
+          </OpenNoteDialogProvider>
+        </AppMentionPreviewProvider>
       </TaskStorageProvider>
     </SearchEngineProvider>
   );

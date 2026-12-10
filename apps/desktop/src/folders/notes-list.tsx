@@ -57,6 +57,7 @@ function useNotesByDay(
   folderId: string | null,
   limit: number,
   recentOnly: boolean,
+  onlyIds: Set<string> | null = null,
 ) {
   const sessions = main.UI.useTable("sessions", main.STORE_ID);
 
@@ -66,6 +67,7 @@ function useNotesByDay(
       const createdAt = safeParse(row.created_at);
       const noteFolder = String(row.folder_id ?? "");
       if (!createdAt || !isInFolder(noteFolder, folderId)) continue;
+      if (onlyIds && !onlyIds.has(id)) continue;
       if (recentOnly && !isToday(createdAt) && !isYesterday(createdAt))
         continue;
       const title = String(row.title || "");
@@ -98,7 +100,7 @@ function useNotesByDay(
       }
     }
     return groups;
-  }, [sessions, folderId, limit, recentOnly]);
+  }, [sessions, folderId, limit, recentOnly, onlyIds]);
 }
 
 export function NotesList({
@@ -106,16 +108,19 @@ export function NotesList({
   limit = MAX_NOTES,
   recentOnly = false,
   compact = false,
+  onlyIds = null,
   empty,
 }: {
   folderId?: string | null;
+  // When set, only these notes are listed (for example, notes with a tag).
+  onlyIds?: Set<string> | null;
   limit?: number;
   // Only notes from today and yesterday, for a short glanceable list.
   recentOnly?: boolean;
   compact?: boolean;
   empty: React.ReactNode;
 }) {
-  const groups = useNotesByDay(folderId, limit, recentOnly);
+  const groups = useNotesByDay(folderId, limit, recentOnly, onlyIds);
   const folders = useFolders();
 
   if (groups.length === 0) {

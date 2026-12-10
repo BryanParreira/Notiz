@@ -6,3 +6,10 @@ export {
   mentionSkipPlugin,
 } from "./mention";
 export { SlashCommandMenu } from "./slash-command";
+export {
+  type SnippetConfig,
+  type SnippetItem,
+  SnippetMenu,
+  filterSnippets,
+  findSnippetTrigger,
+} from "./snippet-menu";

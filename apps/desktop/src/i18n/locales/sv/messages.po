@@ -27,6 +27,10 @@ msgstr ""
 msgid "{0} opened on"
 msgstr ""
 
+#: src/backlinks/mention-preview.tsx:80
+msgid "{people} people"
+msgstr ""
+
 #: src/settings/ai/llm/select.tsx:177
 #~ msgid "<0>Language model</0> is needed to make Notiz summarize and chat about your conversations."
 #~ msgstr ""
@@ -114,11 +118,11 @@ msgstr ""
 msgid "Add language"
 msgstr "Lägg till språk"
 
-#: src/contacts/details.tsx:554
+#: src/contacts/details.tsx:561
 msgid "Add notes about this contact..."
 msgstr ""
 
-#: src/contacts/details.tsx:607
+#: src/contacts/details.tsx:614
 msgid "Add organization"
 msgstr ""
 
@@ -134,6 +138,10 @@ msgstr ""
 #: src/settings/general/spoken-languages.tsx:175
 msgid "Add spoken language"
 msgstr "Lägg till talat språk"
+
+#: src/tags/note-tags.tsx:107
+msgid "Add tag"
+msgstr ""
 
 #: src/inbox/index.tsx:854
 #~ msgid "Add task"
@@ -159,7 +167,7 @@ msgstr "Ytterligare talade språk"
 #~ msgid "After recording"
 #~ msgstr ""
 
-#: src/contacts/details.tsx:322
+#: src/contacts/details.tsx:329
 msgid "AI-generated summary of all interactions and notes with this contact will appear here. This will synthesize key discussion points, action items, and relationship context across all meetings and notes."
 msgstr ""
 
@@ -168,8 +176,8 @@ msgid "All"
 msgstr ""
 
 #: src/daily/day-hub.tsx:258
-#: src/folders/index.tsx:30
-#: src/sidebar/folders.tsx:76
+#: src/folders/index.tsx:39
+#: src/sidebar/folders.tsx:87
 msgid "All notes"
 msgstr ""
 
@@ -461,7 +469,7 @@ msgstr ""
 msgid "comments"
 msgstr ""
 
-#: src/contacts/details.tsx:302
+#: src/contacts/details.tsx:309
 msgid "Company"
 msgstr ""
 
@@ -732,7 +740,7 @@ msgstr ""
 msgid "Edit date"
 msgstr ""
 
-#: src/contacts/details.tsx:453
+#: src/contacts/details.tsx:460
 #: src/settings/email/index.tsx:39
 #: src/sidebar/settings.tsx:61
 msgid "Email"
@@ -778,7 +786,7 @@ msgstr ""
 msgid "Event notifications"
 msgstr ""
 
-#: src/folders/index.tsx:36
+#: src/folders/index.tsx:47
 msgid "Every note, stored only on this device."
 msgstr ""
 
@@ -890,7 +898,7 @@ msgstr ""
 msgid "Folder is not empty. Uncheck Move to use it as-is, or pick a dedicated empty folder (for example \"meetings\") for a full migration."
 msgstr ""
 
-#: src/sidebar/folders.tsx:61
+#: src/sidebar/folders.tsx:72
 msgid "Folders"
 msgstr ""
 
@@ -1079,7 +1087,11 @@ msgstr ""
 #~ msgid "Intelligence"
 #~ msgstr ""
 
-#: src/contacts/details.tsx:424
+#: src/backlinks/mention-preview.tsx:36
+msgid "It may have been deleted."
+msgstr ""
+
+#: src/contacts/details.tsx:431
 msgid "Job Title"
 msgstr ""
 
@@ -1138,11 +1150,11 @@ msgstr ""
 msgid "Light"
 msgstr ""
 
-#: src/session/components/note-input/backlinks.tsx:61
+#: src/session/components/note-input/backlinks.tsx:24
 msgid "Linked from"
 msgstr ""
 
-#: src/contacts/details.tsx:518
+#: src/contacts/details.tsx:525
 msgid "LinkedIn"
 msgstr ""
 
@@ -1275,8 +1287,8 @@ msgstr ""
 msgid "Moving existing data requires an empty folder. Uncheck Move to switch locations without migrating files."
 msgstr ""
 
-#: src/contacts/details.tsx:292
-#: src/contacts/details.tsx:402
+#: src/contacts/details.tsx:299
+#: src/contacts/details.tsx:409
 #: src/contacts/organization-details.tsx:53
 msgid "Name"
 msgstr ""
@@ -1309,6 +1321,10 @@ msgstr ""
 
 #: src/shared/navigation/shortcuts.tsx:190
 msgid "New tab"
+msgstr ""
+
+#: src/tags/note-tags.tsx:73
+msgid "New tag"
 msgstr ""
 
 #: src/contacts/shared.tsx:106
@@ -1396,7 +1412,7 @@ msgstr "Inga matchande språk hittades"
 msgid "No notes from today or yesterday."
 msgstr ""
 
-#: src/folders/index.tsx:51
+#: src/folders/index.tsx:73
 msgid "No notes yet."
 msgstr ""
 
@@ -1412,7 +1428,7 @@ msgstr ""
 #~ msgid "No recent chats"
 #~ msgstr ""
 
-#: src/contacts/details.tsx:365
+#: src/contacts/details.tsx:372
 msgid "No related notes found"
 msgstr ""
 
@@ -1432,13 +1448,21 @@ msgstr ""
 msgid "Note breadcrumb"
 msgstr ""
 
-#: src/contacts/details.tsx:548
+#: src/backlinks/mention-preview.tsx:36
+msgid "Note not found"
+msgstr ""
+
+#: src/contacts/details.tsx:555
 #: src/shared/navigation/areas.ts:127
 msgid "Notes"
 msgstr ""
 
 #: src/daily/day-hub.tsx:607
 msgid "Notes from this day"
+msgstr ""
+
+#: src/folders/index.tsx:45
+msgid "Notes tagged {activeTag}"
 msgstr ""
 
 #: src/inbox/index.tsx:619
@@ -1595,7 +1619,7 @@ msgstr ""
 msgid "or"
 msgstr ""
 
-#: src/contacts/details.tsx:706
+#: src/contacts/details.tsx:713
 msgid "Organization"
 msgstr ""
 
@@ -1649,7 +1673,7 @@ msgstr ""
 #~ msgid "Personalization"
 #~ msgstr ""
 
-#: src/contacts/details.tsx:483
+#: src/contacts/details.tsx:490
 msgid "Phone"
 msgstr ""
 
@@ -1735,7 +1759,7 @@ msgstr ""
 #~ msgid "Regenerating insights"
 #~ msgstr ""
 
-#: src/contacts/details.tsx:335
+#: src/contacts/details.tsx:342
 msgid "Related Notes"
 msgstr ""
 
@@ -1749,6 +1773,10 @@ msgstr ""
 
 #: src/settings/todo/github.tsx:170
 msgid "Remove repository"
+msgstr ""
+
+#: src/tags/note-tags.tsx:57
+msgid "Remove tag {name}"
 msgstr ""
 
 #: src/instruction/index.tsx:172
@@ -1902,7 +1930,7 @@ msgstr "Sökspråk..."
 msgid "Search notes or type a command…"
 msgstr ""
 
-#: src/contacts/details.tsx:723
+#: src/contacts/details.tsx:730
 msgid "Search or add company"
 msgstr ""
 
@@ -1948,7 +1976,7 @@ msgstr ""
 #~ msgid "Select a model"
 #~ msgstr ""
 
-#: src/contacts/details.tsx:377
+#: src/contacts/details.tsx:384
 msgid "Select a person to view details"
 msgstr ""
 
@@ -2019,6 +2047,10 @@ msgstr ""
 #~ msgid "Short recording, so the summary is brief. The transcript has everything that was said."
 #~ msgstr ""
 
+#: src/folders/index.tsx:57
+msgid "Show all notes"
+msgstr ""
+
 #: src/sidebar/timeline/item.tsx:416
 msgid "Show All Recurring Events"
 msgstr ""
@@ -2037,6 +2069,10 @@ msgstr ""
 
 #: src/shared/open-note-dialog.tsx:219
 msgid "Show keyboard shortcuts"
+msgstr ""
+
+#: src/tags/note-tags.tsx:48
+msgid "Show notes tagged {name}"
 msgstr ""
 
 #: src/sidebar/timeline/item.tsx:411
@@ -2064,7 +2100,7 @@ msgstr ""
 msgid "Skip for now"
 msgstr ""
 
-#: src/contacts/details.tsx:430
+#: src/contacts/details.tsx:437
 msgid "Software Engineer"
 msgstr ""
 
@@ -2084,7 +2120,7 @@ msgstr ""
 msgid "Star us on GitHub:"
 msgstr ""
 
-#: src/sidebar/folders.tsx:311
+#: src/sidebar/folders.tsx:356
 msgid "Starred"
 msgstr ""
 
@@ -2157,7 +2193,7 @@ msgstr ""
 msgid "Submit callback URL"
 msgstr ""
 
-#: src/contacts/details.tsx:318
+#: src/contacts/details.tsx:325
 msgid "Summary"
 msgstr ""
 
@@ -2180,6 +2216,18 @@ msgstr ""
 
 #: src/shared/navigation/shortcuts.tsx:197
 msgid "Tabs"
+msgstr ""
+
+#: src/tags/note-tags.tsx:107
+msgid "Tag"
+msgstr ""
+
+#: src/tags/note-tags.tsx:72
+msgid "Tag name"
+msgstr ""
+
+#: src/sidebar/folders.tsx:176
+msgid "Tags"
 msgstr ""
 
 #: src/daily/day-hub.tsx:653
@@ -2216,7 +2264,7 @@ msgstr "Huvudspråket ingår alltid för transkription"
 #~ msgid "Thinking..."
 #~ msgstr ""
 
-#: src/folders/index.tsx:46
+#: src/folders/index.tsx:68
 msgid "This folder is empty. Right-click any note and choose \"Move to\" to add it here."
 msgstr ""
 
@@ -2274,6 +2322,14 @@ msgstr ""
 msgid "Unnamed"
 msgstr ""
 
+#: src/backlinks/mention-preview.tsx:79
+msgid "Unnamed company"
+msgstr ""
+
+#: src/backlinks/mention-preview.tsx:65
+msgid "Unnamed person"
+msgstr ""
+
 #: src/inbox/index.tsx:442
 msgid "unread"
 msgstr ""
@@ -2282,8 +2338,10 @@ msgstr ""
 msgid "Unread"
 msgstr ""
 
+#: src/backlinks/mention-preview.tsx:45
 #: src/daily/day-hub.tsx:299
-#: src/folders/notes-list.tsx:223
+#: src/folders/notes-list.tsx:228
+#: src/session/components/note-input/backlinks.tsx:38
 #: src/session/components/outer-header/overflow/export-modal.tsx:128
 #: src/session/components/outer-header/overflow/export-modal.tsx:153
 #: src/session/components/outer-header/overflow/export-modal.tsx:180
@@ -2308,7 +2366,7 @@ msgstr ""
 #~ msgid "Untitled chat"
 #~ msgstr ""
 
-#: src/contacts/details.tsx:348
+#: src/contacts/details.tsx:355
 msgid "Untitled Note"
 msgstr ""
 

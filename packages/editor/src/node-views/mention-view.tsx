@@ -2,9 +2,15 @@ import { type NodeViewComponentProps } from "@handlewithcare/react-prosemirror";
 import { Facehash, stringHash } from "facehash";
 import { Building2Icon, StickyNoteIcon, UserIcon } from "lucide-react";
 import type { NodeSpec } from "prosemirror-model";
-import { forwardRef, useCallback } from "react";
+import { forwardRef, useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 
 import { cn } from "@notiz/utils";
+
+import {
+  type MentionPreview,
+  useMentionPreviewResolver,
+} from "../mention-preview";
 
 export const mentionNodeSpec: NodeSpec = {
   group: "inline",
@@ -45,6 +51,41 @@ export const mentionNodeSpec: NodeSpec = {
 };
 
 const GLOBAL_NAVIGATE_FUNCTION = "__NOTIZ_NAVIGATE__";
+const MENTION_PREVIEW_DELAY_MS = 350;
+
+function MentionPreviewCard({
+  preview,
+  left,
+  top,
+}: {
+  preview: MentionPreview;
+  left: number;
+  top: number;
+}) {
+  return (
+    <div
+      role="tooltip"
+      data-mention-preview
+      style={{ left, top }}
+      className={cn([
+        "pointer-events-none fixed z-50 w-72 rounded-xl border p-3",
+        "border-border bg-popover text-popover-foreground shadow-lg",
+      ])}
+    >
+      <div className="truncate text-sm font-medium">{preview.title}</div>
+      {preview.subtitle ? (
+        <div className="text-muted-foreground mt-0.5 truncate text-xs">
+          {preview.subtitle}
+        </div>
+      ) : null}
+      {preview.body ? (
+        <p className="text-muted-foreground mt-2 line-clamp-4 text-xs leading-relaxed">
+          {preview.body}
+        </p>
+      ) : null}
+    </div>
+  );
+}
 
 const FACEHASH_BG_CLASSES = [
   "bg-amber-50 dark:bg-amber-950",
@@ -121,15 +162,59 @@ export const MentionNodeView = forwardRef<HTMLElement, NodeViewComponentProps>(
     const handleClick = useCallback(
       (e: React.MouseEvent) => {
         e.preventDefault();
+        setHover(null);
         const navigate = (window as any)[GLOBAL_NAVIGATE_FUNCTION];
         if (navigate) navigate(path);
       },
       [path],
     );
 
+    const resolvePreview = useMentionPreviewResolver();
+    const [hover, setHover] = useState<{
+      preview: MentionPreview;
+      left: number;
+      top: number;
+    } | null>(null);
+    const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+    const clearHoverTimer = () => {
+      if (hoverTimer.current) {
+        clearTimeout(hoverTimer.current);
+        hoverTimer.current = null;
+      }
+    };
+
+    useEffect(() => clearHoverTimer, []);
+
+    const handleMouseEnter = useCallback(
+      (e: React.MouseEvent<HTMLAnchorElement>) => {
+        if (!resolvePreview) return;
+        const target = e.currentTarget;
+        clearHoverTimer();
+        hoverTimer.current = setTimeout(() => {
+          const preview = resolvePreview(mentionType, mentionId);
+          if (!preview) return;
+          const rect = target.getBoundingClientRect();
+          setHover({
+            preview,
+            left: Math.max(8, Math.min(rect.left, window.innerWidth - 296)),
+            top: rect.bottom + 6,
+          });
+        }, MENTION_PREVIEW_DELAY_MS);
+      },
+      [resolvePreview, mentionType, mentionId],
+    );
+
+    const handleMouseLeave = useCallback(() => {
+      clearHoverTimer();
+      setHover(null);
+    }, []);
+
     return (
       <span ref={ref} {...htmlAttrs}>
         <a
+          onMouseEnter={handleMouseEnter}
+          onMouseLeave={handleMouseLeave}
           className="mention"
           data-mention="true"
           data-id={mentionId}
@@ -145,6 +230,16 @@ export const MentionNodeView = forwardRef<HTMLElement, NodeViewComponentProps>(
           />
           <span className="mention-text">{displayLabel}</span>
         </a>
+        {hover
+          ? createPortal(
+              <MentionPreviewCard
+                preview={hover.preview}
+                left={hover.left}
+                top={hover.top}
+              />,
+              document.body,
+            )
+          : null}
       </span>
     );
   },

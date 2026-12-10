@@ -1,0 +1,112 @@
+import { useLingui } from "@lingui/react/macro";
+import { HashIcon, XIcon } from "lucide-react";
+import { useId, useState } from "react";
+
+import { cn } from "@notiz/utils";
+
+import { addTagToSession, removeTagFromSession } from "./actions";
+import { useAllTags, useSessionTagNames, useTagFilter } from "./hooks";
+
+import * as main from "~/store/tinybase/store/main";
+import { useTabs } from "~/store/zustand/tabs";
+
+/** Tag chips under a note's title, plus a chip to add one. */
+export function NoteTags({ sessionId }: { sessionId: string }) {
+  const { t } = useLingui();
+  const store = main.UI.useStore(main.STORE_ID);
+  const tags = useSessionTagNames(sessionId);
+  const allTags = useAllTags();
+  const [adding, setAdding] = useState(false);
+  const [value, setValue] = useState("");
+  const listId = useId();
+  const openNew = useTabs((state) => state.openNew);
+  const setTagFilter = useTagFilter((state) => state.setTag);
+
+  const commit = () => {
+    if (store && value.trim()) {
+      addTagToSession(store, sessionId, value);
+    }
+    setValue("");
+    setAdding(false);
+  };
+
+  const showTag = (name: string) => {
+    setTagFilter(name);
+    openNew({ type: "folders", id: null });
+  };
+
+  return (
+    <>
+      {tags.map((name) => (
+        <span
+          key={name}
+          data-note-tag={name}
+          className="border-border text-muted-foreground flex items-center rounded-full border text-sm"
+        >
+          <button
+            type="button"
+            title={t`Show notes tagged ${name}`}
+            onClick={() => showTag(name)}
+            className="hover:text-foreground flex items-center gap-1 py-1 pr-1 pl-2.5 transition-colors"
+          >
+            <HashIcon className="size-3" />
+            <span className="max-w-32 truncate">{name}</span>
+          </button>
+          <button
+            type="button"
+            aria-label={t`Remove tag ${name}`}
+            onClick={() => store && removeTagFromSession(store, sessionId, name)}
+            className="hover:text-foreground rounded-full py-1 pr-2 pl-0.5 transition-colors"
+          >
+            <XIcon className="size-3" />
+          </button>
+        </span>
+      ))}
+      {adding ? (
+        <span className="border-primary text-foreground flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm">
+          <HashIcon className="text-muted-foreground size-3.5" />
+          <input
+            autoFocus
+            list={listId}
+            value={value}
+            placeholder={t`Tag name`}
+            aria-label={t`New tag`}
+            onChange={(event) => setValue(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") {
+                event.preventDefault();
+                commit();
+              }
+              if (event.key === "Escape") {
+                setValue("");
+                setAdding(false);
+              }
+            }}
+            onBlur={commit}
+            className="placeholder:text-muted-foreground w-28 bg-transparent outline-none"
+          />
+          <datalist id={listId}>
+            {allTags
+              .filter((tag) => !tags.includes(tag.name))
+              .slice(0, 50)
+              .map((tag) => (
+                <option key={tag.name} value={tag.name} />
+              ))}
+          </datalist>
+        </span>
+      ) : (
+        <button
+          type="button"
+          onClick={() => setAdding(true)}
+          className={cn([
+            "border-border text-muted-foreground flex items-center gap-1.5 rounded-full border border-dashed px-3 py-1 text-sm",
+            "hover:bg-accent hover:text-foreground transition-colors",
+          ])}
+        >
+          <HashIcon className="size-3.5" />
+          <span>{tags.length === 0 ? t`Add tag` : t`Tag`}</span>
+        </button>
+      )}
+    </>
+  );
+}

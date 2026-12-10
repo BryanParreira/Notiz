@@ -21,6 +21,7 @@ import { cn } from "@notiz/utils";
 
 import { ContactFacehash, getContactBgClass } from "./shared";
 
+import { useBacklinks } from "~/backlinks/use-backlinks";
 import * as main from "~/store/tinybase/store/main";
 
 export function DetailsColumn({
@@ -47,13 +48,12 @@ export function DetailsColumn({
     main.STORE_ID,
   );
   const allSessions = main.UI.useTable("sessions", main.STORE_ID);
+  // Notes that @mention this person count as related too, not only meetings
+  // they attended.
+  const mentioningNotes = useBacklinks(selectedHumanId);
 
   const personSessions = React.useMemo(() => {
-    if (!mappingIdsByHuman || mappingIdsByHuman.length === 0) {
-      return [];
-    }
-
-    return mappingIdsByHuman
+    const attended = (mappingIdsByHuman ?? [])
       .map((mappingId: string) => {
         const mapping = allMappings[mappingId];
         if (!mapping || !mapping.session_id || mapping.source === "excluded") {
@@ -75,7 +75,14 @@ export function DetailsColumn({
         (session: any): session is NonNullable<typeof session> =>
           session !== null,
       );
-  }, [mappingIdsByHuman, allMappings, allSessions]);
+
+    const seen = new Set(attended.map((session: { id: string }) => session.id));
+    const mentioned = mentioningNotes
+      .filter((link) => !seen.has(link.id) && allSessions[link.id])
+      .map((link) => ({ id: link.id, ...allSessions[link.id] }));
+
+    return [...attended, ...mentioned];
+  }, [mappingIdsByHuman, allMappings, allSessions, mentioningNotes]);
 
   const email = main.UI.useCell(
     "humans",

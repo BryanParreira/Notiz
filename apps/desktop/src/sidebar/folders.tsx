@@ -3,6 +3,7 @@ import {
   ChevronRightIcon,
   FileTextIcon,
   FolderIcon,
+  HashIcon,
   MoreHorizontalIcon,
   PlusIcon,
   StarIcon,
@@ -20,6 +21,7 @@ import {
 import { useStarredIds } from "~/shared/starred";
 import * as main from "~/store/tinybase/store/main";
 import { useTabs } from "~/store/zustand/tabs";
+import { useAllTags, useTagFilter } from "~/tags/hooks";
 
 export function SidebarFolders() {
   const folders = useFolders();
@@ -44,7 +46,16 @@ export function SidebarFolders() {
   const activeFolderId =
     currentTab?.type === "folders" ? (currentTab.id ?? "") : undefined;
 
-  const openFolder = (id: string | null) => openNew({ type: "folders", id });
+  const setTagFilter = useTagFilter((state) => state.setTag);
+  const activeTag = useTagFilter((state) => state.tag);
+  const openFolder = (id: string | null) => {
+    setTagFilter(null);
+    openNew({ type: "folders", id });
+  };
+  const openTag = (name: string) => {
+    setTagFilter(name);
+    openNew({ type: "folders", id: null });
+  };
 
   const commitCreate = async (name: string, parentId: string | null = null) => {
     setCreating(false);
@@ -74,7 +85,7 @@ export function SidebarFolders() {
         <FolderRow
           icon={<FileTextIcon size={14} />}
           label={<Trans>All notes</Trans>}
-          active={activeFolderId === ""}
+          active={activeFolderId === "" && !activeTag}
           onClick={() => openFolder(null)}
         />
 
@@ -139,7 +150,41 @@ export function SidebarFolders() {
             </Fragment>
           ),
         )}
+
+        <SidebarTags
+          activeTag={activeFolderId === "" ? activeTag : null}
+          onOpen={openTag}
+        />
       </div>
+    </div>
+  );
+}
+
+function SidebarTags({
+  activeTag,
+  onOpen,
+}: {
+  activeTag: string | null;
+  onOpen: (name: string) => void;
+}) {
+  const tags = useAllTags();
+  if (tags.length === 0) return null;
+
+  return (
+    <div className="mt-3 flex flex-col gap-0.5">
+      <span className="text-muted-foreground px-3 pt-1 pb-0.5 text-xs">
+        <Trans>Tags</Trans>
+      </span>
+      {tags.map((tag) => (
+        <FolderRow
+          key={tag.name}
+          icon={<HashIcon size={14} />}
+          label={tag.name}
+          count={tag.count}
+          active={activeTag === tag.name}
+          onClick={() => onOpen(tag.name)}
+        />
+      ))}
     </div>
   );
 }
