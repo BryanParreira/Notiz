@@ -9,7 +9,6 @@ import {
 } from "@notiz/editor/note";
 import { cn } from "@notiz/utils";
 
-import { useSnippetConfig } from "~/shared/snippets";
 import { AppLinkView } from "~/editor-bridge/app-link-view";
 import { useMentionConfig } from "~/editor-bridge/mention-config";
 import { openEditorLink } from "~/editor-bridge/open-editor-link";
@@ -21,6 +20,7 @@ import {
   ensureFirstLineTitle,
   extractFirstLineTitle,
 } from "~/session/title-content";
+import { useSnippetConfig } from "~/shared/snippets";
 import * as main from "~/store/tinybase/store/main";
 
 const extraNodeViews = { appLink: AppLinkView, session: SessionNodeView };

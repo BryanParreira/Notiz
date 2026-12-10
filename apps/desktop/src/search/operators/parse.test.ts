@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { contactMatches, noteMatches, parseQuery, type NoteFacts } from "./parse";
+import {
+  contactMatches,
+  noteMatches,
+  parseQuery,
+  type NoteFacts,
+} from "./parse";
 
 const now = new Date(2026, 11, 10, 15, 0);
 
@@ -44,23 +49,22 @@ describe("noteMatches", () => {
   };
 
   it("checks every operator", () => {
-    expect(noteMatches(facts, parseQuery("tag:work in:acme is:open", now))).toBe(
-      true,
-    );
+    expect(
+      noteMatches(facts, parseQuery("tag:work in:acme is:open", now)),
+    ).toBe(true);
     expect(noteMatches(facts, parseQuery("tag:home", now))).toBe(false);
     expect(noteMatches(facts, parseQuery("in:personal", now))).toBe(false);
     expect(noteMatches(facts, parseQuery("is:done", now))).toBe(false);
     expect(noteMatches(facts, parseQuery("after:2026-12-05", now))).toBe(true);
-    expect(noteMatches(facts, parseQuery("before:2026-12-05", now))).toBe(false);
+    expect(noteMatches(facts, parseQuery("before:2026-12-05", now))).toBe(
+      false,
+    );
     expect(noteMatches(facts, parseQuery("type:person", now))).toBe(false);
   });
 
   it("is:done means every task is done", () => {
     expect(
-      noteMatches(
-        { ...facts, openTasks: 0 },
-        parseQuery("is:done", now),
-      ),
+      noteMatches({ ...facts, openTasks: 0 }, parseQuery("is:done", now)),
     ).toBe(true);
   });
 

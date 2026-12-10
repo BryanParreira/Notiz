@@ -7,7 +7,10 @@ import {
   stepSequence,
 } from "./key-sequence";
 
-const press = (key: string, mods: Partial<Record<"metaKey" | "ctrlKey" | "altKey", boolean>> = {}) => ({
+const press = (
+  key: string,
+  mods: Partial<Record<"metaKey" | "ctrlKey" | "altKey", boolean>> = {},
+) => ({
   key,
   metaKey: false,
   ctrlKey: false,
@@ -42,7 +45,11 @@ describe("stepSequence", () => {
     expect(stepSequence(EMPTY_SEQUENCE, press("?"), 0).action).toEqual({
       kind: "help",
     });
-    const withMeta = stepSequence(EMPTY_SEQUENCE, press("g", { metaKey: true }), 0);
+    const withMeta = stepSequence(
+      EMPTY_SEQUENCE,
+      press("g", { metaKey: true }),
+      0,
+    );
     expect(withMeta.state).toEqual(EMPTY_SEQUENCE);
     expect(withMeta.action).toBeNull();
   });

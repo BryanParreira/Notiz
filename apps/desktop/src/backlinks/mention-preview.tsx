@@ -15,7 +15,9 @@ const BODY_MAX_LENGTH = 220;
 function formatDate(value: unknown): string | undefined {
   if (typeof value !== "string" || !value) return undefined;
   const date = parseISO(value);
-  return Number.isNaN(date.getTime()) ? undefined : format(date, "EEE, MMM d, yyyy");
+  return Number.isNaN(date.getTime())
+    ? undefined
+    : format(date, "EEE, MMM d, yyyy");
 }
 
 /** Gives @mention pills in notes a hover card with the item's current details. */
@@ -33,7 +35,10 @@ export function AppMentionPreviewProvider({
 
       if (type === "session") {
         if (!store.hasRow("sessions", id)) {
-          return { title: t`Note not found`, subtitle: t`It may have been deleted.` };
+          return {
+            title: t`Note not found`,
+            subtitle: t`It may have been deleted.`,
+          };
         }
         const title = store.getCell("sessions", id, "title");
         const raw = store.getCell("sessions", id, "raw_md");
@@ -73,8 +78,9 @@ export function AppMentionPreviewProvider({
         const name = store.getCell("organizations", id, "name");
         const people = store
           .getRowIds("humans")
-          .filter((humanId) => store.getCell("humans", humanId, "org_id") === id)
-          .length;
+          .filter(
+            (humanId) => store.getCell("humans", humanId, "org_id") === id,
+          ).length;
         return {
           title: (typeof name === "string" && name) || t`Unnamed company`,
           subtitle: t`${people} people`,
@@ -87,6 +93,8 @@ export function AppMentionPreviewProvider({
   );
 
   return (
-    <MentionPreviewProvider resolve={resolve}>{children}</MentionPreviewProvider>
+    <MentionPreviewProvider resolve={resolve}>
+      {children}
+    </MentionPreviewProvider>
   );
 }

@@ -4,8 +4,8 @@ import { FolderIcon, HashIcon, LockIcon, XIcon } from "lucide-react";
 import { NotesList } from "./notes-list";
 
 import { StandardTabWrapper } from "~/shared/main";
-import { useSessionIdsWithTag, useTagFilter } from "~/tags/hooks";
 import { type Tab } from "~/store/zustand/tabs";
+import { useSessionIdsWithTag, useTagFilter } from "~/tags/hooks";
 
 export function TabContentFolders({
   tab,

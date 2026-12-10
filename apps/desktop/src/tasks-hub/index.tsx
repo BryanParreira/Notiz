@@ -212,7 +212,8 @@ function TasksList({
     if (event.target instanceof HTMLInputElement) return;
     const move = (delta: number) => {
       if (flat.length === 0) return;
-      const start = focusedIndex === -1 ? (delta > 0 ? -1 : flat.length) : focusedIndex;
+      const start =
+        focusedIndex === -1 ? (delta > 0 ? -1 : flat.length) : focusedIndex;
       const next = Math.min(flat.length - 1, Math.max(0, start + delta));
       setFocusedId(flat[next].id);
       event.preventDefault();

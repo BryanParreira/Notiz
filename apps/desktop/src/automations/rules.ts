@@ -23,7 +23,12 @@ export type Rule = {
 
 export type NoteEvent =
   | { kind: "tag_added"; sessionId: string; tag: string }
-  | { kind: "title_changed"; sessionId: string; title: string; previous: string }
+  | {
+      kind: "title_changed";
+      sessionId: string;
+      title: string;
+      previous: string;
+    }
   | { kind: "all_tasks_done"; sessionId: string };
 
 function titleMatches(title: string, text: string) {
@@ -40,8 +45,11 @@ export function rulesForEvent(rules: Rule[], event: NoteEvent): Rule[] {
       case "tag_added":
         return (
           trigger.kind === "tag_added" &&
-          trigger.tag.trim().replace(/^#/, "").replace(/\s+/g, "-").toLowerCase() ===
-            event.tag.toLowerCase()
+          trigger.tag
+            .trim()
+            .replace(/^#/, "")
+            .replace(/\s+/g, "-")
+            .toLowerCase() === event.tag.toLowerCase()
         );
       case "title_changed":
         return (

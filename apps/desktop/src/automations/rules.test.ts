@@ -21,7 +21,11 @@ describe("rulesForEvent", () => {
 
   it("matches tags without caring about case, and skips rules that are off", () => {
     expect(
-      rulesForEvent(rules, { kind: "tag_added", sessionId: "s", tag: "invoice" }),
+      rulesForEvent(rules, {
+        kind: "tag_added",
+        sessionId: "s",
+        tag: "invoice",
+      }),
     ).toEqual([byTag]);
   });
 

@@ -67,7 +67,9 @@ describe("LeftSidebar", () => {
 
     expect(screen.getByTestId("folders")).toBeTruthy();
     expect(panel?.className).toContain("pt-0");
-    expect(screen.getByRole("navigation", { name: "App sections" })).toBeTruthy();
+    expect(
+      screen.getByRole("navigation", { name: "App sections" }),
+    ).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Home" })).toBeTruthy();
     expect(screen.getByLabelText("Private, on this device")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Settings" })).toBeTruthy();
@@ -79,7 +81,9 @@ describe("LeftSidebar", () => {
     render(<LeftSidebar />);
 
     expect(
-      screen.getByRole("button", { name: "Notes" }).getAttribute("aria-current"),
+      screen
+        .getByRole("button", { name: "Notes" })
+        .getAttribute("aria-current"),
     ).toBe("page");
     expect(
       screen.getByRole("button", { name: "Home" }).getAttribute("aria-current"),
@@ -97,12 +101,13 @@ describe("LeftSidebar", () => {
 
     const { container } = render(<LeftSidebar />);
     const classList =
-      container
-        .querySelector("[data-sidebar-panel]")
-        ?.className.split(" ") ?? [];
+      container.querySelector("[data-sidebar-panel]")?.className.split(" ") ??
+      [];
 
     expect(screen.getByTestId(testId)).toBeTruthy();
-    expect(screen.getByRole("navigation", { name: "App sections" })).toBeTruthy();
+    expect(
+      screen.getByRole("navigation", { name: "App sections" }),
+    ).toBeTruthy();
     expect(classList).toContain("pt-11");
     expect(classList).not.toContain("pt-0");
   });

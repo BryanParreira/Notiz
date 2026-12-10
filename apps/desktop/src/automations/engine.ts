@@ -1,11 +1,16 @@
 import { useEffect } from "react";
 
-import { type NoteEvent, type Rule, rulesForEvent, useAutomations } from "./rules";
+import {
+  type NoteEvent,
+  type Rule,
+  rulesForEvent,
+  useAutomations,
+} from "./rules";
 
 import { moveNoteToFolder } from "~/folders/actions";
 import { showTransientToast } from "~/sidebar/toast/transient";
-import { addTagToSession } from "~/tags/actions";
 import * as main from "~/store/tinybase/store/main";
+import { addTagToSession } from "~/tags/actions";
 
 type Store = NonNullable<ReturnType<typeof main.UI.useStore>>;
 
@@ -26,7 +31,9 @@ async function applyRule(store: Store, rule: Rule, sessionId: string) {
     }
     return;
   }
-  const current = String(store.getCell("sessions", sessionId, "folder_id") ?? "");
+  const current = String(
+    store.getCell("sessions", sessionId, "folder_id") ?? "",
+  );
   if (current === action.folder) return;
   const moved = await moveNoteToFolder(sessionId, action.folder);
   if (moved) {
@@ -112,7 +119,9 @@ export function useAutomationEngine() {
         if (oldCell === undefined || oldCell === "done" || newCell !== "done") {
           return;
         }
-        const sessionId = String(store.getCell("tasks", rowId, "source_id") ?? "");
+        const sessionId = String(
+          store.getCell("tasks", rowId, "source_id") ?? "",
+        );
         if (sessionId && allTasksDone(store, sessionId)) {
           runAutomations(store, { kind: "all_tasks_done", sessionId });
         }

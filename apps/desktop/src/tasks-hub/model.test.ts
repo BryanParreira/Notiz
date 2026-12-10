@@ -136,9 +136,6 @@ describe("filters", () => {
       task({ id: "later", dueDate: "2026-12-20" }),
       task({ id: "none" }),
     ];
-    expect(triageTasks(tasks, now).map((t) => t.id)).toEqual([
-      "late",
-      "today",
-    ]);
+    expect(triageTasks(tasks, now).map((t) => t.id)).toEqual(["late", "today"]);
   });
 });

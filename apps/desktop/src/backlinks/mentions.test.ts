@@ -35,9 +35,10 @@ describe("mention ids", () => {
   });
 
   it("reads JSON text and Markdown text", () => {
-    expect([...collectMentionIdsFromText(JSON.stringify(doc))].sort()).toEqual(
-      ["note-2", "person-1"],
-    );
+    expect([...collectMentionIdsFromText(JSON.stringify(doc))].sort()).toEqual([
+      "note-2",
+      "person-1",
+    ]);
     const markdown =
       'Met <mention data-id="person-1" data-type="human" data-label="Ada"></mention> and <mention data-id="org-9" data-type="organization" data-label="Acme"></mention>.';
     expect([...collectMentionIdsFromText(markdown)].sort()).toEqual([

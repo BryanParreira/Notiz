@@ -173,9 +173,7 @@ export function TaskMenu({ task }: { task: TaskItem }) {
             type="date"
             aria-label={t`Due date`}
             value={task.dueDate?.slice(0, 10) ?? ""}
-            onChange={(event) =>
-              setDue(task.id, event.target.value || null)
-            }
+            onChange={(event) => setDue(task.id, event.target.value || null)}
             className="border-input bg-background w-full rounded-md border px-2 py-1 text-xs"
           />
         </div>

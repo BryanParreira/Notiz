@@ -397,7 +397,8 @@ export function TabContentInbox() {
 
   const snooze = (message: InboxMessage, choice: SnoozeChoice | null) => {
     const next = { ...snoozes };
-    if (choice) next[message.key] = snoozeUntil(choice, new Date()).toISOString();
+    if (choice)
+      next[message.key] = snoozeUntil(choice, new Date()).toISOString();
     else delete next[message.key];
     setSnoozes(next);
     saveSnoozes(next);
@@ -801,7 +802,9 @@ export function TabContentInbox() {
                 ) : query.trim() ? (
                   <Trans>No mail matches your search.</Trans>
                 ) : lane === "snoozed" ? (
-                  <Trans>Nothing snoozed. Press H on an email to snooze it.</Trans>
+                  <Trans>
+                    Nothing snoozed. Press H on an email to snooze it.
+                  </Trans>
                 ) : unreadOnly ? (
                   <Trans>You're all caught up.</Trans>
                 ) : (

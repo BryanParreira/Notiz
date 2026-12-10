@@ -11,10 +11,7 @@ import {
 
 import { ClassicMainTabContent } from "./tab-content";
 
-import {
-  findAreaForTabType,
-  useAreaLabels,
-} from "~/shared/navigation/areas";
+import { findAreaForTabType, useAreaLabels } from "~/shared/navigation/areas";
 import {
   resolveSecondary,
   swapSplitView,
@@ -57,10 +54,7 @@ export function SplitMainContent({ currentTab }: { currentTab: Tab | null }) {
   if (!currentTab) return null;
 
   const primary = (
-    <ClassicMainTabContent
-      key={uniqueIdfromTab(currentTab)}
-      tab={currentTab}
-    />
+    <ClassicMainTabContent key={uniqueIdfromTab(currentTab)} tab={currentTab} />
   );
   if (!secondary) return primary;
 

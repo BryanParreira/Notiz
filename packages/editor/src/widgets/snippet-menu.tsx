@@ -99,7 +99,9 @@ export function SnippetMenu({ config }: { config: SnippetConfig }) {
   const dismissed =
     snippetState !== null && dismissedFrom === snippetState.from;
   const active = snippetState !== null && !dismissed;
-  const items = active ? filterSnippets(config.items(), snippetState.query) : [];
+  const items = active
+    ? filterSnippets(config.items(), snippetState.query)
+    : [];
 
   if (!active && selectedIndex !== 0) {
     setSelectedIndex(0);

@@ -1,6 +1,8 @@
 import { createMergeableStore } from "tinybase/with-schemas";
 import { describe, expect, it } from "vitest";
 
+import { SCHEMA } from "@notiz/store";
+
 import {
   addTagToSession,
   countTags,
@@ -9,8 +11,6 @@ import {
   removeTagFromSession,
   sessionIdsWithTag,
 } from "./actions";
-
-import { SCHEMA } from "@notiz/store";
 
 function makeStore() {
   const store = createMergeableStore()

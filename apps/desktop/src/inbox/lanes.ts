@@ -50,7 +50,7 @@ export function snoozeUntil(choice: SnoozeChoice, now: Date): Date {
     case "tomorrow":
       return setHours(startOfDay(addDays(now, 1)), 8);
     case "next_week": {
-      const daysToMonday = ((8 - now.getDay()) % 7) || 7;
+      const daysToMonday = (8 - now.getDay()) % 7 || 7;
       return setHours(startOfDay(addDays(now, daysToMonday)), 8);
     }
   }

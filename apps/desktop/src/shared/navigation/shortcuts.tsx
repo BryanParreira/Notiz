@@ -148,7 +148,13 @@ function Row({ label, keys }: { label: ReactNode; keys: string[] }) {
   );
 }
 
-function Section({ title, children }: { title: ReactNode; children: ReactNode }) {
+function Section({
+  title,
+  children,
+}: {
+  title: ReactNode;
+  children: ReactNode;
+}) {
   return (
     <section className="flex flex-col gap-1">
       <h3 className="text-muted-foreground text-xs font-medium tracking-wider uppercase">
