@@ -1,4 +1,13 @@
-import { addDays, format, isSameDay, parseISO, startOfDay } from "date-fns";
+import {
+  addDays,
+  differenceInCalendarDays,
+  format,
+  isSameDay,
+  parseISO,
+  startOfDay,
+} from "date-fns";
+
+import { parseDue, type TaskItem, triageTasks } from "~/tasks-hub/model";
 
 const TITLE_MAX = 24;
 const TITLE_WINDOW_MIN = 60;
@@ -14,12 +23,96 @@ export type TrayEventItem = {
   join_url: string | null;
 };
 
+export type TrayTaskItem = {
+  id: string;
+  text: string;
+  due: string | null;
+  overdue: boolean;
+  note_id: string;
+  note_title: string;
+};
+
+export type TrayNoteItem = { id: string; title: string };
+
+export type TrayTasks = {
+  tasks: TrayTaskItem[];
+  due_count: number;
+  overdue_count: number;
+};
+
 export type TraySummaryPayload = {
   title: string | null;
   next: TrayEventItem | null;
   agenda: TrayEventItem[];
   unread: number;
-};
+} & TrayTasks & { recent: TrayNoteItem[] };
+
+const TRAY_TASKS_MAX = 6;
+const TRAY_RECENT_MAX = 5;
+
+function dueLabel(due: Date, now: Date) {
+  const days = differenceInCalendarDays(startOfDay(due), startOfDay(now));
+  if (days === 0) return "Today";
+  if (days === -1) return "Yesterday";
+  return format(due, "MMM d");
+}
+
+/** Open tasks due today or overdue, as the tray shows them. */
+export function buildTrayTasks(items: TaskItem[], now: Date): TrayTasks {
+  const pressing = triageTasks(items, now);
+  let overdue = 0;
+  const tasks = pressing.map((task) => {
+    const due = parseDue(task.dueDate);
+    const late =
+      !!due &&
+      differenceInCalendarDays(startOfDay(due), startOfDay(now)) < 0;
+    if (late) overdue += 1;
+    return {
+      id: task.id,
+      text: task.text,
+      due: due ? dueLabel(due, now) : null,
+      overdue: late,
+      note_id: task.sourceId,
+      note_title: task.sourceTitle,
+    };
+  });
+  return {
+    tasks: tasks.slice(0, TRAY_TASKS_MAX),
+    due_count: pressing.length - overdue,
+    overdue_count: overdue,
+  };
+}
+
+/**
+ * The notes opened most recently, then the newest ones, without repeats.
+ */
+export function buildTrayRecent(
+  recentIds: string[],
+  sessions: Record<string, Row>,
+  untitled: string,
+): TrayNoteItem[] {
+  const ids = [...recentIds];
+  const byCreated = Object.entries(sessions)
+    .sort(([, a], [, b]) =>
+      String(b.created_at ?? "").localeCompare(String(a.created_at ?? "")),
+    )
+    .map(([id]) => id);
+  for (const id of byCreated) {
+    if (ids.length >= TRAY_RECENT_MAX * 2) break;
+    ids.push(id);
+  }
+
+  const seen = new Set<string>();
+  const notes: TrayNoteItem[] = [];
+  for (const id of ids) {
+    if (seen.has(id) || !sessions[id]) continue;
+    seen.add(id);
+    const title = String(sessions[id].title ?? "").trim();
+    notes.push({ id, title: title || untitled });
+    if (notes.length >= TRAY_RECENT_MAX) break;
+  }
+  return notes;
+}
 
 type Row = Record<string, unknown>;
 
@@ -171,6 +264,12 @@ export function buildTraySummary(
   events: Candidate[],
   now: Date,
   unread: number,
+  extra: TrayTasks & { recent: TrayNoteItem[] } = {
+    tasks: [],
+    due_count: 0,
+    overdue_count: 0,
+    recent: [],
+  },
 ): TraySummaryPayload {
   const first = pickFeatured(events, now);
 
@@ -224,5 +323,6 @@ export function buildTraySummary(
         ),
       ),
     unread,
+    ...extra,
   };
 }

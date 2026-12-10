@@ -24,7 +24,7 @@ fn now_ms() -> u64 {
 }
 
 pub const WIDTH: f64 = 340.0;
-pub const HEIGHT: f64 = 500.0;
+pub const HEIGHT: f64 = 580.0;
 
 #[cfg(target_os = "macos")]
 tauri_panel! {

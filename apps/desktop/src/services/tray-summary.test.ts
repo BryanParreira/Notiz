@@ -1,7 +1,9 @@
 import { describe, expect, test } from "vitest";
 
 import {
+  buildTrayRecent,
   buildTraySummary,
+  buildTrayTasks,
   collectTrayEvents,
   readIgnoredEvents,
 } from "./tray-summary";
@@ -130,5 +132,54 @@ describe("buildTraySummary", () => {
   test("ends a meeting at its last minute", () => {
     const summary = build([row("Review", at(10), at(11))], at(10, 59, 0));
     expect(summary.title).toBe("Review · 1m left");
+  });
+});
+
+describe("buildTrayTasks", () => {
+  const now = new Date(2026, 11, 10, 9, 0);
+  const task = (id: string, dueDate: string | null, status = "todo") => ({
+    id,
+    text: `Task ${id}`,
+    status: status as "todo",
+    priority: "" as const,
+    dueDate,
+    sourceId: `note-${id}`,
+    sourceType: "session_raw_note",
+    sourceOrder: 0,
+    sourceTitle: `Note ${id}`,
+  });
+
+  test("lists open tasks due today or overdue, overdue first", () => {
+    const result = buildTrayTasks(
+      [
+        task("a", "2026-12-10"),
+        task("b", "2026-12-08"),
+        task("c", "2026-12-11"),
+        task("d", "2026-12-10", "done"),
+        task("e", null),
+      ],
+      now,
+    );
+    expect(result.tasks.map((t) => [t.id, t.due, t.overdue])).toEqual([
+      ["b", "Dec 8", true],
+      ["a", "Today", false],
+    ]);
+    expect(result.due_count).toBe(1);
+    expect(result.overdue_count).toBe(1);
+  });
+});
+
+describe("buildTrayRecent", () => {
+  test("puts recently opened notes first, then the newest, without repeats", () => {
+    const sessions = {
+      a: { title: "Alpha", created_at: "2026-12-01" },
+      b: { title: "", created_at: "2026-12-09" },
+      c: { title: "Gamma", created_at: "2026-12-05" },
+    };
+    expect(buildTrayRecent(["c", "gone"], sessions, "Untitled")).toEqual([
+      { id: "c", title: "Gamma" },
+      { id: "b", title: "Untitled" },
+      { id: "a", title: "Alpha" },
+    ]);
   });
 });

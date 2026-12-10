@@ -81,6 +81,7 @@ import {
   FormatToolbar,
   type MentionConfig,
   MentionSuggestion,
+  type SlashCommandItem,
   SlashCommandMenu,
   type SnippetConfig,
   SnippetMenu,
@@ -197,6 +198,8 @@ export interface NoteEditorProps {
   extraNodeViews?: NodeViewComponents;
   sessionMentionDropConfig?: SessionMentionDropConfig;
   showFormatToolbar?: boolean;
+  /** More "/" menu entries, such as templates, from the app. */
+  slashCommands?: SlashCommandItem[];
   onViewReady?: (view: EditorView) => void;
   onViewDisposed?: (view: EditorView) => void;
   syncContentWhenFocused?: boolean;
@@ -498,6 +501,7 @@ export const NoteEditor = forwardRef<NoteEditorRef, NoteEditorProps>(
       extraNodeViews,
       sessionMentionDropConfig,
       showFormatToolbar = true,
+      slashCommands,
       onViewReady: onViewReadyProp,
       onViewDisposed,
       syncContentWhenFocused = false,
@@ -840,7 +844,7 @@ export const NoteEditor = forwardRef<NoteEditorRef, NoteEditorProps>(
               />
               <EditorCommandsBridge commandsRef={commandsRef} />
               {showFormatToolbar && <FormatToolbar />}
-              <SlashCommandMenu />
+              <SlashCommandMenu extraCommands={slashCommands} />
               {mentionConfig && <MentionSuggestion config={mentionConfig} />}
               {snippetConfig && <SnippetMenu config={snippetConfig} />}
             </ProseMirror>

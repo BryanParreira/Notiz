@@ -15,6 +15,9 @@ pub const EVENT_PREFIX: &str = "notiz_tray_event:";
 pub const JOIN_PREFIX: &str = "notiz_tray_join:";
 pub const CALENDAR_ID: &str = "notiz_tray_calendar";
 pub const INBOX_ID: &str = "notiz_tray_inbox";
+pub const TASKS_ID: &str = "notiz_tray_tasks";
+pub const NEW_TASK_ID: &str = "notiz_tray_new_task";
+pub const NOTE_PREFIX: &str = "notiz_tray_note:";
 pub const TRAY_ACTION_EVENT: &str = "notiz://tray-action";
 pub const TRAY_SUMMARY_EVENT: &str = "notiz://tray-summary";
 
@@ -30,11 +33,37 @@ pub struct TrayEventItem {
 }
 
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize, specta::Type)]
+pub struct TrayTaskItem {
+    pub id: String,
+    pub text: String,
+    /// "Today", "Yesterday", "Dec 8"; None when the task has no date.
+    pub due: Option<String>,
+    pub overdue: bool,
+    pub note_id: String,
+    pub note_title: String,
+}
+
+#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize, specta::Type)]
+pub struct TrayNoteItem {
+    pub id: String,
+    pub title: String,
+}
+
+#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize, specta::Type)]
 pub struct TraySummary {
     pub title: Option<String>,
     pub next: Option<TrayEventItem>,
     pub agenda: Vec<TrayEventItem>,
     pub unread: u32,
+    /// Open tasks due today or overdue, most pressing first.
+    #[serde(default)]
+    pub tasks: Vec<TrayTaskItem>,
+    #[serde(default)]
+    pub due_count: u32,
+    #[serde(default)]
+    pub overdue_count: u32,
+    #[serde(default)]
+    pub recent: Vec<TrayNoteItem>,
 }
 
 #[derive(Debug, Clone, serde::Serialize)]
@@ -122,7 +151,29 @@ pub fn build_menu(app: &AppHandle<tauri::Wry>) -> Result<Menu<tauri::Wry>> {
         menu.append(&PredefinedMenuItem::separator(app)?)?;
     }
 
+    let task_total = summary.due_count + summary.overdue_count;
+    let tasks_label = match (task_total, summary.overdue_count) {
+        (0, _) => "Open Tasks".to_string(),
+        (n, 0) => format!("Tasks ({n} due today)"),
+        (n, o) => format!("Tasks ({n} due, {o} overdue)"),
+    };
+
     menu.append(&AppNew::build(app)?)?;
+    menu.append(&MenuItem::with_id(
+        app,
+        NEW_TASK_ID,
+        "New Task",
+        true,
+        None::<&str>,
+    )?)?;
+    menu.append(&PredefinedMenuItem::separator(app)?)?;
+    menu.append(&MenuItem::with_id(
+        app,
+        TASKS_ID,
+        tasks_label,
+        true,
+        None::<&str>,
+    )?)?;
     menu.append(&MenuItem::with_id(
         app,
         CALENDAR_ID,
@@ -142,6 +193,25 @@ pub fn build_menu(app: &AppHandle<tauri::Wry>) -> Result<Menu<tauri::Wry>> {
         true,
         None::<&str>,
     )?)?;
+    if !summary.recent.is_empty() {
+        menu.append(&PredefinedMenuItem::separator(app)?)?;
+        menu.append(&MenuItem::with_id(
+            app,
+            "notiz_tray_recent_header",
+            "Recent notes",
+            false,
+            None::<&str>,
+        )?)?;
+        for note in summary.recent.iter().take(5) {
+            menu.append(&MenuItem::with_id(
+                app,
+                format!("{NOTE_PREFIX}{}", note.id),
+                &note.title,
+                true,
+                None::<&str>,
+            )?)?;
+        }
+    }
     menu.append(&PredefinedMenuItem::separator(app)?)?;
     menu.append(&TrayOpen::build(app)?)?;
     menu.append(&TrayStart::build_with_disabled(
@@ -199,6 +269,20 @@ pub fn dispatch(app: &AppHandle<tauri::Wry>, kind: &str, value: Option<String>) 
         return;
     }
 
+    // Done from the panel itself: the main window does the work in the
+    // background and the panel stays open.
+    if matches!(kind, "capture" | "complete_task") {
+        let _ = app.emit_to(
+            "main",
+            TRAY_ACTION_EVENT,
+            TrayAction {
+                kind: kind.to_string(),
+                value,
+            },
+        );
+        return;
+    }
+
     if kind != "join" {
         let _ = AppWindow::Main.show(app);
     }
@@ -231,5 +315,11 @@ pub fn handle_menu_event(app: &AppHandle<tauri::Wry>, id: &str) {
         dispatch(app, "open_calendar", None);
     } else if id == INBOX_ID {
         dispatch(app, "open_inbox", None);
+    } else if id == TASKS_ID {
+        dispatch(app, "open_tasks", None);
+    } else if id == NEW_TASK_ID {
+        dispatch(app, "new_task", None);
+    } else if let Some(note_id) = id.strip_prefix(NOTE_PREFIX) {
+        dispatch(app, "open_note", Some(note_id.to_string()));
     }
 }

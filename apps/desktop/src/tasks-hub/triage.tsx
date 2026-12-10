@@ -116,7 +116,7 @@ export function TriageTasks() {
   return (
     <section className="flex flex-col gap-3" aria-label={t`Needs attention`}>
       <div className="flex items-center justify-between gap-2">
-        <h2 className="font-display text-foreground text-xl leading-none">
+        <h2 className="text-foreground text-sm font-semibold">
           <Trans>Needs attention</Trans>
         </h2>
         <div className="flex items-center gap-1 text-xs">

@@ -6,11 +6,18 @@ import { commands as openerCommands } from "@notiz/plugin-opener2";
 import { commands as trayCommands } from "@notiz/plugin-tray";
 
 import {
+  buildTrayRecent,
   buildTraySummary,
+  buildTrayTasks,
   collectTrayEvents,
   readIgnoredEvents,
 } from "./tray-summary";
 
+import { captureLine } from "~/daily/capture";
+import { showTransientToast } from "~/sidebar/toast/transient";
+import { useTaskItems } from "~/tasks-hub/hooks";
+import { openTasksTab } from "~/tasks-hub/open-tasks-tab";
+import { useTasksPrefs } from "~/tasks-hub/prefs";
 import { fetchInboxMessages } from "~/inbox/data";
 import * as main from "~/store/tinybase/store/main";
 import {
@@ -23,6 +30,10 @@ export function TraySync() {
   const store = main.UI.useStore(main.STORE_ID);
   const events = main.UI.useTable("events", main.STORE_ID);
   const calendars = main.UI.useTable("calendars", main.STORE_ID);
+  const sessions = main.UI.useTable("sessions", main.STORE_ID);
+  const indexes = main.UI.useIndexes(main.STORE_ID);
+  const taskItems = useTaskItems();
+  const recentIds = useTabs((state) => state.recentlyOpenedSessionIds);
   const [now, setNow] = useState(() => new Date());
   const lastSent = useRef("");
 
@@ -70,13 +81,17 @@ export function TraySync() {
       collectTrayEvents(events, calendars, ignored, now),
       now,
       unread,
+      {
+        ...buildTrayTasks(taskItems, now),
+        recent: buildTrayRecent(recentIds, sessions, "Untitled"),
+      },
     );
 
     const serialized = JSON.stringify(summary);
     if (serialized === lastSent.current) return;
     lastSent.current = serialized;
     void trayCommands.setTraySummary(summary);
-  }, [store, events, calendars, now, unread]);
+  }, [store, events, calendars, now, unread, taskItems, sessions, recentIds]);
 
   useEffect(() => {
     const unlisten = listen<{ kind: string; value: string | null }>(
@@ -110,6 +125,39 @@ export function TraySync() {
           case "open_inbox":
             tabs.openNew({ type: "inbox" });
             return;
+          case "open_note":
+            if (payload.value) {
+              tabs.openNew({ type: "sessions", id: payload.value });
+            }
+            return;
+          case "open_tasks":
+            openTasksTab();
+            return;
+          case "new_task":
+            openTasksTab();
+            useTasksPrefs.getState().set({ composing: true, view: "list" });
+            return;
+          case "complete_task":
+            if (store && payload.value) {
+              store.setCell("tasks", payload.value, "status", "done");
+            }
+            return;
+          case "capture": {
+            if (!store || !payload.value) return;
+            // The panel sends "task:" or "note:" in front of the text.
+            const [mode, ...rest] = payload.value.split(":");
+            const text = rest.join(":");
+            void captureLine(store as main.Store, indexes, text, {
+              asTask: mode === "task",
+            }).catch((error) => {
+              console.error("[tray] capture failed", error);
+              showTransientToast({
+                description: "Could not save the capture from the menu bar.",
+                variant: "error",
+              });
+            });
+            return;
+          }
         }
       },
     );
@@ -117,7 +165,7 @@ export function TraySync() {
     return () => {
       void unlisten.then((fn) => fn());
     };
-  }, [store]);
+  }, [store, indexes]);
 
   return null;
 }

@@ -2,17 +2,25 @@ import { format, parseISO } from "date-fns";
 import {
   CalendarDaysIcon,
   CheckIcon,
+  CircleCheckIcon,
+  CornerDownLeftIcon,
+  FileTextIcon,
+  ListTodoIcon,
   MailIcon,
   MoreHorizontalIcon,
+  PenLineIcon,
   PlusIcon,
+  SquarePenIcon,
   VideoIcon,
 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import {
   commands as trayCommands,
   type TrayEventItem,
+  type TrayNoteItem,
   type TraySummary,
+  type TrayTaskItem,
 } from "@notiz/plugin-tray";
 import { cn } from "@notiz/utils";
 
@@ -88,62 +96,225 @@ function NextCard({ item, now }: { item: TrayEventItem; now: Date }) {
   const live = start <= now;
 
   return (
-    <div className="border-border bg-card flex flex-col gap-3 rounded-2xl border p-4">
-      <div className="flex items-center justify-between">
-        <span className="text-muted-foreground text-[11px] font-medium tracking-wider uppercase">
-          {live ? "Now" : "Up next"}
-        </span>
-        <span
-          className={cn([
-            "rounded-full px-2 py-0.5 text-[11px] font-medium",
-            live
-              ? "bg-primary text-primary-foreground"
-              : "bg-primary/10 text-foreground",
-          ])}
-        >
-          {countdown(start, now)}
-        </span>
-      </div>
-
+    <div className="border-border bg-card flex items-center gap-3 rounded-xl border p-3">
       <button
         type="button"
         onClick={() => act("open_event", item.id)}
-        className="flex items-start gap-3 text-left"
+        className="flex min-w-0 flex-1 items-start gap-2.5 text-left"
       >
         <span
-          className="mt-1 h-10 w-1 shrink-0 rounded-full"
+          className="mt-0.5 h-9 w-1 shrink-0 rounded-full"
           style={{ backgroundColor: item.color || "var(--primary)" }}
         />
         <span className="flex min-w-0 flex-col gap-0.5">
-          <span className="font-display text-foreground line-clamp-2 text-lg leading-snug">
+          <span className="text-foreground truncate text-sm font-medium">
             {item.title}
           </span>
-          <span className="text-muted-foreground text-xs">
-            {timeRange(item)}
+          <span className="text-muted-foreground flex items-center gap-1.5 text-xs">
+            <span
+              className={cn([
+                "rounded px-1 font-medium",
+                live
+                  ? "bg-primary text-primary-foreground"
+                  : "bg-primary/10 text-foreground",
+              ])}
+            >
+              {countdown(start, now)}
+            </span>
+            <span className="tabular-nums">{timeRange(item)}</span>
           </span>
         </span>
       </button>
-
-      <div className="flex gap-2">
-        {item.join_url && (
-          <button
-            type="button"
-            onClick={() => act("join", item.join_url)}
-            className="bg-primary text-primary-foreground flex h-8 flex-1 items-center justify-center gap-1.5 rounded-full text-xs font-medium transition-opacity hover:opacity-90"
-          >
-            <VideoIcon className="size-3.5" />
-            Join
-          </button>
-        )}
+      {item.join_url && (
         <button
           type="button"
-          onClick={() => act("open_event", item.id)}
-          className="border-border hover:bg-accent text-foreground flex h-8 flex-1 items-center justify-center rounded-full border text-xs font-medium transition-colors"
+          onClick={() => act("join", item.join_url)}
+          className="bg-primary text-primary-foreground flex h-7 shrink-0 items-center gap-1 rounded-full px-3 text-xs font-medium transition-opacity hover:opacity-90"
         >
-          Open notes
+          <VideoIcon className="size-3.5" />
+          Join
         </button>
-      </div>
+      )}
     </div>
+  );
+}
+
+function Section({
+  title,
+  aside,
+  onTitleClick,
+  children,
+}: {
+  title: string;
+  aside?: React.ReactNode;
+  onTitleClick?: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="flex flex-col gap-0.5">
+      <div className="flex items-center justify-between px-2 pb-1">
+        <button
+          type="button"
+          onClick={onTitleClick}
+          disabled={!onTitleClick}
+          className="text-muted-foreground enabled:hover:text-foreground text-[11px] font-medium tracking-wider uppercase"
+        >
+          {title}
+        </button>
+        {aside}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+/**
+ * One line for anything on your mind. It goes into today's note, or into
+ * Tasks when the task toggle is on or the line starts with [].
+ */
+function CaptureBox() {
+  const [value, setValue] = useState("");
+  const [asTask, setAsTask] = useState(false);
+  const [saved, setSaved] = useState<"task" | "note" | null>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const looksLikeTask = asTask || /^(\[\s?\]|todo:?|task:?)\s+/i.test(value);
+
+  useEffect(() => {
+    const focus = () => inputRef.current?.focus();
+    focus();
+    window.addEventListener("focus", focus);
+    return () => window.removeEventListener("focus", focus);
+  }, []);
+
+  useEffect(() => {
+    if (!saved) return;
+    const id = setTimeout(() => setSaved(null), 1800);
+    return () => clearTimeout(id);
+  }, [saved]);
+
+  const submit = () => {
+    const text = value.trim();
+    if (!text) return;
+    act("capture", `${looksLikeTask ? "task" : "note"}:${text}`);
+    setSaved(looksLikeTask ? "task" : "note");
+    setValue("");
+  };
+
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        submit();
+      }}
+      className="border-border bg-card focus-within:border-foreground/25 flex items-center gap-2 rounded-xl border py-1.5 pr-1.5 pl-3 transition-colors"
+    >
+      {looksLikeTask ? (
+        <ListTodoIcon className="text-primary size-4 shrink-0" />
+      ) : (
+        <PenLineIcon className="text-muted-foreground size-4 shrink-0" />
+      )}
+      <input
+        ref={inputRef}
+        value={value}
+        onChange={(event) => setValue(event.target.value)}
+        placeholder={
+          saved === "task"
+            ? "Task added ✓"
+            : saved === "note"
+              ? "Saved to today's note ✓"
+              : looksLikeTask
+                ? "New task… try “call Sam fri”"
+                : "Capture a thought…"
+        }
+        aria-label="Quick capture"
+        className={cn([
+          "min-w-0 flex-1 bg-transparent text-sm outline-hidden",
+          saved
+            ? "placeholder:text-primary"
+            : "placeholder:text-muted-foreground/70",
+        ])}
+      />
+      {value.trim() ? (
+        <span className="text-muted-foreground flex shrink-0 items-center gap-1 pr-1 text-[11px]">
+          {looksLikeTask ? "Task" : "Note"}
+          <CornerDownLeftIcon className="size-3" />
+        </span>
+      ) : (
+        <button
+          type="button"
+          onClick={() => {
+            setAsTask((v) => !v);
+            inputRef.current?.focus();
+          }}
+          title={asTask ? "Capture as a note" : "Capture as a task"}
+          className={cn([
+            "flex h-6 shrink-0 items-center gap-1 rounded-md px-1.5 text-[11px] font-medium transition-colors",
+            asTask
+              ? "bg-primary/10 text-primary"
+              : "text-muted-foreground hover:bg-accent",
+          ])}
+        >
+          <ListTodoIcon className="size-3.5" />
+          Task
+        </button>
+      )}
+    </form>
+  );
+}
+
+function TaskRow({
+  task,
+  onComplete,
+}: {
+  task: TrayTaskItem;
+  onComplete: (id: string) => void;
+}) {
+  return (
+    <div className="group hover:bg-accent flex items-center gap-2.5 rounded-lg px-2 py-1.5 transition-colors">
+      <button
+        type="button"
+        aria-label="Mark done"
+        onClick={() => onComplete(task.id)}
+        className="border-muted-foreground/50 hover:border-primary hover:bg-primary/10 flex size-4 shrink-0 items-center justify-center rounded-full border transition-colors"
+      >
+        <CheckIcon className="text-primary size-2.5 opacity-0 group-hover:opacity-60" />
+      </button>
+      <button
+        type="button"
+        onClick={() => act("open_note", task.note_id)}
+        className="flex min-w-0 flex-1 flex-col text-left"
+      >
+        <span className="text-foreground truncate text-sm">{task.text}</span>
+        <span className="text-muted-foreground truncate text-[11px]">
+          {task.note_title}
+        </span>
+      </button>
+      {task.due && (
+        <span
+          className={cn([
+            "shrink-0 text-[11px] tabular-nums",
+            task.overdue ? "text-red-500" : "text-muted-foreground",
+          ])}
+        >
+          {task.due}
+        </span>
+      )}
+    </div>
+  );
+}
+
+function NoteRow({ note }: { note: TrayNoteItem }) {
+  return (
+    <button
+      type="button"
+      onClick={() => act("open_note", note.id)}
+      className="hover:bg-accent flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left transition-colors"
+    >
+      <FileTextIcon className="text-muted-foreground size-3.5 shrink-0" />
+      <span className="text-foreground min-w-0 flex-1 truncate text-sm">
+        {note.title}
+      </span>
+    </button>
   );
 }
 
@@ -154,7 +325,7 @@ function AgendaRow({ item }: { item: TrayEventItem }) {
       onClick={() => act("open_event", item.id)}
       className="hover:bg-accent flex w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left transition-colors"
     >
-      <span className="text-muted-foreground w-14 shrink-0 text-xs tabular-nums">
+      <span className="text-muted-foreground w-[4.25rem] shrink-0 text-xs whitespace-nowrap tabular-nums">
         {item.start ? format(parseISO(item.start), "h:mm a") : ""}
       </span>
       <span
@@ -270,7 +441,20 @@ export function TrayPanel() {
     return items.sort((a, b) => (a.start ?? "").localeCompare(b.start ?? ""));
   }, [summary, now]);
   const next = upcoming[0] ?? null;
-  const later = upcoming.slice(1);
+  const later = upcoming.slice(1, 4);
+
+  // Ticked tasks leave the list at once; the main window confirms shortly.
+  const [completed, setCompleted] = useState<Set<string>>(() => new Set());
+  useEffect(() => setCompleted(new Set()), [summary]);
+  const tasks = (summary.tasks ?? []).filter((task) => !completed.has(task.id));
+  const complete = (id: string) => {
+    setCompleted((prev) => new Set(prev).add(id));
+    act("complete_task", id);
+  };
+  const dueCount = summary.due_count ?? 0;
+  const overdueCount = summary.overdue_count ?? 0;
+  const openTotal = Math.max(0, dueCount + overdueCount - completed.size);
+  const recent = (summary.recent ?? []).slice(0, 4);
 
   return (
     <div className="bg-background border-border flex h-screen flex-col overflow-hidden rounded-2xl border select-none [&_button]:outline-none [&_button]:focus-visible:ring-0 [&_button]:focus-visible:outline-none">
@@ -283,36 +467,91 @@ export function TrayPanel() {
             {format(now, "MMMM d")}
           </div>
         </div>
-        <MoreMenu />
+        <div className="flex items-center gap-1 pt-1">
+          <span className="text-muted-foreground text-xs">
+            {openTotal === 0
+              ? "All clear"
+              : `${openTotal} task${openTotal === 1 ? "" : "s"} today`}
+          </span>
+          <MoreMenu />
+        </div>
+      </div>
+
+      <div className="px-3 pb-3">
+        <CaptureBox />
       </div>
 
       <div className="scrollbar-hide flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-3 pb-3">
-        {next ? (
-          <NextCard item={next} now={now} />
-        ) : (
-          <div className="border-border text-muted-foreground flex flex-col items-center gap-2 rounded-2xl border border-dashed px-4 py-8 text-center text-sm">
-            <CheckIcon className="size-5" />
-            Nothing else on your calendar today.
-          </div>
-        )}
-
-        {later.length > 0 && (
-          <div className="flex flex-col gap-0.5">
-            <div className="text-muted-foreground px-2 pb-1 text-[11px] font-medium tracking-wider uppercase">
-              Later today
+        <Section
+          title="Schedule"
+          onTitleClick={() => act("open_calendar")}
+        >
+          {next ? (
+            <div className="flex flex-col gap-0.5">
+              <NextCard item={next} now={now} />
+              {later.map((item) => (
+                <AgendaRow key={item.id} item={item} />
+              ))}
             </div>
-            {later.map((item) => (
-              <AgendaRow key={item.id} item={item} />
+          ) : (
+            <div className="text-muted-foreground flex items-center gap-2 px-2 py-1 text-sm">
+              <CalendarDaysIcon className="size-3.5" />
+              No more meetings today
+            </div>
+          )}
+        </Section>
+
+        <Section
+          title="Tasks"
+          onTitleClick={() => act("open_tasks")}
+          aside={
+            overdueCount > 0 ? (
+              <span className="text-[11px] font-medium text-red-500">
+                {overdueCount} overdue
+              </span>
+            ) : null
+          }
+        >
+          {tasks.length > 0 ? (
+            tasks.map((task) => (
+              <TaskRow key={task.id} task={task} onComplete={complete} />
+            ))
+          ) : (
+            <div className="text-muted-foreground flex items-center gap-2 px-2 py-1 text-sm">
+              <CircleCheckIcon className="size-3.5" />
+              Nothing due today
+            </div>
+          )}
+          {openTotal > tasks.length && (
+            <button
+              type="button"
+              onClick={() => act("open_tasks")}
+              className="text-muted-foreground hover:text-foreground px-2 pt-1 text-left text-xs"
+            >
+              {openTotal - tasks.length} more in Tasks
+            </button>
+          )}
+        </Section>
+
+        {recent.length > 0 && (
+          <Section title="Recent notes">
+            {recent.map((note) => (
+              <NoteRow key={note.id} note={note} />
             ))}
-          </div>
+          </Section>
         )}
       </div>
 
       <div className="border-border flex gap-1 border-t px-2 py-2">
         <ActionButton
-          icon={PlusIcon}
+          icon={SquarePenIcon}
           label="New note"
           onClick={() => act("new_note")}
+        />
+        <ActionButton
+          icon={PlusIcon}
+          label="New task"
+          onClick={() => act("new_task")}
         />
         <ActionButton
           icon={CalendarDaysIcon}

@@ -7,7 +7,7 @@ mod tray_icon;
 pub(crate) use ext::TRAY_ID;
 pub use ext::*;
 pub use menu_items::{NotizMenuItem, UpdateMenuState};
-pub use summary::{TrayEventItem, TraySummary};
+pub use summary::{TrayEventItem, TrayNoteItem, TraySummary, TrayTaskItem};
 
 const PLUGIN_NAME: &str = "notiz-tray";
 

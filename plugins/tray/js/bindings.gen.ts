@@ -51,7 +51,17 @@ async trayAction(kind: string, value: string | null) : Promise<Result<null, stri
 /** user-defined types **/
 
 export type TrayEventItem = { id: string; title: string; label: string; start: string | null; end: string | null; color: string | null; join_url: string | null }
-export type TraySummary = { title: string | null; next: TrayEventItem | null; agenda: TrayEventItem[]; unread: number }
+export type TrayNoteItem = { id: string; title: string }
+export type TraySummary = { title: string | null; next: TrayEventItem | null; agenda: TrayEventItem[]; unread: number; 
+/**
+ * Open tasks due today or overdue, most pressing first.
+ */
+tasks?: TrayTaskItem[]; due_count?: number; overdue_count?: number; recent?: TrayNoteItem[] }
+export type TrayTaskItem = { id: string; text: string; 
+/**
+ * "Today", "Yesterday", "Dec 8"; None when the task has no date.
+ */
+due: string | null; overdue: boolean; note_id: string; note_title: string }
 
 /** tauri-specta globals **/
 

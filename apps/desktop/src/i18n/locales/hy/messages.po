@@ -224,7 +224,7 @@ msgstr ""
 msgid "All clear."
 msgstr ""
 
-#: src/daily/day-hub.tsx:259
+#: src/daily/day-hub.tsx:260
 #: src/folders/index.tsx:39
 #: src/folders/notes-list.tsx:87
 #: src/sidebar/folders.tsx:87
@@ -371,7 +371,7 @@ msgstr ""
 #~ msgid "Brief"
 #~ msgstr ""
 
-#: src/daily/day-hub.tsx:138
+#: src/daily/day-hub.tsx:139
 msgid "Bring your mail in"
 msgstr ""
 
@@ -429,6 +429,10 @@ msgstr ""
 
 #: src/session/components/outer-header/metadata/date.tsx:146
 msgid "Cancel date edit"
+msgstr ""
+
+#: src/daily/home-cards.tsx:107
+msgid "Capture a thought… start with [] to make it a task"
 msgstr ""
 
 #: src/onboarding/folder-location.tsx:129
@@ -715,6 +719,10 @@ msgstr ""
 #~ msgid "Could not draft a follow-up. Try again."
 #~ msgstr ""
 
+#: src/daily/home-cards.tsx:79
+msgid "Could not save. Try again."
+msgstr ""
+
 #: src/shared/navigation/shortcuts.tsx:202
 msgid "Create"
 msgstr ""
@@ -878,6 +886,10 @@ msgstr ""
 msgid "Due date"
 msgstr ""
 
+#: src/daily/home-cards.tsx:177
+msgid "Due today"
+msgstr ""
+
 #: src/templates/details.tsx:178
 #: src/templates/template-form.tsx:279
 msgid "Duplicate"
@@ -953,6 +965,10 @@ msgstr ""
 
 #: src/settings/general/notification.tsx:213
 msgid "Event notifications"
+msgstr ""
+
+#: src/daily/home-cards.tsx:190
+msgid "Events today"
 msgstr ""
 
 #: src/folders/index.tsx:47
@@ -1316,7 +1332,7 @@ msgstr ""
 msgid "In progress"
 msgstr ""
 
-#: src/daily/day-hub.tsx:160
+#: src/daily/day-hub.tsx:161
 #: src/inbox/index.tsx:617
 #: src/shared/navigation/areas.ts:136
 msgid "Inbox"
@@ -1390,7 +1406,7 @@ msgstr ""
 #~ msgid "Job Title"
 #~ msgstr ""
 
-#: src/daily/day-hub.tsx:481
+#: src/daily/day-hub.tsx:482
 #: src/session/components/outer-header/index.tsx:130
 msgid "Join"
 msgstr ""
@@ -1676,8 +1692,8 @@ msgstr ""
 #~ msgid "New chat"
 #~ msgstr ""
 
-#: src/daily/day-hub.tsx:274
-#: src/daily/day-hub.tsx:734
+#: src/daily/day-hub.tsx:275
+#: src/daily/day-hub.tsx:735
 #: src/shared/navigation/shortcuts.tsx:203
 #: src/shared/open-note-dialog.tsx:251
 #: src/shared/template-picker.tsx:322
@@ -1702,6 +1718,7 @@ msgstr ""
 msgid "New tag"
 msgstr ""
 
+#: src/daily/home-cards.tsx:114
 #: src/sidebar/tasks.tsx:146
 #: src/tasks-hub/index.tsx:489
 msgid "New task"
@@ -1818,7 +1835,7 @@ msgstr "Համապատասխան լեզուներ չեն գտնվել"
 #~ msgid "No notes found."
 #~ msgstr ""
 
-#: src/daily/day-hub.tsx:266
+#: src/daily/day-hub.tsx:267
 msgid "No notes from today or yesterday."
 msgstr ""
 
@@ -1895,7 +1912,7 @@ msgstr ""
 msgid "Notes"
 msgstr ""
 
-#: src/daily/day-hub.tsx:608
+#: src/daily/day-hub.tsx:609
 msgid "Notes from this day"
 msgstr ""
 
@@ -1927,7 +1944,7 @@ msgstr ""
 msgid "Nothing matches."
 msgstr ""
 
-#: src/daily/day-hub.tsx:518
+#: src/daily/day-hub.tsx:519
 msgid "Nothing on the calendar."
 msgstr ""
 
@@ -2039,7 +2056,7 @@ msgstr ""
 #~ msgid "Open in right panel"
 #~ msgstr ""
 
-#: src/daily/day-hub.tsx:489
+#: src/daily/day-hub.tsx:490
 #: src/tasks-hub/task-row.tsx:193
 msgid "Open note"
 msgstr ""
@@ -2062,6 +2079,10 @@ msgstr ""
 
 #: src/calendar/components/sidebar.tsx:154
 msgid "Open System Settings"
+msgstr ""
+
+#: src/daily/home-cards.tsx:196
+msgid "Open tasks"
 msgstr ""
 
 #: src/backlinks/mention-preview.tsx:120
@@ -2111,6 +2132,7 @@ msgstr ""
 msgid "Others"
 msgstr ""
 
+#: src/daily/home-cards.tsx:183
 #: src/tasks-hub/labels.ts:18
 #: src/tasks-hub/labels.ts:53
 #: src/tasks-hub/triage.tsx:126
@@ -2190,6 +2212,7 @@ msgstr ""
 msgid "Priority: {0}"
 msgstr ""
 
+#: src/daily/home-cards.tsx:108
 #: src/settings/general/app-settings.tsx:55
 msgid "Quick capture"
 msgstr ""
@@ -2223,7 +2246,7 @@ msgstr ""
 #~ msgid "Recent emails"
 #~ msgstr ""
 
-#: src/daily/day-hub.tsx:252
+#: src/daily/day-hub.tsx:253
 msgid "Recent notes"
 msgstr ""
 
@@ -2428,7 +2451,11 @@ msgstr ""
 msgid "Save view"
 msgstr ""
 
-#: src/daily/day-hub.tsx:514
+#: src/daily/home-cards.tsx:73
+msgid "Saved to today's note"
+msgstr ""
+
+#: src/daily/day-hub.tsx:515
 msgid "Schedule"
 msgstr ""
 
@@ -2717,6 +2744,7 @@ msgstr ""
 msgid "Star us on GitHub:"
 msgstr ""
 
+#: src/daily/home-cards.tsx:229
 #: src/sidebar/folders.tsx:354
 msgid "Starred"
 msgstr ""
@@ -2852,6 +2880,10 @@ msgstr ""
 msgid "Task"
 msgstr ""
 
+#: src/daily/home-cards.tsx:73
+msgid "Task added"
+msgstr ""
+
 #: src/tasks-hub/index.tsx:453
 #~ msgid "Task list"
 #~ msgstr ""
@@ -2873,7 +2905,7 @@ msgstr ""
 msgid "Tasks"
 msgstr ""
 
-#: src/daily/day-hub.tsx:654
+#: src/daily/day-hub.tsx:655
 msgid "Tasks due"
 msgstr ""
 
@@ -2991,6 +3023,10 @@ msgstr ""
 msgid "Today's capture note"
 msgstr ""
 
+#: src/daily/home-cards.tsx:114
+msgid "Today's note"
+msgstr ""
+
 #: src/shared/open-note-dialog.tsx:272
 msgid "Toggle split view"
 msgstr ""
@@ -3069,7 +3105,7 @@ msgid "Unsnooze"
 msgstr ""
 
 #: src/backlinks/mention-preview.tsx:45
-#: src/daily/day-hub.tsx:300
+#: src/daily/day-hub.tsx:301
 #: src/folders/notes-list.tsx:330
 #: src/main/split-content.tsx:107
 #: src/session/components/note-input/backlinks.tsx:38

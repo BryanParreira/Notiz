@@ -26,6 +26,7 @@ import { useMemo, useState } from "react";
 
 import { cn } from "@notiz/utils";
 
+import { DayStats, HomeCard, PinnedNotes, QuickCapture } from "./home-cards";
 import { DAILY_DATE_FORMAT, todayKey } from "./open-daily-tab";
 
 import { fetchInboxMessages } from "~/inbox/data";
@@ -156,7 +157,7 @@ function InboxGlance() {
         onClick={() => openCurrent({ type: "inbox" })}
         className="text-foreground hover:text-primary flex w-fit items-center gap-2 text-left transition-colors"
       >
-        <h2 className="font-display text-xl leading-none">
+        <h2 className="text-foreground text-sm font-semibold">
           <Trans>Inbox</Trans>
         </h2>
         {unread.length > 0 && (
@@ -248,7 +249,7 @@ function Notes() {
   return (
     <section className="flex flex-col gap-3">
       <div className="flex items-baseline justify-between">
-        <h2 className="font-display text-foreground text-xl leading-none">
+        <h2 className="text-foreground text-sm font-semibold">
           <Trans>Recent notes</Trans>
         </h2>
         <button
@@ -510,7 +511,7 @@ function ScheduleSection({
 
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="font-display text-foreground text-xl leading-none">
+      <h2 className="text-foreground text-sm font-semibold">
         <Trans>Schedule</Trans>
       </h2>
       {events.length === 0 ? (
@@ -604,7 +605,7 @@ function DayNotes({ notes }: { notes: { id: string; title: string }[] }) {
 
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="font-display text-foreground text-xl leading-none">
+      <h2 className="text-foreground text-sm font-semibold">
         <Trans>Notes from this day</Trans>
       </h2>
       <ul className="flex flex-col gap-0.5">
@@ -650,7 +651,7 @@ function DueTasks({ day }: { day: Date }) {
 
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="font-display text-foreground text-xl leading-none">
+      <h2 className="text-foreground text-sm font-semibold">
         <Trans>Tasks due</Trans>
       </h2>
       <ul className="border-border bg-card divide-border divide-y divide-dashed overflow-hidden rounded-2xl border">
@@ -714,7 +715,7 @@ export function DayHub({
                       : greeting(now)
                     : format(day, "EEEE")}
                 </span>
-                <h1 className="font-display text-foreground text-4xl leading-none">
+                <h1 className="font-display text-foreground text-[2.6rem] leading-none font-medium tracking-tight">
                   {format(day, today ? "EEEE, MMMM d" : "MMMM d, yyyy")}
                 </h1>
               </div>
@@ -753,6 +754,9 @@ export function DayHub({
             </div>
           </header>
 
+          {today && <QuickCapture />}
+          {today && <DayStats eventCount={events.length} />}
+
           {today && (
             <UpNext
               events={events}
@@ -769,27 +773,34 @@ export function DayHub({
             />
           )}
 
-          <div className="grid gap-x-10 gap-y-6 md:grid-cols-2">
-            <div className="flex min-w-0 flex-col gap-6">
-              <ScheduleSection
-                events={events}
-                now={now}
-                onOpen={(event) => {
-                  if (!store) return;
-                  const sessionId = getOrCreateSessionForEventId(
-                    store,
-                    event.id,
-                    event.title,
-                  );
-                  openCurrent({ type: "sessions", id: sessionId });
-                }}
-              />
+          <div className="grid items-start gap-4 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+            <div className="flex min-w-0 flex-col gap-4">
+              <HomeCard>
+                {today ? <TriageTasks /> : <DueTasks day={day} />}
+              </HomeCard>
+              <HomeCard>
+                <ScheduleSection
+                  events={events}
+                  now={now}
+                  onOpen={(event) => {
+                    if (!store) return;
+                    const sessionId = getOrCreateSessionForEventId(
+                      store,
+                      event.id,
+                      event.title,
+                    );
+                    openCurrent({ type: "sessions", id: sessionId });
+                  }}
+                />
+              </HomeCard>
               <RemindersSection day={day} />
-              {today ? <TriageTasks /> : <DueTasks day={day} />}
             </div>
-            <div className="flex min-w-0 flex-col gap-6">
+            <div className="flex min-w-0 flex-col gap-4">
+              {today && <PinnedNotes />}
+              <HomeCard>
+                {today ? <Notes /> : <DayNotes notes={notes} />}
+              </HomeCard>
               {today && <InboxGlance />}
-              {today ? <Notes /> : <DayNotes notes={notes} />}
             </div>
           </div>
         </div>

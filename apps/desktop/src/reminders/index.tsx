@@ -145,7 +145,7 @@ export function RemindersSection({ day }: { day: Date }) {
 
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="font-display text-foreground text-2xl leading-none">
+      <h2 className="text-foreground text-sm font-semibold">
         Reminders
       </h2>
 
