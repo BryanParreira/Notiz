@@ -111,6 +111,9 @@ export function NoteTags({ sessionId }: { sessionId: string }) {
           onClick={() => setAdding(true)}
           className={cn([
             "text-muted-foreground flex h-7 items-center gap-1.5 rounded-md px-2 text-sm",
+            // Shown on hover of the note's chip row, so a note without tags
+            // reads like a clean document.
+            "opacity-0 group-hover/meta:opacity-100 focus-visible:opacity-100",
             "hover:bg-accent hover:text-foreground transition-colors",
           ])}
         >

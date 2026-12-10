@@ -1,8 +1,8 @@
 import type { EditorView } from "prosemirror-view";
 import { useEffect, useState } from "react";
 
-const META_GAP_ABOVE = 10;
-const META_GAP_BELOW = 26;
+const META_GAP_ABOVE = 16;
+const META_GAP_BELOW = 44;
 
 /**
  * Keeps the date and author chips just under the title. The title is the

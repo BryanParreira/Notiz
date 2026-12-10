@@ -13,6 +13,7 @@ import type { JSONContent, NoteEditorRef } from "@notiz/editor/note";
 
 import { Backlinks } from "./backlinks";
 import { useMetaUnderTitle } from "./doc-layout";
+import { DocToolbar } from "./doc-toolbar";
 import { NoteMetaRow } from "./meta-row";
 import { NoteOutline } from "./outline";
 import { RawEditor } from "./raw";
@@ -128,6 +129,7 @@ export const NoteInput = forwardRef<
 
       <div className="relative flex-1 overflow-hidden">
         <NoteOutline view={view} scroller={container} />
+        <DocToolbar view={view} />
         <div
           ref={(node) => {
             scrollRef.current = node;
@@ -135,9 +137,9 @@ export const NoteInput = forwardRef<
           }}
           onClick={() => editorRef.current?.commands.focus()}
           onScroll={onScroll}
-          className="scroll-fade-y h-full overflow-auto px-3 pt-10 pb-6 md:px-12"
+          className="scroll-fade-y h-full overflow-auto px-6 pt-16 pb-32 md:px-16"
         >
-          <div ref={setColumn} className="relative mx-auto w-full max-w-3xl">
+          <div ref={setColumn} className="relative mx-auto w-full max-w-[46rem]">
             <NoteMetaRow
               ref={setMeta}
               sessionId={sessionId}

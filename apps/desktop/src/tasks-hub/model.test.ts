@@ -4,8 +4,10 @@ import {
   dueBucket,
   filterTasks,
   groupTasks,
+  notesWithTasks,
   overdueIds,
   rangeIds,
+  sortTasks,
   rowsToItems,
   scopeCounts,
   scopeTasks,
@@ -187,6 +189,7 @@ describe("scopes", () => {
       overdue: 1,
       no_date: 1,
       all: 5,
+      everything: 7,
       done: 2,
     });
     expect(overdueIds(tasks, now)).toEqual(["late"]);
@@ -197,5 +200,23 @@ describe("scopes", () => {
     expect(rangeIds(order, "b", "d")).toEqual(["b", "c", "d"]);
     expect(rangeIds(order, "d", "b")).toEqual(["b", "c", "d"]);
     expect(rangeIds(order, "x", "c")).toEqual(["c"]);
+  });
+});
+
+describe("sorting and notes", () => {
+  const tasks = [
+    task({ id: "b", text: "beta", priority: "low", sourceId: "n2", sourceTitle: "Zeta" }),
+    task({ id: "a", text: "Alpha", priority: "urgent", sourceId: "n1", sourceTitle: "Alpha note" }),
+    task({ id: "c", text: "gamma", status: "done", sourceId: "n1", sourceTitle: "Alpha note" }),
+  ];
+  it("sorts by name and priority", () => {
+    expect(sortTasks(tasks, "title").map((t) => t.id)).toEqual(["a", "b", "c"]);
+    expect(sortTasks(tasks, "priority").map((t) => t.id)[0]).toBe("a");
+  });
+  it("lists notes with open tasks", () => {
+    expect(notesWithTasks(tasks)).toEqual([
+      { id: "n1", title: "Alpha note", open: 1 },
+      { id: "n2", title: "Zeta", open: 1 },
+    ]);
   });
 });

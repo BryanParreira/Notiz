@@ -68,7 +68,8 @@
 
 /* A comfortable reading size for notes. */
 .prosemirror-editor.session-note-editor {
-  font-size: 16px;
+  color: hsl(var(--foreground) / 0.92);
+  font-size: 16.5px;
 
   p {
     line-height: 1.75;

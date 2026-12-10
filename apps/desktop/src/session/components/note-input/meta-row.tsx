@@ -127,7 +127,10 @@ export const NoteMetaRow = forwardRef<
       data-tauri-drag-region="false"
       // The note area focuses the editor on click; chips keep their own focus.
       onClick={(event) => event.stopPropagation()}
-      className={cn(["flex flex-wrap items-center gap-1.5", className])}
+      className={cn([
+        "group/meta flex flex-wrap items-center gap-1.5",
+        className,
+      ])}
     >
       {created && (
         <InfoChip
@@ -148,7 +151,13 @@ export const NoteMetaRow = forwardRef<
         </>
       )}
       {(created || author) && (
-        <span className="bg-border mx-1 h-4 w-px" aria-hidden />
+        <span
+          aria-hidden
+          className={cn([
+            "bg-border mx-1 h-4 w-px",
+            !folderId && "opacity-0 group-hover/meta:opacity-100",
+          ])}
+        />
       )}
       {naming ? (
         <NewFolderInput
@@ -158,6 +167,11 @@ export const NoteMetaRow = forwardRef<
       ) : (
         <Chip
           aria-label="Choose folder"
+          // An empty folder chip only shows while the pointer is on the row.
+          className={cn([
+            !folderId &&
+              "bg-transparent opacity-0 group-hover/meta:opacity-100 focus-visible:opacity-100",
+          ])}
           onClick={(e) => void showFolderMenu(e)}
           icon={
             folderId ? (

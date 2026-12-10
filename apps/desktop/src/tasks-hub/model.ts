@@ -9,7 +9,8 @@ import {
 
 export type TaskStatus = "todo" | "in_progress" | "done";
 export type TaskPriority = "" | "low" | "medium" | "high" | "urgent";
-export type GroupBy = "due" | "note" | "priority" | "status";
+export type GroupBy = "due" | "note" | "priority" | "status" | "none";
+export type SortBy = "due" | "priority" | "title" | "note";
 export type DueBucket =
   | "overdue"
   | "today"
@@ -144,8 +145,9 @@ export function groupTasks(
   items: TaskItem[],
   groupBy: GroupBy,
   now: Date,
+  sortBy: SortBy = "due",
 ): TaskGroup[] {
-  const sorted = [...items].sort(compareTasks);
+  const sorted = sortTasks(items, sortBy);
   const groups = new Map<string, TaskItem[]>();
   const order: string[] = (() => {
     switch (groupBy) {
@@ -156,6 +158,7 @@ export function groupTasks(
       case "status":
         return [...STATUSES];
       case "note":
+      case "none":
         return [];
     }
   })();
@@ -163,7 +166,9 @@ export function groupTasks(
 
   for (const task of sorted) {
     const key =
-      groupBy === "due"
+      groupBy === "none"
+        ? "all"
+        : groupBy === "due"
         ? dueBucket(task.dueDate, now)
         : groupBy === "priority"
           ? task.priority
@@ -181,6 +186,7 @@ export function groupTasks(
 }
 
 export type TaskScope =
+  | "everything"
   | "all"
   | "today"
   | "upcoming"
@@ -189,6 +195,7 @@ export type TaskScope =
   | "done";
 
 export const SCOPES: readonly TaskScope[] = [
+  "everything",
   "today",
   "upcoming",
   "overdue",
@@ -209,6 +216,7 @@ function matchesDate(task: TaskItem, scope: TaskScope, now: Date): boolean {
     case "no_date":
       return bucket === "none";
     case "all":
+    case "everything":
     case "done":
       return true;
   }
@@ -226,6 +234,7 @@ export function scopeTasks(
 ): TaskItem[] {
   return items.filter((task) => {
     if (scope === "done") return task.status === "done";
+    if (scope === "everything") return true;
     if (task.status === "done") {
       if (!keepDone) return false;
       // Overdue means nothing for a finished task.
@@ -247,6 +256,7 @@ export function scopeCounts(
     number
   >;
   for (const task of items) {
+    counts.everything += 1;
     if (task.status === "done") {
       counts.done += 1;
       continue;
@@ -302,4 +312,54 @@ export function triageTasks(items: TaskItem[], now: Date): TaskItem[] {
       return bucket === "overdue" || bucket === "today";
     })
     .sort(compareTasks);
+}
+
+/** Sorts inside a group. Due date sorting is compareTasks. */
+export function sortTasks(items: TaskItem[], sortBy: SortBy): TaskItem[] {
+  const sorted = [...items];
+  switch (sortBy) {
+    case "due":
+      return sorted.sort(compareTasks);
+    case "priority":
+      return sorted.sort(
+        (a, b) =>
+          priorityRank(a.priority) - priorityRank(b.priority) ||
+          compareTasks(a, b),
+      );
+    case "title":
+      return sorted.sort(
+        (a, b) =>
+          a.text.localeCompare(b.text, undefined, { sensitivity: "base" }) ||
+          compareTasks(a, b),
+      );
+    case "note":
+      return sorted.sort(
+        (a, b) =>
+          a.sourceTitle.localeCompare(b.sourceTitle) || compareTasks(a, b),
+      );
+  }
+}
+
+export type NoteWithTasks = { id: string; title: string; open: number };
+
+/** Notes that hold open tasks, most tasks first; the Tasks panel's "Notes". */
+export function notesWithTasks(items: TaskItem[]): NoteWithTasks[] {
+  const notes = new Map<string, NoteWithTasks>();
+  for (const task of items) {
+    if (task.status === "done" || !task.sourceType.startsWith("session")) {
+      continue;
+    }
+    const note = notes.get(task.sourceId);
+    if (note) note.open += 1;
+    else {
+      notes.set(task.sourceId, {
+        id: task.sourceId,
+        title: task.sourceTitle,
+        open: 1,
+      });
+    }
+  }
+  return [...notes.values()].sort(
+    (a, b) => b.open - a.open || a.title.localeCompare(b.title),
+  );
 }

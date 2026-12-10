@@ -107,7 +107,7 @@ export function NoteOutline({
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
       }}
-      className="absolute top-1/2 left-2 z-10 max-h-[70%] -translate-y-1/2"
+      className="absolute top-1/2 left-5 z-10 max-h-[70%] -translate-y-1/2"
     >
       <ul
         className={cn([

@@ -6,6 +6,7 @@ import { SidebarHome } from "./home";
 import { SidebarFooter, SidebarPanelTitle } from "./nav";
 import { AppRail } from "./rail";
 import { SettingsNav } from "./settings";
+import { SidebarTasks } from "./tasks";
 import { TemplatesNav } from "./templates";
 
 import { findAreaForTabType } from "~/shared/navigation/areas";
@@ -22,11 +23,14 @@ export function LeftSidebar(
   const isSettingsMode = currentTab?.type === "settings";
   const isCalendarMode = currentTab?.type === "calendar";
   const isTemplatesMode = currentTab?.type === "templates";
-  const isSpecialMode = isSettingsMode || isCalendarMode || isTemplatesMode;
+  const isSpecialMode =
+    isSettingsMode || isCalendarMode || isTemplatesMode;
   const isTimelineSidebarLayout = !isSpecialMode;
   // Notes shows folders and tags; Home (and the other day-to-day areas) show
   // the day: today, next event, tasks, starred and recent notes.
-  const showNotesPanel = findAreaForTabType(currentTab?.type)?.id === "notes";
+  const areaId = findAreaForTabType(currentTab?.type)?.id;
+  const showNotesPanel = areaId === "notes";
+  const showTasksPanel = areaId === "tasks";
 
   return (
     <div className="flex h-full w-full shrink-0 overflow-hidden">
@@ -54,6 +58,8 @@ export function LeftSidebar(
               <TemplatesNav />
             ) : showNotesPanel ? (
               <SidebarFolders />
+            ) : showTasksPanel ? (
+              <SidebarTasks />
             ) : (
               <SidebarHome />
             )}

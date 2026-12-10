@@ -82,9 +82,10 @@
   h1,
   h2,
   h3 {
+    color: hsl(var(--foreground));
     font-family: var(--font-display, inherit);
     font-weight: 400;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.015em;
   }
 
   h1 {
@@ -115,8 +116,8 @@
 
   :not(:first-child) {
     &:is(h1, h2) {
-      margin-top: 2.25rem;
-      margin-bottom: 0.75rem;
+      margin-top: 2.5rem;
+      margin-bottom: 0.875rem;
     }
 
     &:is(h3, h4, h5, h6) {
@@ -142,11 +143,12 @@
 
 /* The title. Its bottom margin leaves room for the date and author chips. */
 .prosemirror-editor.session-note-editor.note-title-editor > h1:first-child {
+  color: hsl(var(--foreground));
   font-family: var(--font-display, inherit);
-  font-size: 2.75rem;
-  font-weight: 400;
-  letter-spacing: -0.02em;
-  line-height: 3.25rem;
+  font-size: 2.875rem;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
   margin-bottom: var(--note-title-gap, 1.5rem);
 }
 

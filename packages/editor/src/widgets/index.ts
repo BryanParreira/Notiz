@@ -13,3 +13,14 @@ export {
   filterSnippets,
   findSnippetTrigger,
 } from "./snippet-menu";
+export {
+  currentTextStyle,
+  type InsertKind,
+  insertBlock,
+  isInTitle,
+  type ListKind,
+  setTextStyle,
+  type TextStyle,
+  toggleList,
+  toggleQuote,
+} from "./block-actions";
