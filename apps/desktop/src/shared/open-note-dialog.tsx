@@ -1,10 +1,20 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Command as CommandPrimitive } from "cmdk";
-import { FileTextIcon, SearchIcon, XIcon } from "lucide-react";
+import {
+  FileTextIcon,
+  KeyboardIcon,
+  LayoutTemplateIcon,
+  type LucideIcon,
+  SearchIcon,
+  SquarePenIcon,
+  UserIcon,
+  XIcon,
+} from "lucide-react";
 import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useState,
 } from "react";
@@ -13,11 +23,49 @@ import { useHotkeys } from "react-hotkeys-hook";
 
 import { cn } from "@notiz/utils";
 
+import { useSearchEngine } from "~/search/contexts/engine";
 import { useMainContentCenterOffset } from "~/shared/main/content-offset";
+import {
+  ALL_AREAS,
+  goShortcutLabel,
+  openArea,
+  useAreaLabels,
+} from "~/shared/navigation/areas";
+import { useShortcutSheet } from "~/shared/navigation/shortcuts";
+import { openTemplatePicker } from "~/shared/template-picker";
+import { useNewNote } from "~/shared/useNewNote";
 import * as main from "~/store/tinybase/store/main";
 import { useTabs } from "~/store/zustand/tabs";
 
 const MAX_RECENT_DISPLAY = 5;
+const MAX_TEXT_MATCHES = 8;
+
+type PaletteAction = {
+  id: string;
+  label: string;
+  icon: LucideIcon;
+  hint?: string;
+  run: () => void;
+};
+
+type TextMatch = {
+  id: string;
+  type: "session" | "human" | "organization";
+  title: string;
+};
+
+export function filterActions(
+  actions: PaletteAction[],
+  query: string,
+): PaletteAction[] {
+  const needle = query.trim().toLowerCase();
+  if (!needle) {
+    return actions;
+  }
+  return actions.filter((action) =>
+    action.label.toLowerCase().includes(needle),
+  );
+}
 
 type OpenNoteDialogContextValue = {
   open: () => void;
@@ -139,8 +187,104 @@ function OpenNoteDialog({
     );
   }, [otherSessions, query]);
 
+  const areaLabels = useAreaLabels();
+  const createNewNote = useNewNote({ behavior: "current" });
+  const { search } = useSearchEngine();
+
+  const actions = useMemo<PaletteAction[]>(
+    () => [
+      {
+        id: "new-note",
+        label: t`New note`,
+        icon: SquarePenIcon,
+        hint: "C N",
+        run: createNewNote,
+      },
+      {
+        id: "new-from-template",
+        label: t`New note from a template`,
+        icon: LayoutTemplateIcon,
+        hint: "C T",
+        run: () => openTemplatePicker(),
+      },
+      ...ALL_AREAS.map((area) => ({
+        id: `go-${area.id}`,
+        label: t`Go to ${areaLabels[area.id]}`,
+        icon: area.icon,
+        hint: goShortcutLabel(area),
+        run: () => openArea(area),
+      })),
+      {
+        id: "shortcuts",
+        label: t`Show keyboard shortcuts`,
+        icon: KeyboardIcon,
+        hint: "?",
+        run: () => useShortcutSheet.getState().setOpen(true),
+      },
+    ],
+    [areaLabels, createNewNote, t],
+  );
+
+  const filteredActions = useMemo(
+    () => filterActions(actions, query),
+    [actions, query],
+  );
+
+  const [textMatches, setTextMatches] = useState<TextMatch[]>([]);
+  useEffect(() => {
+    const trimmed = query.trim();
+    if (trimmed.length < 2) {
+      setTextMatches([]);
+      return;
+    }
+
+    let cancelled = false;
+    const timer = window.setTimeout(() => {
+      void search(trimmed).then((hits) => {
+        if (cancelled) {
+          return;
+        }
+        setTextMatches(
+          hits.slice(0, MAX_TEXT_MATCHES).map((hit) => ({
+            id: hit.document.id,
+            type: hit.document.type,
+            title: hit.document.title || t`Untitled`,
+          })),
+        );
+      });
+    }, 120);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [query, search, t]);
+
+  const titleMatchIds = useMemo(
+    () =>
+      new Set(
+        [...filteredRecentSessions, ...filteredOtherSessions].map((s) => s.id),
+      ),
+    [filteredRecentSessions, filteredOtherSessions],
+  );
+  const bodyMatches = useMemo(
+    () =>
+      textMatches.filter(
+        (match) => match.type === "session" && !titleMatchIds.has(match.id),
+      ),
+    [textMatches, titleMatchIds],
+  );
+  const peopleMatches = useMemo(
+    () => textMatches.filter((match) => match.type !== "session"),
+    [textMatches],
+  );
+
   const hasAnyResults =
-    filteredRecentSessions.length > 0 || filteredOtherSessions.length > 0;
+    filteredActions.length > 0 ||
+    filteredRecentSessions.length > 0 ||
+    filteredOtherSessions.length > 0 ||
+    bodyMatches.length > 0 ||
+    peopleMatches.length > 0;
 
   const focusInput = useCallback((node: HTMLInputElement | null) => {
     node?.focus();
@@ -150,6 +294,26 @@ function OpenNoteDialog({
     (sessionId: string) => {
       onOpenChange(false);
       openCurrent({ type: "sessions", id: sessionId });
+    },
+    [onOpenChange, openCurrent],
+  );
+
+  const handleAction = useCallback(
+    (action: PaletteAction) => {
+      onOpenChange(false);
+      action.run();
+    },
+    [onOpenChange],
+  );
+
+  const handlePerson = useCallback(
+    (match: TextMatch) => {
+      onOpenChange(false);
+      if (match.type === "organization") {
+        openCurrent({ type: "organizations", id: match.id });
+      } else {
+        openCurrent({ type: "humans", id: match.id });
+      }
     },
     [onOpenChange, openCurrent],
   );
@@ -191,7 +355,7 @@ function OpenNoteDialog({
                 ref={focusInput}
                 value={query}
                 onValueChange={setQuery}
-                placeholder={t`Find a note...`}
+                placeholder={t`Search notes or type a command…`}
                 className={cn([
                   "flex-1 bg-transparent text-sm",
                   "placeholder:text-muted-foreground outline-hidden",
@@ -215,7 +379,7 @@ function OpenNoteDialog({
             <CommandPrimitive.List className="max-h-80 overflow-y-auto p-2">
               {!hasAnyResults ? (
                 <CommandPrimitive.Empty className="text-muted-foreground py-6 text-center text-sm">
-                  <Trans>No notes found.</Trans>
+                  <Trans>Nothing matches.</Trans>
                 </CommandPrimitive.Empty>
               ) : (
                 <>
@@ -251,11 +415,36 @@ function OpenNoteDialog({
                     </CommandPrimitive.Group>
                   )}
 
+                  {filteredActions.length > 0 && (
+                    <CommandPrimitive.Group
+                      className="pb-1.5"
+                      heading={
+                        <PaletteHeading
+                          divider={filteredRecentSessions.length > 0}
+                        >
+                          <Trans>Actions</Trans>
+                        </PaletteHeading>
+                      }
+                    >
+                      {filteredActions.map((action) => (
+                        <PaletteItem
+                          key={action.id}
+                          value={`action-${action.id}`}
+                          icon={action.icon}
+                          label={action.label}
+                          hint={action.hint}
+                          onSelect={() => handleAction(action)}
+                        />
+                      ))}
+                    </CommandPrimitive.Group>
+                  )}
+
                   {filteredOtherSessions.length > 0 && (
                     <CommandPrimitive.Group
                       heading={
                         <div className="flex flex-col gap-3">
-                          {filteredRecentSessions.length > 0 && (
+                          {(filteredRecentSessions.length > 0 ||
+                            filteredActions.length > 0) && (
                             <div className="bg-accent mx-2 h-px" />
                           )}
                           <div className="text-muted-foreground px-2 py-1.5 text-xs font-medium tracking-wider uppercase">
@@ -284,6 +473,46 @@ function OpenNoteDialog({
                       ))}
                     </CommandPrimitive.Group>
                   )}
+
+                  {bodyMatches.length > 0 && (
+                    <CommandPrimitive.Group
+                      heading={
+                        <PaletteHeading divider>
+                          <Trans>In note text</Trans>
+                        </PaletteHeading>
+                      }
+                    >
+                      {bodyMatches.map((match) => (
+                        <PaletteItem
+                          key={`text-${match.id}`}
+                          value={`text-${match.id}`}
+                          icon={FileTextIcon}
+                          label={match.title}
+                          onSelect={() => handleSelect(match.id)}
+                        />
+                      ))}
+                    </CommandPrimitive.Group>
+                  )}
+
+                  {peopleMatches.length > 0 && (
+                    <CommandPrimitive.Group
+                      heading={
+                        <PaletteHeading divider>
+                          <Trans>People and companies</Trans>
+                        </PaletteHeading>
+                      }
+                    >
+                      {peopleMatches.map((match) => (
+                        <PaletteItem
+                          key={`person-${match.id}`}
+                          value={`person-${match.id}`}
+                          icon={UserIcon}
+                          label={match.title}
+                          onSelect={() => handlePerson(match)}
+                        />
+                      ))}
+                    </CommandPrimitive.Group>
+                  )}
                 </>
               )}
             </CommandPrimitive.List>
@@ -292,5 +521,57 @@ function OpenNoteDialog({
       </div>
     </div>,
     document.body,
+  );
+}
+
+function PaletteHeading({
+  children,
+  divider = false,
+}: {
+  children: React.ReactNode;
+  divider?: boolean;
+}) {
+  return (
+    <div className="flex flex-col gap-3">
+      {divider && <div className="bg-accent mx-2 h-px" />}
+      <div className="text-muted-foreground px-2 py-1.5 text-xs font-medium tracking-wider uppercase">
+        {children}
+      </div>
+    </div>
+  );
+}
+
+function PaletteItem({
+  value,
+  icon: Icon,
+  label,
+  hint,
+  onSelect,
+}: {
+  value: string;
+  icon: LucideIcon;
+  label: string;
+  hint?: string;
+  onSelect: () => void;
+}) {
+  return (
+    <CommandPrimitive.Item
+      value={value}
+      onSelect={onSelect}
+      className={cn([
+        "flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5",
+        "text-muted-foreground text-sm",
+        "data-[selected=true]:bg-accent/60",
+        "transition-colors",
+      ])}
+    >
+      <Icon className="text-muted-foreground h-4 w-4 shrink-0" />
+      <span className="text-foreground min-w-0 flex-1 truncate">{label}</span>
+      {hint ? (
+        <span className="text-muted-foreground shrink-0 font-mono text-[11px]">
+          {hint}
+        </span>
+      ) : null}
+    </CommandPrimitive.Item>
   );
 }

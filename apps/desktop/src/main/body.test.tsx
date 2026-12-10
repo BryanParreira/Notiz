@@ -166,6 +166,11 @@ vi.mock("./useTabsShortcuts", () => ({
   useClassicMainTabsShortcuts: () => ({ runEscapeShortcut: vi.fn() }),
 }));
 
+vi.mock("~/shared/navigation/shortcuts", () => ({
+  ShortcutSheet: () => null,
+  useNavigationShortcuts: () => {},
+}));
+
 vi.mock("~/shared/open-note-dialog", () => ({
   useOpenNoteDialog: () => ({ open: vi.fn() }),
 }));
@@ -211,7 +216,7 @@ describe("ClassicMainBody", () => {
     );
     expect(screen.getByTestId("panel-group").dataset.dir).toBe("ltr");
     expect(screen.getByTestId("panel-group").dataset.autoSaveId).toBe(
-      "classic-main-sidebar-v2",
+      "classic-main-sidebar-v3",
     );
     expect(screen.getByTestId("classic-main-sidebar")).toBeTruthy();
     expect(screen.getByTestId("resize-handle").dataset.className).toContain(
@@ -225,12 +230,12 @@ describe("ClassicMainBody", () => {
     expect(panels).toHaveLength(2);
     expect(panels[0]?.dataset.panelId).toBe("classic-main-sidebar-left");
     expect(panels[0]?.dataset.order).toBe("1");
-    expect(Number(panels[0]?.dataset.defaultSize)).toBeCloseTo(13.75);
-    expect(Number(panels[0]?.dataset.minSize)).toBeCloseTo(11.875);
-    expect(Number(panels[0]?.dataset.maxSize)).toBeCloseTo(17.5);
+    expect(Number(panels[0]?.dataset.defaultSize)).toBeCloseTo(16.75);
+    expect(Number(panels[0]?.dataset.minSize)).toBeCloseTo(14.875);
+    expect(Number(panels[0]?.dataset.maxSize)).toBeCloseTo(20.5);
     expect(panels[0]?.dataset.flexGrow).toBe("var(--left-sidebar-panel-size)");
-    expect(panels[0]?.dataset.minWidth).toBe("190");
-    expect(panels[0]?.dataset.maxWidth).toBe("280");
+    expect(panels[0]?.dataset.minWidth).toBe("238");
+    expect(panels[0]?.dataset.maxWidth).toBe("328");
     expect(panels[0]?.dataset.transition).toContain("flex-grow");
     expect(panels[1]?.dataset.panelId).toBe("classic-main-content");
     expect(panels[1]?.dataset.order).toBe("2");
@@ -245,13 +250,13 @@ describe("ClassicMainBody", () => {
     expect(sidebarContent?.className).toContain("translate-x-0");
     expect(sidebarContent?.getAttribute("aria-hidden")).toBe("false");
     expect(sidebarChrome?.style.width).toBe("var(--left-sidebar-panel-width)");
-    expect(sidebarChrome?.style.minWidth).toBe("190px");
-    expect(sidebarChrome?.style.maxWidth).toBe("280px");
+    expect(sidebarChrome?.style.minWidth).toBe("238px");
+    expect(sidebarChrome?.style.maxWidth).toBe("328px");
     expect(sidebarChrome?.className).not.toContain("w-[200px]");
 
     const bodyRoot = screen.getByTestId("panel-group").parentElement;
     expect(bodyRoot?.getAttribute("style")).toContain(
-      "--left-sidebar-panel-size: 13.75",
+      "--left-sidebar-panel-size: 16.75",
     );
 
     act(() => {

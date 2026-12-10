@@ -3,7 +3,8 @@ import { cn } from "@notiz/utils";
 import { CalendarNav } from "./calendar";
 import { ContactsNav } from "./contacts";
 import { SidebarFolders } from "./folders";
-import { SidebarFooter, SidebarNav } from "./nav";
+import { SidebarFooter, SidebarPanelTitle } from "./nav";
+import { AppRail } from "./rail";
 import { SettingsNav } from "./settings";
 import { TemplatesNav } from "./templates";
 
@@ -26,34 +27,38 @@ export function LeftSidebar(
   const isTimelineSidebarLayout = !isSpecialMode;
 
   return (
-    <div
-      className={cn([
-        "flex h-full w-full shrink-0 flex-col gap-1 overflow-hidden",
-        isTimelineSidebarLayout ? "pt-0" : "pt-11",
-      ])}
-    >
-      {isTimelineSidebarLayout && (
-        <>
-          <div data-tauri-drag-region className="h-12 shrink-0" />
-          <SidebarNav />
-        </>
-      )}
-      <div className="flex flex-1 flex-col gap-1 overflow-hidden">
-        <div className="relative min-h-0 flex-1 overflow-hidden">
-          {isSettingsMode ? (
-            <SettingsNav />
-          ) : isCalendarMode ? (
-            <CalendarNav />
-          ) : isContactsMode ? (
-            <ContactsNav />
-          ) : isTemplatesMode ? (
-            <TemplatesNav />
-          ) : (
-            <SidebarFolders />
-          )}
+    <div className="flex h-full w-full shrink-0 overflow-hidden">
+      <AppRail />
+      <div
+        data-sidebar-panel
+        className={cn([
+          "flex h-full min-w-0 flex-1 flex-col gap-1 overflow-hidden",
+          isTimelineSidebarLayout ? "pt-0" : "pt-11",
+        ])}
+      >
+        {isTimelineSidebarLayout && (
+          <>
+            <div data-tauri-drag-region className="h-12 shrink-0" />
+            <SidebarPanelTitle />
+          </>
+        )}
+        <div className="flex flex-1 flex-col gap-1 overflow-hidden">
+          <div className="relative min-h-0 flex-1 overflow-hidden">
+            {isSettingsMode ? (
+              <SettingsNav />
+            ) : isCalendarMode ? (
+              <CalendarNav />
+            ) : isContactsMode ? (
+              <ContactsNav />
+            ) : isTemplatesMode ? (
+              <TemplatesNav />
+            ) : (
+              <SidebarFolders />
+            )}
+          </div>
         </div>
+        {isTimelineSidebarLayout && <SidebarFooter />}
       </div>
-      {isTimelineSidebarLayout && <SidebarFooter />}
     </div>
   );
 }

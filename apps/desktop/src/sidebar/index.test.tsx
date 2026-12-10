@@ -1,5 +1,5 @@
-import { render, screen } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { cleanup, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   currentTab: { type: "empty" } as { type: string } | null,
@@ -53,19 +53,38 @@ vi.mock("~/sidebar/templates", () => ({
 import { LeftSidebar } from "./index";
 
 describe("LeftSidebar", () => {
+  afterEach(() => {
+    cleanup();
+  });
+
   beforeEach(() => {
     mocks.currentTab = { type: "empty" };
   });
 
-  it("shows the nav, folders and footer below the window chrome", () => {
+  it("shows the rail, the panel title, folders and footer", () => {
     const { container } = render(<LeftSidebar />);
+    const panel = container.querySelector("[data-sidebar-panel]");
 
     expect(screen.getByTestId("folders")).toBeTruthy();
-    expect(container.firstElementChild?.className).toContain("pt-0");
-    expect(screen.getByRole("navigation")).toBeTruthy();
-    expect(screen.getByText("Home")).toBeTruthy();
+    expect(panel?.className).toContain("pt-0");
+    expect(screen.getByRole("navigation", { name: "App sections" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Home" })).toBeTruthy();
     expect(screen.getByLabelText("Private, on this device")).toBeTruthy();
-    expect(screen.getByText("Settings")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Settings" })).toBeTruthy();
+  });
+
+  it("marks the area of the open tab as current in the rail", () => {
+    mocks.currentTab = { type: "sessions" };
+
+    render(<LeftSidebar />);
+
+    expect(
+      screen.getByRole("button", { name: "Notes" }).getAttribute("aria-current"),
+    ).toBe("page");
+    expect(
+      screen.getByRole("button", { name: "Home" }).getAttribute("aria-current"),
+    ).toBeNull();
+    expect(screen.getByRole("heading", { name: "Notes" })).toBeTruthy();
   });
 
   it.each([
@@ -77,9 +96,13 @@ describe("LeftSidebar", () => {
     mocks.currentTab = { type };
 
     const { container } = render(<LeftSidebar />);
-    const classList = container.firstElementChild?.className.split(" ") ?? [];
+    const classList =
+      container
+        .querySelector("[data-sidebar-panel]")
+        ?.className.split(" ") ?? [];
 
     expect(screen.getByTestId(testId)).toBeTruthy();
+    expect(screen.getByRole("navigation", { name: "App sections" })).toBeTruthy();
     expect(classList).toContain("pt-11");
     expect(classList).not.toContain("pt-0");
   });

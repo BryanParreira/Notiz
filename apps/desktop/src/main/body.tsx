@@ -37,6 +37,10 @@ import { useClassicMainTabsShortcuts } from "./useTabsShortcuts";
 import { useShell } from "~/contexts/shell";
 import { scrollElementByWheel } from "~/shared/dom/scroll-wheel";
 import { NOTE_SURFACE_MIN_WIDTH_PX } from "~/shared/main/layout-widths";
+import {
+  ShortcutSheet,
+  useNavigationShortcuts,
+} from "~/shared/navigation/shortcuts";
 import { useOpenNoteDialog } from "~/shared/open-note-dialog";
 import { useNewNote } from "~/shared/useNewNote";
 import { useSidebarUpcomingMeetingStatus } from "~/sidebar/timeline/upcoming-meeting";
@@ -48,9 +52,10 @@ import { type Tab, uniqueIdfromTab, useTabs } from "~/store/zustand/tabs";
 
 const MAIN_AREA_TOP_DRAG_HEIGHT_PX = 48;
 const MAIN_AREA_WINDOW_DRAG_THRESHOLD_PX = 5;
-const LEFT_SIDEBAR_DEFAULT_WIDTH_PX = 220;
-const LEFT_SIDEBAR_MIN_WIDTH_PX = 190;
-const LEFT_SIDEBAR_MAX_WIDTH_PX = 280;
+// Widths include the 48px app rail at the left edge of the sidebar.
+const LEFT_SIDEBAR_DEFAULT_WIDTH_PX = 268;
+const LEFT_SIDEBAR_MIN_WIDTH_PX = 238;
+const LEFT_SIDEBAR_MAX_WIDTH_PX = 328;
 const LEFT_SIDEBAR_FALLBACK_CONTAINER_WIDTH_PX = 1000;
 
 type MainAreaWindowDragStart = {
@@ -102,6 +107,7 @@ export function ClassicMainBody() {
       upcomingMeetingStatus.itemKey !== `session-${currentTab.id}`
     : false;
   const createNewNote = useNewNote();
+  useNavigationShortcuts({ onNewNote: createNewNote });
   const openNoteDialog = useOpenNoteDialog();
   const handleOpenNoteDialog = useCallback(() => {
     openNoteDialog.open();
@@ -275,7 +281,7 @@ export function ClassicMainBody() {
       ) : null}
       <ResizablePanelGroup
         autoSaveId={
-          mountLeftSidebarPanel ? "classic-main-sidebar-v2" : undefined
+          mountLeftSidebarPanel ? "classic-main-sidebar-v3" : undefined
         }
         dir="ltr"
         direction="horizontal"
@@ -353,6 +359,7 @@ export function ClassicMainBody() {
           </div>
         </ResizablePanel>
       </ResizablePanelGroup>
+      <ShortcutSheet />
     </div>
   );
 }

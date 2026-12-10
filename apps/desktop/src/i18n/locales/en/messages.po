@@ -63,9 +63,9 @@ msgstr "Accessibility"
 msgid "Account"
 msgstr "Account"
 
-#: src/session/components/note-input/header.tsx:740
-#~ msgid "Actions"
-#~ msgstr "Actions"
+#: src/shared/open-note-dialog.tsx:425
+msgid "Actions"
+msgstr "Actions"
 
 #: src/contacts/shared.tsx:151
 #: src/settings/todo/github.tsx:206
@@ -173,7 +173,7 @@ msgstr "All"
 msgid "All notes"
 msgstr "All notes"
 
-#: src/shared/open-note-dialog.tsx:262
+#: src/shared/open-note-dialog.tsx:451
 msgid "All Notes"
 msgstr "All Notes"
 
@@ -218,6 +218,10 @@ msgstr "Anything I should know about you? (optional)"
 #: src/sidebar/settings.tsx:58
 msgid "App"
 msgstr "App"
+
+#: src/sidebar/rail.tsx:30
+msgid "App sections"
+msgstr "App sections"
 
 #: src/settings/general/theme.tsx:45
 msgid "Appearance"
@@ -307,8 +311,8 @@ msgid "Browser handoff not working? Paste the callback link instead"
 msgstr "Browser handoff not working? Paste the callback link instead"
 
 #: src/settings/general/permissions.tsx:168
+#: src/shared/navigation/areas.ts:129
 #: src/sidebar/calendar.tsx:10
-#: src/sidebar/nav.tsx:66
 msgid "Calendar"
 msgstr "Calendar"
 
@@ -415,7 +419,7 @@ msgstr "Clone"
 
 #: src/changelog/index.tsx:169
 #: src/session/components/note-input/search/bar.tsx:284
-#: src/shared/open-note-dialog.tsx:201
+#: src/shared/open-note-dialog.tsx:365
 msgid "Close"
 msgstr "Close"
 
@@ -427,6 +431,10 @@ msgstr "Close changelog"
 #~ msgid "Close chat"
 #~ msgstr "Close chat"
 
+#: src/shared/navigation/shortcuts.tsx:198
+msgid "Close tab"
+msgstr "Close tab"
+
 #: src/task/resource-view.tsx:274
 msgid "Closed"
 msgstr "Closed"
@@ -434,6 +442,10 @@ msgstr "Closed"
 #: src/main/home.tsx:121
 #~ msgid "Coming up"
 #~ msgstr "Coming up"
+
+#: src/shared/navigation/shortcuts.tsx:193
+msgid "Command menu"
+msgstr "Command menu"
 
 #: src/task/resource-view.tsx:125
 #: src/task/resource-view.tsx:196
@@ -531,6 +543,7 @@ msgstr "Connect your integration"
 msgid "Connected"
 msgstr "Connected"
 
+#: src/shared/navigation/areas.ts:130
 #: src/sidebar/contacts.tsx:304
 msgid "Contacts"
 msgstr "Contacts"
@@ -580,6 +593,10 @@ msgstr "Could not copy. Try again."
 #: src/session/components/outer-header/overflow/follow-up-modal.tsx:90
 #~ msgid "Could not draft a follow-up. Try again."
 #~ msgstr "Could not draft a follow-up. Try again."
+
+#: src/shared/navigation/shortcuts.tsx:186
+msgid "Create"
+msgstr "Create"
 
 #: src/templates/details.tsx:92
 msgid "Create template"
@@ -845,9 +862,13 @@ msgstr "Filter synced items by {0}."
 #~ msgid "Finalizing"
 #~ msgstr "Finalizing"
 
+#: src/shared/navigation/shortcuts.tsx:192
+msgid "Find"
+msgstr "Find"
+
 #: src/shared/open-note-dialog.tsx:194
-msgid "Find a note..."
-msgstr "Find a note..."
+#~ msgid "Find a note..."
+#~ msgstr "Find a note..."
 
 #: src/instruction/index.tsx:171
 msgid "Finish checkout in your browser, then return to Notiz."
@@ -913,6 +934,15 @@ msgstr "Go back to now"
 msgid "Go home"
 msgstr "Go home"
 
+#: src/shared/navigation/shortcuts.tsx:176
+msgid "Go to"
+msgstr "Go to"
+
+#. placeholder {0}: areaLabels[area.id]
+#: src/shared/open-note-dialog.tsx:212
+msgid "Go to {0}"
+msgstr "Go to {0}"
+
 #: src/onboarding/shared.tsx:99
 msgid "Go to next section"
 msgstr "Go to next section"
@@ -958,7 +988,7 @@ msgstr "Hide Deleted Events"
 #~ msgid "Hold to record. Release to paste."
 #~ msgstr "Hold to record. Release to paste."
 
-#: src/sidebar/nav.tsx:54
+#: src/shared/navigation/areas.ts:126
 msgid "Home"
 msgstr "Home"
 
@@ -1006,9 +1036,13 @@ msgstr "In {totalSeconds} second"
 msgid "In {totalSeconds} seconds"
 msgstr "In {totalSeconds} seconds"
 
+#: src/shared/open-note-dialog.tsx:481
+msgid "In note text"
+msgstr "In note text"
+
 #: src/daily/day-hub.tsx:159
 #: src/inbox/index.tsx:439
-#: src/sidebar/nav.tsx:60
+#: src/shared/navigation/areas.ts:128
 msgid "Inbox"
 msgstr "Inbox"
 
@@ -1058,9 +1092,19 @@ msgstr "Join"
 msgid "Join {name}"
 msgstr "Join {name}"
 
+#: src/shared/navigation/shortcuts.tsx:201
+msgid "Jump to tab 1 to 9"
+msgstr "Jump to tab 1 to 9"
+
 #: src/settings/general/storage/index.tsx:184
 msgid "Keep recordings until manually deleted"
 msgstr "Keep recordings until manually deleted"
+
+#: src/shared/navigation/shortcuts.tsx:166
+#: src/shared/navigation/shortcuts.tsx:194
+#: src/shared/navigation/shortcuts.tsx:195
+msgid "Keyboard shortcuts"
+msgstr "Keyboard shortcuts"
 
 #: src/settings/general/index.tsx:238
 msgid "Language & Region"
@@ -1085,6 +1129,10 @@ msgstr "Let your assistant read your inbox to summarise it and draft replies. Re
 #: src/onboarding/index.tsx:218
 msgid "Let's get to know each other"
 msgstr "Let's get to know each other"
+
+#: src/shared/navigation/shortcuts.tsx:169
+msgid "Letter shortcuts work when you are not typing in a note or a field."
+msgstr "Letter shortcuts work when you are not typing in a note or a field."
 
 #: src/settings/general/theme.tsx:34
 msgid "Light"
@@ -1243,6 +1291,8 @@ msgstr "Name"
 
 #: src/daily/day-hub.tsx:273
 #: src/daily/day-hub.tsx:733
+#: src/shared/navigation/shortcuts.tsx:187
+#: src/shared/open-note-dialog.tsx:198
 #: src/shared/template-picker.tsx:322
 msgid "New note"
 msgstr "New note"
@@ -1250,6 +1300,16 @@ msgstr "New note"
 #: src/main/empty.tsx:41
 #~ msgid "New Note"
 #~ msgstr "New Note"
+
+#: src/shared/navigation/shortcuts.tsx:188
+#: src/shared/navigation/shortcuts.tsx:189
+#: src/shared/open-note-dialog.tsx:205
+msgid "New note from a template"
+msgstr "New note from a template"
+
+#: src/shared/navigation/shortcuts.tsx:190
+msgid "New tab"
+msgstr "New tab"
 
 #: src/contacts/shared.tsx:106
 msgid "Newest"
@@ -1329,8 +1389,8 @@ msgstr "No matching languages found"
 #~ msgstr "No models ready to use."
 
 #: src/shared/open-note-dialog.tsx:218
-msgid "No notes found."
-msgstr "No notes found."
+#~ msgid "No notes found."
+#~ msgstr "No notes found."
 
 #: src/daily/day-hub.tsx:265
 msgid "No notes from today or yesterday."
@@ -1373,6 +1433,7 @@ msgid "Note breadcrumb"
 msgstr "Note breadcrumb"
 
 #: src/contacts/details.tsx:548
+#: src/shared/navigation/areas.ts:127
 msgid "Notes"
 msgstr "Notes"
 
@@ -1383,6 +1444,10 @@ msgstr "Notes from this day"
 #: src/inbox/index.tsx:619
 msgid "Nothing in your inbox."
 msgstr "Nothing in your inbox."
+
+#: src/shared/open-note-dialog.tsx:382
+msgid "Nothing matches."
+msgstr "Nothing matches."
 
 #: src/daily/day-hub.tsx:517
 msgid "Nothing on the calendar."
@@ -1561,6 +1626,10 @@ msgstr "Paste the browser URL here if the browser button did not reopen Notiz."
 msgid "People"
 msgstr "People"
 
+#: src/shared/open-note-dialog.tsx:501
+msgid "People and companies"
+msgstr "People and companies"
+
 #: src/calendar/components/apple/permission.tsx:158
 #: src/settings/general/permissions.tsx:102
 msgid "permission panel."
@@ -1592,6 +1661,10 @@ msgstr "Phone"
 msgid "Previous match"
 msgstr "Previous match"
 
+#: src/shared/navigation/shortcuts.tsx:200
+msgid "Previous or next tab"
+msgstr "Previous or next tab"
+
 #: src/settings/general/app-settings.tsx:55
 msgid "Quick capture"
 msgstr "Quick capture"
@@ -1612,7 +1685,7 @@ msgstr "Reads your Mail app inbox, every account you have added there. macOS wil
 msgid "Ready to go"
 msgstr "Ready to go"
 
-#: src/shared/open-note-dialog.tsx:229
+#: src/shared/open-note-dialog.tsx:393
 msgid "Recent"
 msgstr "Recent"
 
@@ -1681,6 +1754,10 @@ msgstr "Remove repository"
 #: src/instruction/index.tsx:172
 msgid "Reopen checkout page"
 msgstr "Reopen checkout page"
+
+#: src/shared/navigation/shortcuts.tsx:199
+msgid "Reopen closed tab"
+msgstr "Reopen closed tab"
 
 #: src/instruction/index.tsx:190
 msgid "Reopen in browser"
@@ -1821,6 +1898,10 @@ msgstr "Search installed apps..."
 msgid "Search language..."
 msgstr "Search language..."
 
+#: src/shared/open-note-dialog.tsx:358
+msgid "Search notes or type a command…"
+msgstr "Search notes or type a command…"
+
 #: src/contacts/details.tsx:723
 msgid "Search or add company"
 msgstr "Search or add company"
@@ -1928,7 +2009,8 @@ msgstr "Set as default"
 #~ msgid "Set up a language model in Settings to start chatting. It runs on this device."
 #~ msgstr "Set up a language model in Settings to start chatting. It runs on this device."
 
-#: src/sidebar/nav.tsx:82
+#: src/shared/navigation/areas.ts:132
+#: src/shared/navigation/shortcuts.tsx:202
 #: src/sidebar/settings.tsx:82
 msgid "Settings"
 msgstr "Settings"
@@ -1952,6 +2034,10 @@ msgstr "Show Event"
 #: src/sidebar/timeline/item.tsx:622
 msgid "Show in Finder"
 msgstr "Show in Finder"
+
+#: src/shared/open-note-dialog.tsx:219
+msgid "Show keyboard shortcuts"
+msgstr "Show keyboard shortcuts"
 
 #: src/sidebar/timeline/item.tsx:411
 msgid "Show This Event"
@@ -2055,7 +2141,7 @@ msgstr "Storage configured"
 msgid "Storage Updated"
 msgstr "Storage Updated"
 
-#: src/sidebar/nav.tsx:95
+#: src/sidebar/nav.tsx:36
 msgid "Stored on this device"
 msgstr "Stored on this device"
 
@@ -2092,6 +2178,10 @@ msgstr "System"
 #~ msgid "System audio enabled"
 #~ msgstr "System audio enabled"
 
+#: src/shared/navigation/shortcuts.tsx:197
+msgid "Tabs"
+msgstr "Tabs"
+
 #: src/daily/day-hub.tsx:653
 msgid "Tasks due"
 msgstr "Tasks due"
@@ -2105,6 +2195,7 @@ msgstr "Template actions"
 msgid "Template content with Jinja2: {{ variable }}, {% if condition %}"
 msgstr "Template content with Jinja2: {{ variable }}, {% if condition %}"
 
+#: src/shared/navigation/areas.ts:131
 #: src/templates/template-sidebar.tsx:298
 msgid "Templates"
 msgstr "Templates"
@@ -2202,7 +2293,8 @@ msgstr "Unread"
 #: src/session/components/title-input.tsx:179
 #: src/session/components/title-input.tsx:180
 #: src/session/components/title-input.tsx:314
-#: src/shared/open-note-dialog.tsx:97
+#: src/shared/open-note-dialog.tsx:145
+#: src/shared/open-note-dialog.tsx:251
 #: src/shared/ui/resource-list/preview-header.tsx:73
 #: src/sidebar/timeline/item.tsx:222
 #: src/sidebar/timeline/item.tsx:334
