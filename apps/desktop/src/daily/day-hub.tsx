@@ -14,9 +14,8 @@ import { useMemo } from "react";
 
 import { cn } from "@notiz/utils";
 
-import { HomeNotes, HomeSchedule, HomeTasks } from "./home-today";
+import { HomeInbox, HomeNotes, HomeSchedule, HomeTasks } from "./home-today";
 import { DAILY_DATE_FORMAT, todayKey } from "./open-daily-tab";
-import { QuickCapture } from "./quick-capture";
 
 import { useConfigValue } from "~/shared/config";
 import { StandardTabWrapper } from "~/shared/main";
@@ -204,13 +203,12 @@ export function DayHub({
             <WeekStrip day={day} onSelect={go} />
           </header>
 
-          {today && <QuickCapture />}
-
           <div
-            className="grid gap-x-10 gap-y-8 md:grid-cols-3"
+            className="grid gap-x-12 gap-y-9 md:grid-cols-2"
             data-tauri-drag-region="false"
           >
-            <HomeSchedule events={events} now={now} />
+            {today && <HomeInbox />}
+            <HomeSchedule events={events} now={now} today={today} />
             <HomeTasks day={day} now={now} />
             <HomeNotes day={day} now={now} />
           </div>

@@ -23,7 +23,7 @@ msgid "(no subject)"
 msgstr ""
 
 #. placeholder {0}: tasks.length - ROWS
-#: src/daily/home-today.tsx:211
+#: src/daily/home-today.tsx:355
 msgid "{0} more"
 msgstr ""
 
@@ -34,6 +34,11 @@ msgstr ""
 #. placeholder {0}: issue.user?.login
 #: src/task/resource-view.tsx:115
 msgid "{0} opened on"
+msgstr ""
+
+#. placeholder {0}: unread >= INBOX_LIMIT ? `${INBOX_LIMIT}+` : unread
+#: src/daily/home-today.tsx:221
+msgid "{0} unread"
 msgstr ""
 
 #: src/tasks-hub/index.tsx:929
@@ -243,7 +248,7 @@ msgstr ""
 #~ msgid "All open"
 #~ msgstr ""
 
-#: src/daily/home-today.tsx:170
+#: src/daily/home-today.tsx:314
 #: src/sidebar/home.tsx:125
 #: src/tasks-hub/labels.ts:56
 #: src/tasks-hub/triage.tsx:220
@@ -396,7 +401,8 @@ msgstr ""
 msgid "Bullet list"
 msgstr ""
 
-#: src/daily/home-today.tsx:102
+#: src/daily/home-today.tsx:151
+#: src/daily/home-today.tsx:153
 #: src/settings/general/permissions.tsx:168
 #: src/shared/navigation/areas.ts:138
 #: src/sidebar/calendar.tsx:10
@@ -438,8 +444,8 @@ msgid "Cancel date edit"
 msgstr ""
 
 #: src/daily/quick-capture.tsx:75
-msgid "Capture a thought… start with [] to make it a task"
-msgstr ""
+#~ msgid "Capture a thought… start with [] to make it a task"
+#~ msgstr ""
 
 #: src/onboarding/folder-location.tsx:129
 msgid "Change"
@@ -558,9 +564,9 @@ msgstr ""
 msgid "Code block"
 msgstr ""
 
-#: src/main/home.tsx:121
-#~ msgid "Coming up"
-#~ msgstr ""
+#: src/daily/home-today.tsx:151
+msgid "Coming up"
+msgstr ""
 
 #: src/shared/navigation/shortcuts.tsx:209
 msgid "Command menu"
@@ -662,6 +668,10 @@ msgstr ""
 msgid "Connect your integration"
 msgstr ""
 
+#: src/daily/home-today.tsx:233
+msgid "Connect your mail to see it here"
+msgstr ""
+
 #: src/calendar/components/sidebar.tsx:116
 msgid "Connected"
 msgstr ""
@@ -726,8 +736,8 @@ msgstr ""
 #~ msgstr ""
 
 #: src/daily/quick-capture.tsx:47
-msgid "Could not save. Try again."
-msgstr ""
+#~ msgid "Could not save. Try again."
+#~ msgstr ""
 
 #: src/shared/navigation/shortcuts.tsx:202
 msgid "Create"
@@ -1338,6 +1348,7 @@ msgstr ""
 msgid "In progress"
 msgstr ""
 
+#: src/daily/home-today.tsx:218
 #: src/inbox/index.tsx:617
 #: src/shared/navigation/areas.ts:136
 msgid "Inbox"
@@ -1522,6 +1533,10 @@ msgstr ""
 
 #: src/onboarding/mail.tsx:17
 msgid "Mail connected. Add more inboxes any time in Settings."
+msgstr ""
+
+#: src/daily/home-today.tsx:244
+msgid "Mail isn't available right now"
 msgstr ""
 
 #: src/settings/general/main-language.tsx:50
@@ -1720,7 +1735,6 @@ msgstr ""
 msgid "New tag"
 msgstr ""
 
-#: src/daily/quick-capture.tsx:82
 #: src/sidebar/tasks.tsx:146
 #: src/tasks-hub/index.tsx:489
 msgid "New task"
@@ -1788,7 +1802,7 @@ msgstr ""
 #~ msgid "No draft yet."
 #~ msgstr ""
 
-#: src/daily/home-today.tsx:107
+#: src/daily/home-today.tsx:161
 msgid "No events"
 msgstr ""
 
@@ -1837,6 +1851,10 @@ msgstr "Cap de lenga correspondenta pas trobada"
 #~ msgid "No models ready to use."
 #~ msgstr ""
 
+#: src/daily/home-today.tsx:239
+msgid "No new mail"
+msgstr ""
+
 #: src/shared/open-note-dialog.tsx:218
 #~ msgid "No notes found."
 #~ msgstr ""
@@ -1849,7 +1867,7 @@ msgstr "Cap de lenga correspondenta pas trobada"
 msgid "No notes match."
 msgstr ""
 
-#: src/daily/home-today.tsx:245
+#: src/daily/home-today.tsx:391
 msgid "No notes yet"
 msgstr ""
 
@@ -1917,7 +1935,7 @@ msgstr ""
 msgid "Note not found"
 msgstr ""
 
-#: src/daily/home-today.tsx:241
+#: src/daily/home-today.tsx:387
 #: src/shared/navigation/areas.ts:135
 #: src/sidebar/tasks.tsx:208
 msgid "Notes"
@@ -1943,7 +1961,7 @@ msgstr ""
 msgid "Notes you open show up here."
 msgstr ""
 
-#: src/daily/home-today.tsx:175
+#: src/daily/home-today.tsx:319
 msgid "Nothing due. Nice."
 msgstr ""
 
@@ -1962,6 +1980,10 @@ msgstr ""
 #: src/daily/day-hub.tsx:519
 #~ msgid "Nothing on the calendar."
 #~ msgstr ""
+
+#: src/daily/home-today.tsx:159
+msgid "Nothing on your calendar this week"
+msgstr ""
 
 #: src/sidebar/home.tsx:150
 msgid "Nothing overdue or due today."
@@ -2001,7 +2023,7 @@ msgstr ""
 #~ msgid "Notiz will sync your calendar to get meeting reminders"
 #~ msgstr ""
 
-#: src/daily/home-today.tsx:129
+#: src/daily/home-today.tsx:183
 #: src/sidebar/timeline/index.tsx:858
 msgid "Now"
 msgstr ""
@@ -2071,6 +2093,10 @@ msgstr ""
 #: src/chat/components/toolbar-controls.tsx:97
 #~ msgid "Open in right panel"
 #~ msgstr ""
+
+#: src/daily/home-today.tsx:226
+msgid "Open inbox"
+msgstr ""
 
 #: src/tasks-hub/task-row.tsx:193
 msgid "Open note"
@@ -2226,7 +2252,6 @@ msgstr ""
 msgid "Priority: {0}"
 msgstr ""
 
-#: src/daily/quick-capture.tsx:76
 #: src/settings/general/app-settings.tsx:55
 msgid "Quick capture"
 msgstr ""
@@ -2260,7 +2285,7 @@ msgstr ""
 #~ msgid "Recent emails"
 #~ msgstr ""
 
-#: src/daily/home-today.tsx:241
+#: src/daily/home-today.tsx:387
 msgid "Recent notes"
 msgstr ""
 
@@ -2466,12 +2491,12 @@ msgid "Save view"
 msgstr ""
 
 #: src/daily/quick-capture.tsx:41
-msgid "Saved to today's note"
-msgstr ""
+#~ msgid "Saved to today's note"
+#~ msgstr ""
 
 #: src/daily/home-today.tsx:101
-msgid "Schedule"
-msgstr ""
+#~ msgid "Schedule"
+#~ msgstr ""
 
 #: src/contacts/shared.tsx:166
 #~ msgid "Search contacts..."
@@ -2894,8 +2919,8 @@ msgid "Task"
 msgstr ""
 
 #: src/daily/quick-capture.tsx:41
-msgid "Task added"
-msgstr ""
+#~ msgid "Task added"
+#~ msgstr ""
 
 #: src/tasks-hub/index.tsx:453
 #~ msgid "Task list"
@@ -2913,7 +2938,7 @@ msgstr ""
 msgid "Task options"
 msgstr ""
 
-#: src/daily/home-today.tsx:162
+#: src/daily/home-today.tsx:306
 #: src/shared/navigation/areas.ts:137
 #: src/tasks-hub/index.tsx:806
 msgid "Tasks"
@@ -3038,8 +3063,8 @@ msgid "Today's capture note"
 msgstr ""
 
 #: src/daily/quick-capture.tsx:82
-msgid "Today's note"
-msgstr ""
+#~ msgid "Today's note"
+#~ msgstr ""
 
 #: src/shared/open-note-dialog.tsx:272
 msgid "Toggle split view"
