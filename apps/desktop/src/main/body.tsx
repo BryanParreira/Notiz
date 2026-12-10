@@ -26,7 +26,7 @@ import {
 import { cn } from "@notiz/utils";
 
 import { ClassicMainSidebar } from "./shell-sidebar";
-import { ClassicMainTabContent } from "./tab-content";
+import { SplitMainContent } from "./split-content";
 import {
   type DesktopUpdateControl,
   SidebarTimelineUpdateButton,
@@ -48,7 +48,7 @@ import {
   hasCustomSidebarTab,
   hasLeftSurfaceCustomSidebarTab,
 } from "~/sidebar/use-custom-sidebar";
-import { type Tab, uniqueIdfromTab, useTabs } from "~/store/zustand/tabs";
+import { type Tab, useTabs } from "~/store/zustand/tabs";
 
 const MAIN_AREA_TOP_DRAG_HEIGHT_PX = 48;
 const MAIN_AREA_WINDOW_DRAG_THRESHOLD_PX = 5;
@@ -350,12 +350,7 @@ export function ClassicMainBody() {
             onPointerMove={mainAreaTopDrag.onPointerMove}
             onPointerUp={mainAreaTopDrag.onPointerEnd}
           >
-            {currentTab ? (
-              <ClassicMainTabContent
-                key={uniqueIdfromTab(currentTab)}
-                tab={currentTab as Tab}
-              />
-            ) : null}
+            <SplitMainContent currentTab={currentTab as Tab | null} />
           </div>
         </ResizablePanel>
       </ResizablePanelGroup>

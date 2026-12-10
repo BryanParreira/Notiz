@@ -1,6 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Command as CommandPrimitive } from "cmdk";
 import {
+  Columns2Icon,
   FileTextIcon,
   KeyboardIcon,
   LayoutTemplateIcon,
@@ -24,6 +25,13 @@ import { useHotkeys } from "react-hotkeys-hook";
 import { cn } from "@notiz/utils";
 
 import { useSearchEngine } from "~/search/contexts/engine";
+import {
+  contactMatches,
+  type NoteFacts,
+  noteMatches,
+  OPERATOR_HINTS,
+  parseQuery,
+} from "~/search/operators/parse";
 import { useMainContentCenterOffset } from "~/shared/main/content-offset";
 import {
   ALL_AREAS,
@@ -32,6 +40,7 @@ import {
   useAreaLabels,
 } from "~/shared/navigation/areas";
 import { useShortcutSheet } from "~/shared/navigation/shortcuts";
+import { toggleSplitView } from "~/shared/navigation/split-view";
 import { openTemplatePicker } from "~/shared/template-picker";
 import { useNewNote } from "~/shared/useNewNote";
 import * as main from "~/store/tinybase/store/main";
@@ -171,21 +180,67 @@ function OpenNoteDialog({
     return allSessionsSortedByDate.filter((s) => !recentSessionIdSet.has(s.id));
   }, [allSessionsSortedByDate, recentSessionIdSet]);
 
+  const parsed = useMemo(() => parseQuery(query), [query]);
+  const tagLinks = main.UI.useTable("mapping_tag_session", main.STORE_ID);
+  const taskRows = main.UI.useTable("tasks", main.STORE_ID);
+
+  // Facts the operators look at, built only once an operator is typed.
+  const noteFacts = useMemo(() => {
+    const facts = new Map<string, NoteFacts>();
+    if (!parsed.hasOperators || !store) return facts;
+    const get = (id: string): NoteFacts => {
+      let entry = facts.get(id);
+      if (!entry) {
+        entry = {
+          createdAt: sessionsMap.get(id)?.createdAt ?? null,
+          folderId: String(store.getCell("sessions", id, "folder_id") ?? ""),
+          tags: [],
+          openTasks: 0,
+          doneTasks: 0,
+        };
+        facts.set(id, entry);
+      }
+      return entry;
+    };
+    for (const id of sessionsMap.keys()) get(id);
+    for (const row of Object.values(tagLinks)) {
+      const sessionId = String(row.session_id ?? "");
+      if (facts.has(sessionId) && typeof row.tag_id === "string") {
+        get(sessionId).tags.push(row.tag_id.toLowerCase());
+      }
+    }
+    for (const row of Object.values(taskRows)) {
+      const sessionId = String(row.source_id ?? "");
+      if (!facts.has(sessionId)) continue;
+      if (row.status === "done") get(sessionId).doneTasks += 1;
+      else get(sessionId).openTasks += 1;
+    }
+    return facts;
+  }, [parsed.hasOperators, store, sessionsMap, tagLinks, taskRows]);
+
+  const sessionPasses = useCallback(
+    (session: Session) => {
+      if (parsed.hasOperators) {
+        const facts = noteFacts.get(session.id);
+        if (!facts || !noteMatches(facts, parsed)) return false;
+      }
+      return (
+        !parsed.text ||
+        session.title.toLowerCase().includes(parsed.text.toLowerCase())
+      );
+    },
+    [parsed, noteFacts],
+  );
+
   const filteredRecentSessions = useMemo(() => {
     if (!query.trim()) return recentSessions;
-    const lowerQuery = query.toLowerCase();
-    return recentSessions.filter((s) =>
-      s.title.toLowerCase().includes(lowerQuery),
-    );
-  }, [recentSessions, query]);
+    return recentSessions.filter(sessionPasses);
+  }, [recentSessions, query, sessionPasses]);
 
   const filteredOtherSessions = useMemo(() => {
     if (!query.trim()) return otherSessions;
-    const lowerQuery = query.toLowerCase();
-    return otherSessions.filter((s) =>
-      s.title.toLowerCase().includes(lowerQuery),
-    );
-  }, [otherSessions, query]);
+    return otherSessions.filter(sessionPasses);
+  }, [otherSessions, query, sessionPasses]);
 
   const areaLabels = useAreaLabels();
   const createNewNote = useNewNote({ behavior: "current" });
@@ -215,6 +270,15 @@ function OpenNoteDialog({
         run: () => openArea(area),
       })),
       {
+        id: "split-view",
+        label: t`Toggle split view`,
+        icon: Columns2Icon,
+        hint: "⌘ \\",
+        run: () => {
+          toggleSplitView();
+        },
+      },
+      {
         id: "shortcuts",
         label: t`Show keyboard shortcuts`,
         icon: KeyboardIcon,
@@ -225,14 +289,15 @@ function OpenNoteDialog({
     [areaLabels, createNewNote, t],
   );
 
+  // Operators mean "find notes", so commands step aside.
   const filteredActions = useMemo(
-    () => filterActions(actions, query),
-    [actions, query],
+    () => (parsed.hasOperators ? [] : filterActions(actions, query)),
+    [actions, query, parsed.hasOperators],
   );
 
   const [textMatches, setTextMatches] = useState<TextMatch[]>([]);
   useEffect(() => {
-    const trimmed = query.trim();
+    const trimmed = parsed.text;
     if (trimmed.length < 2) {
       setTextMatches([]);
       return;
@@ -258,7 +323,7 @@ function OpenNoteDialog({
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [query, search, t]);
+  }, [parsed.text, search, t]);
 
   const titleMatchIds = useMemo(
     () =>
@@ -269,14 +334,27 @@ function OpenNoteDialog({
   );
   const bodyMatches = useMemo(
     () =>
-      textMatches.filter(
-        (match) => match.type === "session" && !titleMatchIds.has(match.id),
-      ),
-    [textMatches, titleMatchIds],
+      textMatches.filter((match) => {
+        if (match.type !== "session" || titleMatchIds.has(match.id)) {
+          return false;
+        }
+        if (!parsed.hasOperators) return true;
+        const facts = noteFacts.get(match.id);
+        return Boolean(facts && noteMatches(facts, parsed));
+      }),
+    [textMatches, titleMatchIds, parsed, noteFacts],
   );
   const peopleMatches = useMemo(
-    () => textMatches.filter((match) => match.type !== "session"),
-    [textMatches],
+    () =>
+      textMatches.filter(
+        (match) =>
+          match.type !== "session" &&
+          contactMatches(
+            match.type === "organization" ? "company" : "person",
+            parsed,
+          ),
+      ),
+    [textMatches, parsed],
   );
 
   const hasAnyResults =
@@ -516,6 +594,29 @@ function OpenNoteDialog({
                 </>
               )}
             </CommandPrimitive.List>
+            <div className="border-border/60 text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1 border-t px-4 py-2 text-[11px]">
+              <span>
+                <Trans>Filters:</Trans>
+              </span>
+              {OPERATOR_HINTS.map((hint) => (
+                <button
+                  key={hint}
+                  type="button"
+                  // Keep focus in the search field so typing carries on.
+                  onMouseDown={(event) => event.preventDefault()}
+                  onClick={() =>
+                    setQuery((current) =>
+                      current && !current.endsWith(" ")
+                        ? `${current} ${hint}`
+                        : `${current}${hint}`,
+                    )
+                  }
+                  className="hover:text-foreground font-mono transition-colors"
+                >
+                  {hint}
+                </button>
+              ))}
+            </div>
           </CommandPrimitive>
         </div>
       </div>

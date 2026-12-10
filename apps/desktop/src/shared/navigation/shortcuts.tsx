@@ -215,6 +215,7 @@ export function ShortcutSheet() {
               <Row label={t`Reopen closed tab`} keys={["⌘", "⇧", "T"]} />
               <Row label={t`Previous or next tab`} keys={["⌘", "⌥", "←/→"]} />
               <Row label={t`Jump to tab 1 to 9`} keys={["⌘", "1–9"]} />
+              <Row label={t`Split view`} keys={["⌘", "\\"]} />
               <Row label={t`Settings`} keys={["⌘", "⇧", ","]} />
             </Section>
           </div>

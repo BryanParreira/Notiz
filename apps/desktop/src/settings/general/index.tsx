@@ -24,6 +24,7 @@ import { ThemeSelector } from "./theme";
 import { TimezoneSelector } from "./timezone";
 import { WeekStartSelector } from "./week-start";
 
+import { AutomationsSettings } from "~/automations/settings";
 import { useDesktopUpdateControl } from "~/main/update-banner";
 import { Data } from "~/settings/data";
 import { SettingsPageTitle } from "~/settings/page-title";
@@ -279,6 +280,8 @@ export function SettingsApp() {
           <ReplayWelcomeTour />
         </div>
       </div>
+
+      <AutomationsSettings />
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import { useCallback } from "react";
 
+import { useAutomationEngine } from "~/automations/engine";
 import { useDesktopTabLifecycle } from "~/shared/desktop-tab-lifecycle";
 import * as main from "~/store/tinybase/store/main";
 import { useTabs } from "~/store/zustand/tabs";
@@ -22,5 +23,7 @@ export function useClassicMainLifecycle() {
 }
 
 export function ClassicMainServices() {
+  // Only the main window runs automations, so a rule never fires twice.
+  useAutomationEngine();
   return null;
 }

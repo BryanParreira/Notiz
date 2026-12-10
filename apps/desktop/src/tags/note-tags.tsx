@@ -4,9 +4,14 @@ import { useId, useState } from "react";
 
 import { cn } from "@notiz/utils";
 
-import { addTagToSession, removeTagFromSession } from "./actions";
+import {
+  addTagToSession,
+  normalizeTagName,
+  removeTagFromSession,
+} from "./actions";
 import { useAllTags, useSessionTagNames, useTagFilter } from "./hooks";
 
+import { runAutomations } from "~/automations/engine";
 import * as main from "~/store/tinybase/store/main";
 import { useTabs } from "~/store/zustand/tabs";
 
@@ -24,7 +29,11 @@ export function NoteTags({ sessionId }: { sessionId: string }) {
 
   const commit = () => {
     if (store && value.trim()) {
-      addTagToSession(store, sessionId, value);
+      const isNew = !tags.includes(normalizeTagName(value));
+      const name = addTagToSession(store, sessionId, value);
+      if (name && isNew) {
+        runAutomations(store, { kind: "tag_added", sessionId, tag: name });
+      }
     }
     setValue("");
     setAdding(false);
