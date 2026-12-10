@@ -35,7 +35,7 @@ export function HomeCard({
   return (
     <div
       className={cn([
-        "border-border bg-card/60 rounded-2xl border p-5",
+        "border-border bg-card/60 rounded-2xl border p-5 empty:hidden",
         className,
       ])}
     >
