@@ -31,10 +31,9 @@ const TYPE_REPLACEMENTS: &[(&str, &str)] = &[
 ];
 
 fn main() {
-    let src = concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../apps/api/openapi.gen.json"
-    );
+    // Full spec of the hosted Notiz API. apps/api was removed from this repo,
+    // so a copy of its generated spec lives here.
+    let src = concat!(env!("CARGO_MANIFEST_DIR"), "/openapi.source.json");
     println!("cargo:rerun-if-changed={src}");
 
     OpenApiSpec::from_path(src)
