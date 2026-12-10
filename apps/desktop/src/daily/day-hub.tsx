@@ -14,7 +14,15 @@ import { useMemo } from "react";
 
 import { cn } from "@notiz/utils";
 
-import { HomeInbox, HomeNotes, HomeSchedule, HomeTasks } from "./home-today";
+import {
+  HomeInbox,
+  HomeNotes,
+  HomeSchedule,
+  HomeTasks,
+  INBOX_LIMIT,
+  useHomeInbox,
+  useHomeTasks,
+} from "./home-today";
 import { DAILY_DATE_FORMAT, todayKey } from "./open-daily-tab";
 
 import { useConfigValue } from "~/shared/config";
@@ -96,7 +104,7 @@ function WeekStrip({
 
   return (
     <div
-      className="flex shrink-0 items-center gap-1"
+      className="bg-muted/50 border-border/60 flex shrink-0 items-center gap-0.5 rounded-2xl border p-1"
       data-tauri-drag-region="false"
     >
       <button
@@ -116,10 +124,10 @@ function WeekStrip({
             type="button"
             onClick={() => onSelect(d)}
             className={cn([
-              "flex w-11 flex-col items-center gap-0.5 rounded-xl py-1.5 transition-colors",
+              "flex w-10 flex-col items-center gap-0.5 rounded-xl py-1.5 transition-all",
               selected
-                ? "bg-foreground text-background"
-                : "text-muted-foreground hover:bg-accent hover:text-foreground",
+                ? "bg-background text-foreground ring-border shadow-sm ring-1"
+                : "text-muted-foreground hover:bg-background/60 hover:text-foreground",
             ])}
           >
             <span className="text-[10px] font-medium tracking-wider uppercase">
@@ -136,11 +144,7 @@ function WeekStrip({
             <span
               className={cn([
                 "size-1 rounded-full",
-                hasEvents
-                  ? selected
-                    ? "bg-background/70"
-                    : "bg-primary/60"
-                  : "bg-transparent",
+                hasEvents ? "bg-primary/70" : "bg-transparent",
               ])}
             />
           </button>
@@ -155,6 +159,38 @@ function WeekStrip({
         <ChevronRightIcon className="size-4" />
       </button>
     </div>
+  );
+}
+
+/** One quiet line: what's waiting in mail, tasks and the calendar. */
+function TodaySummary({ now }: { now: Date }) {
+  const { data } = useHomeInbox();
+  const tasks = useHomeTasks(now, now);
+  const events = useDayEvents(now).filter(
+    (e) => e.allDay || (e.end ?? e.start!) >= now,
+  );
+  const unread = data?.connected
+    ? data.messages.filter((m) => m.unread).length
+    : 0;
+  const parts = [
+    unread > 0 &&
+      `${unread >= INBOX_LIMIT ? `${INBOX_LIMIT}+` : unread} unread ${unread === 1 ? "email" : "emails"}`,
+    tasks.length > 0 &&
+      `${tasks.length} ${tasks.length === 1 ? "task" : "tasks"} due`,
+    events.length > 0
+      ? `${events.length} ${events.length === 1 ? "event" : "events"} left today`
+      : "no more meetings today",
+  ].filter(Boolean) as string[];
+
+  return (
+    <p className="text-muted-foreground truncate text-[15px]">
+      {parts.map((part, index) => (
+        <span key={part}>
+          {index > 0 && <span className="mx-2 opacity-40">·</span>}
+          {part}
+        </span>
+      ))}
+    </p>
   );
 }
 
@@ -177,34 +213,43 @@ export function DayHub({
     <StandardTabWrapper>
       <div
         data-tauri-drag-region
-        className="flex h-full flex-col overflow-y-auto"
+        className="relative flex h-full flex-col overflow-y-auto"
       >
-        <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-8 px-10 pt-10 pb-8">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 top-0 h-72 bg-[radial-gradient(60%_100%_at_20%_0%,color-mix(in_oklab,var(--primary)_10%,transparent),transparent)]"
+        />
+        <div className="relative mx-auto flex w-full max-w-[68rem] flex-1 flex-col gap-6 px-10 pt-8 pb-6">
           <header className="flex items-end justify-between gap-6">
-            <div className="flex min-w-0 flex-col gap-1.5">
-              <span className="text-muted-foreground text-sm">
+            <div className="flex min-w-0 flex-col gap-2">
+              <span className="text-muted-foreground text-[11px] font-semibold tracking-[0.14em] uppercase">
                 {today ? (
-                  `${name ? `${greeting(now)}, ${name}` : greeting(now)} · ${format(day, "EEEE")}`
+                  format(day, "EEEE, MMMM d")
                 ) : (
                   <button
                     type="button"
                     data-tauri-drag-region="false"
                     onClick={() => onNavigate(todayKey())}
-                    className="hover:text-foreground transition-colors"
+                    className="hover:text-foreground tracking-[0.14em] uppercase transition-colors"
                   >
                     ← Back to today
                   </button>
                 )}
               </span>
-              <h1 className="font-display text-foreground truncate text-4xl leading-none font-medium tracking-tight">
-                {format(day, today ? "MMMM d" : "EEEE, MMMM d")}
+              <h1 className="font-display text-foreground truncate text-[2rem] leading-[1.05] font-medium tracking-tight xl:text-[2.375rem]">
+                {today
+                  ? name
+                    ? `${greeting(now)}, ${name.split(" ")[0]}`
+                    : greeting(now)
+                  : format(day, "EEEE, MMMM d")}
               </h1>
+              {today && <TodaySummary now={now} />}
             </div>
             <WeekStrip day={day} onSelect={go} />
           </header>
 
           <div
-            className="grid gap-x-12 gap-y-9 md:grid-cols-2"
+            className="grid gap-4 md:grid-cols-2"
             data-tauri-drag-region="false"
           >
             {today && <HomeInbox />}

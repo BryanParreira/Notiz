@@ -22,10 +22,9 @@ msgstr ""
 msgid "(no subject)"
 msgstr ""
 
-#. placeholder {0}: tasks.length - ROWS
 #: src/daily/home-today.tsx:355
-msgid "{0} more"
-msgstr ""
+#~ msgid "{0} more"
+#~ msgstr ""
 
 #: src/tasks-hub/index.tsx:87
 #~ msgid "{0} open"
@@ -36,10 +35,9 @@ msgstr ""
 msgid "{0} opened on"
 msgstr ""
 
-#. placeholder {0}: unread >= INBOX_LIMIT ? `${INBOX_LIMIT}+` : unread
 #: src/daily/home-today.tsx:221
-msgid "{0} unread"
-msgstr ""
+#~ msgid "{0} unread"
+#~ msgstr ""
 
 #: src/tasks-hub/index.tsx:929
 msgid "{count} selected"
@@ -248,7 +246,7 @@ msgstr ""
 #~ msgid "All open"
 #~ msgstr ""
 
-#: src/daily/home-today.tsx:314
+#: src/daily/home-today.tsx:467
 #: src/sidebar/home.tsx:125
 #: src/tasks-hub/labels.ts:56
 #: src/tasks-hub/triage.tsx:220
@@ -401,8 +399,7 @@ msgstr ""
 msgid "Bullet list"
 msgstr ""
 
-#: src/daily/home-today.tsx:151
-#: src/daily/home-today.tsx:153
+#: src/daily/home-today.tsx:369
 #: src/settings/general/permissions.tsx:168
 #: src/shared/navigation/areas.ts:138
 #: src/sidebar/calendar.tsx:10
@@ -564,7 +561,7 @@ msgstr ""
 msgid "Code block"
 msgstr ""
 
-#: src/daily/home-today.tsx:151
+#: src/daily/home-today.tsx:368
 msgid "Coming up"
 msgstr ""
 
@@ -668,9 +665,13 @@ msgstr ""
 msgid "Connect your integration"
 msgstr ""
 
-#: src/daily/home-today.tsx:233
-msgid "Connect your mail to see it here"
+#: src/daily/home-today.tsx:223
+msgid "Connect your mail"
 msgstr ""
+
+#: src/daily/home-today.tsx:233
+#~ msgid "Connect your mail to see it here"
+#~ msgstr ""
 
 #: src/calendar/components/sidebar.tsx:116
 msgid "Connected"
@@ -1348,7 +1349,7 @@ msgstr ""
 msgid "In progress"
 msgstr ""
 
-#: src/daily/home-today.tsx:218
+#: src/daily/home-today.tsx:205
 #: src/inbox/index.tsx:617
 #: src/shared/navigation/areas.ts:136
 msgid "Inbox"
@@ -1535,7 +1536,7 @@ msgstr ""
 msgid "Mail connected. Add more inboxes any time in Settings."
 msgstr ""
 
-#: src/daily/home-today.tsx:244
+#: src/daily/home-today.tsx:234
 msgid "Mail isn't available right now"
 msgstr ""
 
@@ -1803,7 +1804,11 @@ msgstr ""
 #~ msgstr ""
 
 #: src/daily/home-today.tsx:161
-msgid "No events"
+#~ msgid "No events"
+#~ msgstr ""
+
+#: src/daily/home-today.tsx:377
+msgid "No events this day"
 msgstr ""
 
 #: src/main/home.tsx:151
@@ -1852,8 +1857,8 @@ msgstr "Akukho lwimi ludibanayo lufunyenweyo"
 #~ msgstr ""
 
 #: src/daily/home-today.tsx:239
-msgid "No new mail"
-msgstr ""
+#~ msgid "No new mail"
+#~ msgstr ""
 
 #: src/shared/open-note-dialog.tsx:218
 #~ msgid "No notes found."
@@ -1867,7 +1872,7 @@ msgstr ""
 msgid "No notes match."
 msgstr ""
 
-#: src/daily/home-today.tsx:391
+#: src/daily/home-today.tsx:575
 msgid "No notes yet"
 msgstr ""
 
@@ -1935,7 +1940,7 @@ msgstr ""
 msgid "Note not found"
 msgstr ""
 
-#: src/daily/home-today.tsx:387
+#: src/daily/home-today.tsx:571
 #: src/shared/navigation/areas.ts:135
 #: src/sidebar/tasks.tsx:208
 msgid "Notes"
@@ -1961,9 +1966,13 @@ msgstr ""
 msgid "Notes you open show up here."
 msgstr ""
 
-#: src/daily/home-today.tsx:319
-msgid "Nothing due. Nice."
+#: src/daily/home-today.tsx:472
+msgid "Nothing due. Enjoy the calm."
 msgstr ""
+
+#: src/daily/home-today.tsx:319
+#~ msgid "Nothing due. Nice."
+#~ msgstr ""
 
 #: src/tasks-hub/index.tsx:813
 msgid "Nothing here."
@@ -1982,8 +1991,8 @@ msgstr ""
 #~ msgstr ""
 
 #: src/daily/home-today.tsx:159
-msgid "Nothing on your calendar this week"
-msgstr ""
+#~ msgid "Nothing on your calendar this week"
+#~ msgstr ""
 
 #: src/sidebar/home.tsx:150
 msgid "Nothing overdue or due today."
@@ -2023,7 +2032,7 @@ msgstr ""
 #~ msgid "Notiz will sync your calendar to get meeting reminders"
 #~ msgstr ""
 
-#: src/daily/home-today.tsx:183
+#: src/daily/home-today.tsx:410
 #: src/sidebar/timeline/index.tsx:858
 msgid "Now"
 msgstr ""
@@ -2045,6 +2054,7 @@ msgid "Only public repositories are supported."
 msgstr ""
 
 #: src/calendar/components/apple/permission.tsx:156
+#: src/daily/home-today.tsx:213
 #: src/settings/calendar/index.tsx:174
 #: src/settings/calendar/index.tsx:190
 #: src/settings/email/index.tsx:211
@@ -2095,8 +2105,8 @@ msgstr ""
 #~ msgstr ""
 
 #: src/daily/home-today.tsx:226
-msgid "Open inbox"
-msgstr ""
+#~ msgid "Open inbox"
+#~ msgstr ""
 
 #: src/tasks-hub/task-row.tsx:193
 msgid "Open note"
@@ -2285,7 +2295,7 @@ msgstr ""
 #~ msgid "Recent emails"
 #~ msgstr ""
 
-#: src/daily/home-today.tsx:387
+#: src/daily/home-today.tsx:571
 msgid "Recent notes"
 msgstr ""
 
@@ -2494,9 +2504,9 @@ msgstr ""
 #~ msgid "Saved to today's note"
 #~ msgstr ""
 
-#: src/daily/home-today.tsx:101
-#~ msgid "Schedule"
-#~ msgstr ""
+#: src/daily/home-today.tsx:368
+msgid "Schedule"
+msgstr ""
 
 #: src/contacts/shared.tsx:166
 #~ msgid "Search contacts..."
@@ -2938,7 +2948,7 @@ msgstr ""
 msgid "Task options"
 msgstr ""
 
-#: src/daily/home-today.tsx:306
+#: src/daily/home-today.tsx:465
 #: src/shared/navigation/areas.ts:137
 #: src/tasks-hub/index.tsx:806
 msgid "Tasks"
@@ -3047,6 +3057,7 @@ msgstr ""
 msgid "To do"
 msgstr ""
 
+#: src/daily/home-today.tsx:523
 #: src/folders/notes-list.tsx:84
 #: src/sidebar/home.tsx:50
 #: src/tasks-hub/cells.tsx:145
@@ -3241,6 +3252,10 @@ msgstr ""
 msgid "Version {0} is ready to install."
 msgstr ""
 
+#: src/daily/home-today.tsx:415
+msgid "Video"
+msgstr ""
+
 #: src/contacts/organization-details.tsx:153
 #~ msgid "View LinkedIn profile"
 #~ msgstr ""
@@ -3329,6 +3344,10 @@ msgstr ""
 #~ msgid "You need to sign in to use Notiz's language model"
 #~ msgstr ""
 
+#: src/daily/home-today.tsx:229
+msgid "You're all caught up"
+msgstr ""
+
 #: src/inbox/index.tsx:910
 msgid "You're all caught up."
 msgstr ""
@@ -3348,6 +3367,10 @@ msgstr ""
 #: src/session/components/note-input/enhanced/config-error.tsx:57
 #~ msgid "Your Notiz plan has expired. Configure another language model or renew your plan"
 #~ msgstr ""
+
+#: src/daily/home-today.tsx:375
+msgid "Your week is clear"
+msgstr ""
 
 #: src/templates/template-sidebar.tsx:320
 msgid "Z to A"

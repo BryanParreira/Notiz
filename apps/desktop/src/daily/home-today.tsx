@@ -1,14 +1,27 @@
 import { Trans } from "@lingui/react/macro";
 import { useQuery } from "@tanstack/react-query";
-import { addDays, format, isSameDay, isToday, parseISO } from "date-fns";
 import {
-  ArrowRightIcon,
+  addDays,
+  format,
+  formatDistanceToNowStrict,
+  isSameDay,
+  isToday,
+  isTomorrow,
+  parseISO,
+} from "date-fns";
+import {
+  ArrowUpRightIcon,
+  CalendarDaysIcon,
   CheckIcon,
+  CircleCheckBigIcon,
   FileTextIcon,
+  InboxIcon,
+  ListTodoIcon,
   MailIcon,
+  NotebookPenIcon,
   VideoIcon,
 } from "lucide-react";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 
 import { cn } from "@notiz/utils";
 
@@ -22,9 +35,9 @@ import { useTaskActions, useTaskItems } from "~/tasks-hub/hooks";
 import { dueBucket, parseDue, triageTasks } from "~/tasks-hub/model";
 import { openTasksTab } from "~/tasks-hub/open-tasks-tab";
 
-// Each column shows at most this many rows, so Home never needs to scroll.
+// Each panel shows at most this many rows, so Home never needs to scroll.
 const ROWS = 4;
-const INBOX_LIMIT = 40;
+export const INBOX_LIMIT = 40;
 
 export type HomeEvent = {
   id: string;
@@ -33,51 +46,262 @@ export type HomeEvent = {
   end: Date | null;
   allDay: boolean;
   meetingLink: string;
+  color?: string | null;
 };
 
-function Column({
+type Tone = "blue" | "violet" | "emerald" | "amber";
+
+const TONES: Record<Tone, string> = {
+  blue: "bg-blue-500/12 text-blue-600 dark:text-blue-400",
+  violet: "bg-violet-500/12 text-violet-600 dark:text-violet-400",
+  emerald: "bg-emerald-500/12 text-emerald-600 dark:text-emerald-400",
+  amber: "bg-amber-500/12 text-amber-600 dark:text-amber-400",
+};
+
+/** A soft card with an icon tile, a title, a count and a quiet link. */
+function Panel({
+  icon: Icon,
+  tone,
   title,
+  count,
   action,
   onAction,
   children,
 }: {
+  icon: typeof InboxIcon;
+  tone: Tone;
   title: React.ReactNode;
+  count?: React.ReactNode;
   action?: React.ReactNode;
   onAction?: () => void;
   children: React.ReactNode;
 }) {
   return (
-    <section className="flex min-h-0 min-w-0 flex-col">
-      <div className="border-border mb-2 flex items-center justify-between border-b pb-2">
-        <h2 className="text-foreground text-sm font-medium">{title}</h2>
+    <section
+      className={cn([
+        "group/panel relative flex min-w-0 flex-col overflow-hidden rounded-2xl p-2",
+        "border-border/70 bg-card border",
+        "shadow-[0_1px_2px_rgba(0,0,0,0.04),0_8px_24px_-12px_rgba(0,0,0,0.12)]",
+        "dark:bg-card/70 dark:shadow-[0_1px_0_rgba(255,255,255,0.04)_inset,0_12px_32px_-16px_rgba(0,0,0,0.6)]",
+      ])}
+    >
+      <header className="flex items-center gap-2.5 px-3 pt-2.5 pb-2">
+        <span
+          className={cn([
+            "flex size-7 shrink-0 items-center justify-center rounded-lg",
+            TONES[tone],
+          ])}
+        >
+          <Icon className="size-3.5" strokeWidth={2.25} />
+        </span>
+        <h2 className="text-foreground text-[13.5px] font-semibold tracking-tight">
+          {title}
+        </h2>
+        {count}
         {action && (
           <button
             type="button"
             onClick={onAction}
-            className="text-muted-foreground hover:text-foreground flex items-center gap-1 text-xs transition-colors"
+            className="text-muted-foreground hover:text-foreground hover:bg-accent ml-auto flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium transition-colors"
           >
             {action}
-            <ArrowRightIcon className="size-3" />
+            <ArrowUpRightIcon className="size-3" />
           </button>
         )}
-      </div>
-      <div className="flex min-h-0 flex-col">{children}</div>
+      </header>
+      <div className="flex flex-col">{children}</div>
     </section>
   );
 }
 
-function Empty({ children }: { children: React.ReactNode }) {
+function CountPill({
+  children,
+  accent,
+}: {
+  children: React.ReactNode;
+  accent?: boolean;
+}) {
   return (
-    <p className="text-muted-foreground/80 px-2 py-2 text-sm">{children}</p>
+    <span
+      className={cn([
+        "rounded-full px-2 py-px text-[11px] font-medium tabular-nums",
+        accent
+          ? "bg-primary text-primary-foreground"
+          : "bg-muted text-muted-foreground",
+      ])}
+    >
+      {children}
+    </span>
   );
 }
 
-const ROW =
-  "hover:bg-accent flex h-9 w-full items-center gap-3 rounded-lg px-2 text-left text-sm transition-colors";
+function Empty({
+  icon: Icon,
+  children,
+}: {
+  icon: typeof InboxIcon;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="text-muted-foreground flex h-[10.5rem] flex-col items-center justify-center gap-2.5 text-sm">
+      <span className="bg-muted/70 flex size-9 items-center justify-center rounded-full">
+        <Icon className="size-4 opacity-70" />
+      </span>
+      {children}
+    </div>
+  );
+}
+
+const ROW = cn([
+  "flex h-[2.625rem] w-full items-center gap-3 rounded-xl px-3 text-left text-sm",
+  "transition-[background-color,opacity,transform] duration-150",
+  "hover:bg-foreground/[0.045] active:scale-[0.995]",
+]);
+
+// ─── Inbox ────────────────────────────────────────────────────────────────
+
+const AVATAR_COLORS = [
+  "from-blue-500 to-indigo-500",
+  "from-emerald-500 to-teal-500",
+  "from-violet-500 to-purple-500",
+  "from-amber-500 to-orange-500",
+  "from-rose-500 to-pink-500",
+  "from-cyan-500 to-sky-500",
+];
+
+function initials(name: string) {
+  const parts = name
+    .replace(/[<>"]/g, "")
+    .trim()
+    .split(/[\s@._-]+/);
+  const letters = (parts[0]?.[0] ?? "") + (parts[1]?.[0] ?? "");
+  return letters.toUpperCase() || "?";
+}
+
+function avatarColor(seed: string) {
+  let hash = 0;
+  for (let i = 0; i < seed.length; i++)
+    hash = (hash * 31 + seed.charCodeAt(i)) | 0;
+  return AVATAR_COLORS[Math.abs(hash) % AVATAR_COLORS.length];
+}
+
+function mailTime(value: string | null) {
+  if (!value) return "";
+  const date = parseISO(value);
+  if (Number.isNaN(date.getTime())) return "";
+  return isToday(date) ? format(date, "h:mm a") : format(date, "MMM d");
+}
+
+export function useHomeInbox() {
+  return useQuery({
+    queryKey: ["home-inbox-glance"],
+    queryFn: () => fetchInboxMessages(INBOX_LIMIT),
+    staleTime: 2 * 60 * 1000,
+    retry: false,
+  });
+}
+
+export function HomeInbox() {
+  const openCurrent = useTabs((state) => state.openCurrent);
+  const { data, isLoading } = useHomeInbox();
+  const messages = data?.messages ?? [];
+  const unread = messages.filter((m) => m.unread).length;
+  const openInbox = () => openCurrent({ type: "inbox" });
+
+  return (
+    <Panel
+      icon={InboxIcon}
+      tone="blue"
+      title={<Trans>Inbox</Trans>}
+      count={
+        unread > 0 ? (
+          <CountPill accent>
+            {unread >= INBOX_LIMIT ? `${INBOX_LIMIT}+` : unread}
+          </CountPill>
+        ) : null
+      }
+      action={<Trans>Open</Trans>}
+      onAction={openInbox}
+    >
+      {data && !data.connected && (
+        <Empty icon={MailIcon}>
+          <button
+            type="button"
+            onClick={openInbox}
+            className="text-foreground hover:text-primary font-medium transition-colors"
+          >
+            <Trans>Connect your mail</Trans>
+          </button>
+        </Empty>
+      )}
+      {data?.connected && messages.length === 0 && (
+        <Empty icon={MailIcon}>
+          <Trans>You're all caught up</Trans>
+        </Empty>
+      )}
+      {!data && !isLoading && (
+        <Empty icon={MailIcon}>
+          <Trans>Mail isn't available right now</Trans>
+        </Empty>
+      )}
+      {!data && isLoading && <div className="h-[10.5rem]" />}
+      {messages.slice(0, ROWS).map((message) => {
+        const sender = message.fromName || message.fromEmail;
+        return (
+          <button
+            key={message.id}
+            type="button"
+            onClick={() => {
+              selectInboxMessageOnOpen(message.id);
+              openInbox();
+            }}
+            className={ROW}
+          >
+            <span
+              className={cn([
+                "flex size-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br text-[10.5px] font-semibold text-white shadow-sm",
+                avatarColor(message.fromEmail || sender),
+              ])}
+            >
+              {initials(sender)}
+            </span>
+            <span
+              className={cn([
+                "w-24 shrink-0 truncate 2xl:w-36",
+                message.unread
+                  ? "text-foreground font-semibold"
+                  : "text-muted-foreground",
+              ])}
+            >
+              {sender}
+            </span>
+            <span
+              className={cn([
+                "min-w-0 flex-1 truncate",
+                message.unread ? "text-foreground" : "text-muted-foreground",
+              ])}
+            >
+              {message.subject || "(no subject)"}
+            </span>
+            <span className="text-muted-foreground flex shrink-0 items-center gap-1.5 text-xs tabular-nums">
+              {message.unread && (
+                <span className="bg-primary size-1.5 rounded-full" />
+              )}
+              {mailTime(message.date)}
+            </span>
+          </button>
+        );
+      })}
+    </Panel>
+  );
+}
+
+// ─── Calendar ─────────────────────────────────────────────────────────────
 
 /** Events still ahead in the next week, plus anything running right now. */
 function useUpcomingEvents(now: Date): HomeEvent[] {
   const events = main.UI.useTable("events", main.STORE_ID);
+  const calendars = main.UI.useTable("calendars", main.STORE_ID);
   return useMemo(() => {
     const until = addDays(now, 7);
     const seen = new Set<string>();
@@ -87,6 +311,8 @@ function useUpcomingEvents(now: Date): HomeEvent[] {
           typeof row.started_at === "string" ? parseISO(row.started_at) : null;
         const end =
           typeof row.ended_at === "string" ? parseISO(row.ended_at) : null;
+        const calendarId =
+          typeof row.calendar_id === "string" ? row.calendar_id : "";
         return {
           id,
           title: String(row.title || "Untitled event"),
@@ -95,6 +321,7 @@ function useUpcomingEvents(now: Date): HomeEvent[] {
           allDay: Boolean(row.is_all_day),
           meetingLink:
             typeof row.meeting_link === "string" ? row.meeting_link : "",
+          color: (calendars[calendarId]?.color as string | undefined) ?? null,
         };
       })
       .filter((e) => {
@@ -110,15 +337,13 @@ function useUpcomingEvents(now: Date): HomeEvent[] {
         seen.add(key);
         return true;
       });
-  }, [events, now]);
+  }, [events, calendars, now]);
 }
 
-function whenLabel(event: HomeEvent) {
-  const start = event.start!;
-  const day = isToday(start) ? "" : `${format(start, "EEE")} `;
-  return event.allDay
-    ? `${day}All day`.trim()
-    : `${day}${format(start, "h:mm a")}`;
+function dayLabel(date: Date) {
+  if (isToday(date)) return "Today";
+  if (isTomorrow(date)) return "Tomorrow";
+  return format(date, "EEE d");
 }
 
 export function HomeSchedule({
@@ -134,8 +359,7 @@ export function HomeSchedule({
   const openCurrent = useTabs((state) => state.openCurrent);
   const openNew = useTabs((state) => state.openNew);
   const upcoming = useUpcomingEvents(now);
-  const events = today ? upcoming : dayEvents;
-  const visible = events.slice(0, ROWS);
+  const visible = (today ? upcoming : dayEvents).slice(0, ROWS);
 
   const open = (event: HomeEvent) => {
     if (!store) return;
@@ -148,153 +372,72 @@ export function HomeSchedule({
   };
 
   return (
-    <Column
-      title={today ? <Trans>Coming up</Trans> : <Trans>Calendar</Trans>}
+    <Panel
+      icon={CalendarDaysIcon}
+      tone="violet"
+      title={today ? <Trans>Coming up</Trans> : <Trans>Schedule</Trans>}
       action={<Trans>Calendar</Trans>}
       onAction={() => openNew({ type: "calendar" })}
     >
       {visible.length === 0 && (
-        <Empty>
+        <Empty icon={CalendarDaysIcon}>
           {today ? (
-            <Trans>Nothing on your calendar this week</Trans>
+            <Trans>Your week is clear</Trans>
           ) : (
-            <Trans>No events</Trans>
+            <Trans>No events this day</Trans>
           )}
         </Empty>
       )}
       {visible.map((event) => {
         const live =
           !event.allDay && event.start! <= now && (event.end ?? now) >= now;
+        const past = !event.allDay && (event.end ?? event.start!) < now;
         return (
           <button
             key={event.id}
             type="button"
             onClick={() => open(event)}
-            className={ROW}
+            className={cn([ROW, past && "opacity-50"])}
           >
-            <span className="text-muted-foreground w-[5.5rem] shrink-0 text-xs whitespace-nowrap tabular-nums">
-              {today
-                ? whenLabel(event)
-                : event.allDay
-                  ? "All day"
-                  : format(event.start!, "h:mm a")}
+            <span className="flex w-[4.5rem] shrink-0 flex-col leading-tight">
+              <span className="text-muted-foreground text-[10px] font-semibold tracking-wider uppercase">
+                {dayLabel(event.start!)}
+              </span>
+              <span className="text-foreground/80 text-xs whitespace-nowrap tabular-nums">
+                {event.allDay ? "All day" : format(event.start!, "h:mm a")}
+              </span>
             </span>
-            <span className="text-foreground min-w-0 flex-1 truncate">
+            <span
+              className="h-6 w-[3px] shrink-0 rounded-full"
+              style={{ backgroundColor: event.color || "var(--primary)" }}
+            />
+            <span className="text-foreground min-w-0 flex-1 truncate font-medium">
               {event.title}
             </span>
             {live ? (
-              <span className="bg-primary text-primary-foreground shrink-0 rounded px-1.5 text-[10px] leading-4 font-medium">
+              <span className="bg-primary/15 text-primary flex shrink-0 items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-semibold">
+                <span className="bg-primary size-1.5 animate-pulse rounded-full" />
                 <Trans>Now</Trans>
               </span>
             ) : event.meetingLink ? (
-              <VideoIcon className="text-muted-foreground size-3.5 shrink-0" />
+              <span className="bg-muted text-muted-foreground flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11px]">
+                <VideoIcon className="size-3" />
+                <Trans>Video</Trans>
+              </span>
             ) : null}
           </button>
         );
       })}
-    </Column>
+    </Panel>
   );
 }
 
-function mailTime(value: string | null) {
-  if (!value) return "";
-  const date = parseISO(value);
-  if (Number.isNaN(date.getTime())) return "";
-  return isToday(date) ? format(date, "h:mm a") : format(date, "MMM d");
-}
+// ─── Tasks ────────────────────────────────────────────────────────────────
 
-export function HomeInbox() {
-  const openCurrent = useTabs((state) => state.openCurrent);
-  const { data, isLoading } = useQuery({
-    queryKey: ["home-inbox-glance"],
-    queryFn: () => fetchInboxMessages(INBOX_LIMIT),
-    staleTime: 2 * 60 * 1000,
-    retry: false,
-  });
-  const messages = data?.messages ?? [];
-  const unread = messages.filter((m) => m.unread).length;
-  const openInbox = () => openCurrent({ type: "inbox" });
-
-  return (
-    <Column
-      title={
-        <span className="flex items-center gap-2">
-          <Trans>Inbox</Trans>
-          {unread > 0 && (
-            <span className="text-muted-foreground text-xs font-normal tabular-nums">
-              <Trans>
-                {unread >= INBOX_LIMIT ? `${INBOX_LIMIT}+` : unread} unread
-              </Trans>
-            </span>
-          )}
-        </span>
-      }
-      action={<Trans>Open inbox</Trans>}
-      onAction={openInbox}
-    >
-      {data && !data.connected && (
-        <button type="button" onClick={openInbox} className={ROW}>
-          <MailIcon className="text-muted-foreground size-3.5 shrink-0" />
-          <span className="text-muted-foreground">
-            <Trans>Connect your mail to see it here</Trans>
-          </span>
-        </button>
-      )}
-      {data?.connected && messages.length === 0 && (
-        <Empty>
-          <Trans>No new mail</Trans>
-        </Empty>
-      )}
-      {!data && !isLoading && (
-        <Empty>
-          <Trans>Mail isn't available right now</Trans>
-        </Empty>
-      )}
-      {messages.slice(0, ROWS).map((message) => (
-        <button
-          key={message.id}
-          type="button"
-          onClick={() => {
-            selectInboxMessageOnOpen(message.id);
-            openInbox();
-          }}
-          className={ROW}
-        >
-          <span
-            className={cn([
-              "size-1.5 shrink-0 rounded-full",
-              message.unread ? "bg-primary" : "bg-transparent",
-            ])}
-          />
-          <span
-            className={cn([
-              "w-24 shrink-0 truncate lg:w-32",
-              message.unread
-                ? "text-foreground font-medium"
-                : "text-muted-foreground",
-            ])}
-          >
-            {message.fromName || message.fromEmail}
-          </span>
-          <span className="text-foreground min-w-0 flex-1 truncate">
-            {message.subject || "(no subject)"}
-          </span>
-          <span className="text-muted-foreground shrink-0 text-xs tabular-nums">
-            {mailTime(message.date)}
-          </span>
-        </button>
-      ))}
-    </Column>
-  );
-}
-
-export function HomeTasks({ day, now }: { day: Date; now: Date }) {
+export function useHomeTasks(day: Date, now: Date) {
   const items = useTaskItems();
-  const { setStatus } = useTaskActions();
-  const openCurrent = useTabs((state) => state.openCurrent);
   const today = isSameDay(day, now);
-
-  const tasks = useMemo(
+  return useMemo(
     () =>
       today
         ? triageTasks(items, now)
@@ -304,68 +447,102 @@ export function HomeTasks({ day, now }: { day: Date; now: Date }) {
           }),
     [items, now, day, today],
   );
+}
+
+export function HomeTasks({ day, now }: { day: Date; now: Date }) {
+  const tasks = useHomeTasks(day, now);
+  const { setStatus } = useTaskActions();
+  const openCurrent = useTabs((state) => state.openCurrent);
+  // Ticked tasks show a check for a moment before they leave the list.
+  const [ticking, setTicking] = useState<Set<string>>(() => new Set());
+
+  const complete = (id: string) => {
+    setTicking((prev) => new Set(prev).add(id));
+    setTimeout(() => {
+      setStatus(id, "done");
+      setTicking((prev) => {
+        const next = new Set(prev);
+        next.delete(id);
+        return next;
+      });
+    }, 450);
+  };
 
   return (
-    <Column
-      title={
-        <span className="flex items-center gap-2">
-          <Trans>Tasks</Trans>
-          {tasks.length > 0 && (
-            <span className="text-muted-foreground text-xs font-normal tabular-nums">
-              {tasks.length}
-            </span>
-          )}
-        </span>
-      }
+    <Panel
+      icon={ListTodoIcon}
+      tone="emerald"
+      title={<Trans>Tasks</Trans>}
+      count={tasks.length > 0 ? <CountPill>{tasks.length}</CountPill> : null}
       action={<Trans>All tasks</Trans>}
       onAction={openTasksTab}
     >
       {tasks.length === 0 && (
-        <Empty>
-          <Trans>Nothing due. Nice.</Trans>
+        <Empty icon={CircleCheckBigIcon}>
+          <Trans>Nothing due. Enjoy the calm.</Trans>
         </Empty>
       )}
       {tasks.slice(0, ROWS).map((task) => {
         const overdue = dueBucket(task.dueDate, now) === "overdue";
+        const done = ticking.has(task.id);
         return (
-          <div key={task.id} className={cn([ROW, "group cursor-default"])}>
+          <div
+            key={task.id}
+            className={cn([ROW, "group cursor-default", done && "opacity-60"])}
+          >
             <button
               type="button"
               aria-label="Mark as done"
-              onClick={() => setStatus(task.id, "done")}
-              className="border-muted-foreground/50 hover:border-primary hover:bg-primary/10 flex size-4 shrink-0 items-center justify-center rounded-full border transition-colors"
+              onClick={() => complete(task.id)}
+              className={cn([
+                "flex size-[18px] shrink-0 items-center justify-center rounded-full border-[1.5px] transition-all duration-200",
+                done
+                  ? "scale-110 border-emerald-500 bg-emerald-500"
+                  : "border-muted-foreground/40 hover:border-emerald-500 hover:bg-emerald-500/10",
+              ])}
             >
-              <CheckIcon className="text-primary size-2.5 opacity-0 group-hover:opacity-60" />
+              <CheckIcon
+                strokeWidth={3}
+                className={cn([
+                  "size-2.5 transition-opacity",
+                  done
+                    ? "text-white opacity-100"
+                    : "text-emerald-500 opacity-0 group-hover:opacity-70",
+                ])}
+              />
             </button>
             <button
               type="button"
               onClick={() =>
                 openCurrent({ type: "sessions", id: task.sourceId })
               }
-              className="text-foreground min-w-0 flex-1 truncate text-left"
+              className={cn([
+                "text-foreground min-w-0 flex-1 truncate text-left transition-colors",
+                done && "text-muted-foreground line-through",
+              ])}
             >
               {task.text}
             </button>
-            {overdue && (
-              <span className="shrink-0 text-xs text-red-500">
+            <span className="text-muted-foreground hidden max-w-[9rem] shrink-0 truncate text-xs xl:block">
+              {task.sourceTitle}
+            </span>
+            {overdue ? (
+              <span className="shrink-0 rounded-full bg-red-500/10 px-2 py-0.5 text-[11px] font-medium text-red-600 dark:text-red-400">
                 {format(parseDue(task.dueDate)!, "MMM d")}
+              </span>
+            ) : (
+              <span className="text-muted-foreground shrink-0 text-xs">
+                <Trans>Today</Trans>
               </span>
             )}
           </div>
         );
       })}
-      {tasks.length > ROWS && (
-        <button
-          type="button"
-          onClick={openTasksTab}
-          className="text-muted-foreground hover:text-foreground px-2 pt-1 text-left text-xs"
-        >
-          <Trans>{tasks.length - ROWS} more</Trans>
-        </button>
-      )}
-    </Column>
+    </Panel>
   );
 }
+
+// ─── Notes ────────────────────────────────────────────────────────────────
 
 export function HomeNotes({ day, now }: { day: Date; now: Date }) {
   const sessions = main.UI.useTable("sessions", main.STORE_ID);
@@ -374,26 +551,39 @@ export function HomeNotes({ day, now }: { day: Date; now: Date }) {
   const today = isSameDay(day, now);
 
   const notes = useMemo(() => {
-    if (today) {
-      return buildTrayRecent(recentIds, sessions, "Untitled").slice(0, ROWS);
-    }
-    return Object.entries(sessions)
-      .filter(([, row]) => {
-        if (typeof row.created_at !== "string") return false;
-        const created = parseISO(row.created_at);
-        return !Number.isNaN(created.getTime()) && isSameDay(created, day);
-      })
-      .map(([id, row]) => ({
-        id,
-        title: String(row.title || "").trim() || "Untitled",
-      }))
-      .slice(0, ROWS);
+    const list = today
+      ? buildTrayRecent(recentIds, sessions, "Untitled")
+      : Object.entries(sessions)
+          .filter(([, row]) => {
+            if (typeof row.created_at !== "string") return false;
+            const created = parseISO(row.created_at);
+            return !Number.isNaN(created.getTime()) && isSameDay(created, day);
+          })
+          .map(([id, row]) => ({
+            id,
+            title: String(row.title || "").trim() || "Untitled",
+          }));
+    return list.slice(0, ROWS).map((note) => {
+      const created = sessions[note.id]?.created_at;
+      const date = typeof created === "string" ? parseISO(created) : null;
+      return {
+        ...note,
+        when:
+          date && !Number.isNaN(date.getTime())
+            ? formatDistanceToNowStrict(date, { addSuffix: true })
+            : "",
+      };
+    });
   }, [today, recentIds, sessions, day]);
 
   return (
-    <Column title={today ? <Trans>Recent notes</Trans> : <Trans>Notes</Trans>}>
+    <Panel
+      icon={NotebookPenIcon}
+      tone="amber"
+      title={today ? <Trans>Recent notes</Trans> : <Trans>Notes</Trans>}
+    >
       {notes.length === 0 && (
-        <Empty>
+        <Empty icon={FileTextIcon}>
           <Trans>No notes yet</Trans>
         </Empty>
       )}
@@ -404,12 +594,15 @@ export function HomeNotes({ day, now }: { day: Date; now: Date }) {
           onClick={() => openCurrent({ type: "sessions", id: note.id })}
           className={ROW}
         >
-          <FileTextIcon className="text-muted-foreground size-3.5 shrink-0" />
-          <span className="text-foreground min-w-0 flex-1 truncate">
+          <FileTextIcon className="text-muted-foreground size-4 shrink-0" />
+          <span className="text-foreground min-w-0 flex-1 truncate font-medium">
             {note.title}
+          </span>
+          <span className="text-muted-foreground shrink-0 text-xs">
+            {note.when}
           </span>
         </button>
       ))}
-    </Column>
+    </Panel>
   );
 }
