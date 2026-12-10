@@ -87,6 +87,9 @@ export function useNavigationShortcuts({
         const area = findAreaByGoKey(action.key);
         if (area) {
           event.preventDefault();
+          // Screens with their own single-key shortcuts (Inbox, Tasks) must
+          // not also act on the second key of "g h".
+          event.stopImmediatePropagation();
           openArea(area);
         }
         return;
@@ -95,16 +98,20 @@ export function useNavigationShortcuts({
       if (action.kind === "create") {
         if (action.key === "n") {
           event.preventDefault();
+          event.stopImmediatePropagation();
           onNewNoteRef.current();
         } else if (action.key === "t") {
           event.preventDefault();
+          event.stopImmediatePropagation();
           openTemplatePicker();
         }
       }
     };
 
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    // Capture phase, so a finished sequence is handled before any screen's
+    // own key handler sees its second key.
+    window.addEventListener("keydown", handleKeyDown, true);
+    return () => window.removeEventListener("keydown", handleKeyDown, true);
   }, []);
 
   useHotkeys(
@@ -183,6 +190,15 @@ export function ShortcutSheet() {
             ))}
           </Section>
           <div className="flex flex-col gap-6">
+            <Section title={<Trans>Lists</Trans>}>
+              <Row label={t`Move down or up`} keys={["J", "K"]} />
+              <Row label={t`Tasks: mark done`} keys={["X"]} />
+              <Row label={t`Tasks: set priority`} keys={["1–4"]} />
+              <Row label={t`Home: done, snooze, undo`} keys={["E", "S", "Z"]} />
+              <Row label={t`Inbox: snooze`} keys={["H"]} />
+              <Row label={t`Inbox: move sender to Noise`} keys={["M"]} />
+              <Row label={t`Inbox: switch lane`} keys={["[", "]"]} />
+            </Section>
             <Section title={<Trans>Create</Trans>}>
               <Row label={t`New note`} keys={["C", "N"]} />
               <Row label={t`New note from a template`} keys={["C", "T"]} />

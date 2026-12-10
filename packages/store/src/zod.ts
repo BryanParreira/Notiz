@@ -247,6 +247,8 @@ export const taskSchema = z.object({
   text_preview: z.string(),
   body_json: z.string(),
   due_date: z.preprocess((val) => val ?? undefined, z.string().optional()),
+  // "" or one of low, medium, high, urgent. Set from the Tasks view only.
+  priority: z.preprocess((val) => val ?? undefined, z.string().optional()),
 });
 
 export const wordSchema = z.object({

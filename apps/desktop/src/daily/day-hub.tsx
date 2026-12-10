@@ -40,6 +40,7 @@ import { useNewNote } from "~/shared/useNewNote";
 import * as main from "~/store/tinybase/store/main";
 import { getOrCreateSessionForEventId } from "~/store/tinybase/store/sessions";
 import { useTabs } from "~/store/zustand/tabs";
+import { TriageTasks } from "~/tasks-hub/triage";
 
 function useDayEvents(day: Date) {
   const events = main.UI.useTable("events", main.STORE_ID);
@@ -784,7 +785,7 @@ export function DayHub({
                 }}
               />
               <RemindersSection day={day} />
-              <DueTasks day={day} />
+              {today ? <TriageTasks /> : <DueTasks day={day} />}
             </div>
             <div className="flex min-w-0 flex-col gap-6">
               {today && <InboxGlance />}

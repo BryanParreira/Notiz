@@ -18,12 +18,14 @@ describe("navigation areas", () => {
     expect(findAreaForTabType("sessions")?.id).toBe("notes");
     expect(findAreaForTabType("humans")?.id).toBe("contacts");
     expect(findAreaForTabType("settings")?.id).toBe("settings");
+    expect(findAreaForTabType("tasks")?.id).toBe("tasks");
     expect(findAreaForTabType("onboarding")).toBeNull();
     expect(findAreaForTabType(null)).toBeNull();
   });
 
   it("finds areas by go key, ignoring case", () => {
     expect(findAreaByGoKey("I")?.id).toBe("inbox");
+    expect(findAreaByGoKey("k")?.id).toBe("tasks");
     expect(findAreaByGoKey("z")).toBeNull();
   });
 

@@ -230,7 +230,10 @@ export function createStoreBackedTaskStorage(
 }
 
 function setTaskRecord(store: TaskStore, task: TaskRecord): void {
+  // The editor doesn't know about priority, so keep whatever the Tasks view set.
+  const priority = store.getCell("tasks", task.taskId, "priority");
   store.setRow("tasks", task.taskId, {
+    ...(typeof priority === "string" && priority ? { priority } : {}),
     user_id:
       (store.getValue("user_id") as string | undefined) ?? DEFAULT_USER_ID,
     task_id: task.taskId,

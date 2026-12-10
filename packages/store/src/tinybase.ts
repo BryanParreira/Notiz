@@ -155,6 +155,7 @@ export const tableSchemaForTinybase = {
     text_preview: { type: "string" },
     body_json: { type: "string" },
     due_date: { type: "string" },
+    priority: { type: "string" },
   } as const satisfies InferTinyBaseSchema<typeof taskSchema>,
   daily_notes: {
     user_id: { type: "string" },

@@ -17,8 +17,8 @@ msgstr ""
 msgid "(default)"
 msgstr "(default)"
 
-#: src/inbox/index.tsx:718
-#: src/inbox/index.tsx:922
+#: src/inbox/index.tsx:914
+#: src/inbox/index.tsx:1141
 msgid "(no subject)"
 msgstr "(no subject)"
 
@@ -26,6 +26,10 @@ msgstr "(no subject)"
 #: src/task/resource-view.tsx:115
 msgid "{0} opened on"
 msgstr "{0} opened on"
+
+#: src/tasks-hub/index.tsx:64
+msgid "{openCount} open"
+msgstr "{openCount} open"
 
 #: src/backlinks/mention-preview.tsx:80
 msgid "{people} people"
@@ -171,11 +175,16 @@ msgstr "Additional spoken languages"
 msgid "AI-generated summary of all interactions and notes with this contact will appear here. This will synthesize key discussion points, action items, and relationship context across all meetings and notes."
 msgstr "AI-generated summary of all interactions and notes with this contact will appear here. This will synthesize key discussion points, action items, and relationship context across all meetings and notes."
 
-#: src/inbox/index.tsx:567
+#: src/inbox/index.tsx:754
+#: src/tasks-hub/triage.tsx:125
 msgid "All"
 msgstr "All"
 
-#: src/daily/day-hub.tsx:258
+#: src/tasks-hub/triage.tsx:192
+msgid "All clear."
+msgstr "All clear."
+
+#: src/daily/day-hub.tsx:259
 #: src/folders/index.tsx:39
 #: src/sidebar/folders.tsx:87
 msgid "All notes"
@@ -184,6 +193,10 @@ msgstr "All notes"
 #: src/shared/open-note-dialog.tsx:451
 msgid "All Notes"
 msgstr "All Notes"
+
+#: src/tasks-hub/triage.tsx:220
+msgid "All tasks"
+msgstr "All tasks"
 
 #: src/calendar/components/sidebar.tsx:153
 msgid "Allow access"
@@ -298,11 +311,15 @@ msgstr "Back"
 msgid "Blank note"
 msgstr "Blank note"
 
+#: src/tasks-hub/index.tsx:96
+msgid "Board"
+msgstr "Board"
+
 #: src/session/components/note-input/header.tsx:721
 #~ msgid "Brief"
 #~ msgstr "Brief"
 
-#: src/daily/day-hub.tsx:137
+#: src/daily/day-hub.tsx:138
 msgid "Bring your mail in"
 msgstr "Bring your mail in"
 
@@ -319,7 +336,7 @@ msgid "Browser handoff not working? Paste the callback link instead"
 msgstr "Browser handoff not working? Paste the callback link instead"
 
 #: src/settings/general/permissions.tsx:168
-#: src/shared/navigation/areas.ts:129
+#: src/shared/navigation/areas.ts:148
 #: src/sidebar/calendar.tsx:10
 msgid "Calendar"
 msgstr "Calendar"
@@ -386,7 +403,7 @@ msgstr "Check for updates"
 msgid "Checking folder..."
 msgstr "Checking folder..."
 
-#: src/inbox/index.tsx:613
+#: src/inbox/index.tsx:800
 msgid "Checking your inbox…"
 msgstr "Checking your inbox…"
 
@@ -439,7 +456,7 @@ msgstr "Close changelog"
 #~ msgid "Close chat"
 #~ msgstr "Close chat"
 
-#: src/shared/navigation/shortcuts.tsx:198
+#: src/shared/navigation/shortcuts.tsx:214
 msgid "Close tab"
 msgstr "Close tab"
 
@@ -451,7 +468,7 @@ msgstr "Closed"
 #~ msgid "Coming up"
 #~ msgstr "Coming up"
 
-#: src/shared/navigation/shortcuts.tsx:193
+#: src/shared/navigation/shortcuts.tsx:209
 msgid "Command menu"
 msgstr "Command menu"
 
@@ -511,7 +528,7 @@ msgstr "Connect"
 msgid "Connect {0}"
 msgstr "Connect {0}"
 
-#: src/inbox/index.tsx:582
+#: src/inbox/index.tsx:769
 msgid "Connect an email account to read your mail next to your notes. It is optional and read-only."
 msgstr "Connect an email account to read your mail next to your notes. It is optional and read-only."
 
@@ -523,7 +540,7 @@ msgstr "Connect an email account to read your mail next to your notes. It is opt
 msgid "Connect calendar (optional)"
 msgstr "Connect calendar (optional)"
 
-#: src/inbox/index.tsx:594
+#: src/inbox/index.tsx:781
 msgid "Connect email"
 msgstr "Connect email"
 
@@ -551,7 +568,7 @@ msgstr "Connect your integration"
 msgid "Connected"
 msgstr "Connected"
 
-#: src/shared/navigation/areas.ts:130
+#: src/shared/navigation/areas.ts:149
 #: src/sidebar/contacts.tsx:304
 msgid "Contacts"
 msgstr "Contacts"
@@ -602,7 +619,7 @@ msgstr "Could not copy. Try again."
 #~ msgid "Could not draft a follow-up. Try again."
 #~ msgstr "Could not draft a follow-up. Try again."
 
-#: src/shared/navigation/shortcuts.tsx:186
+#: src/shared/navigation/shortcuts.tsx:202
 msgid "Create"
 msgstr "Create"
 
@@ -708,6 +725,10 @@ msgstr "Don't save"
 msgid "Don't show notifications when Do-Not-Disturb is enabled on your system"
 msgstr "Don't show notifications when Do-Not-Disturb is enabled on your system"
 
+#: src/tasks-hub/labels.ts:21
+msgid "Done"
+msgstr "Done"
+
 #: src/settings/general/index.tsx:337
 msgid "Download"
 msgstr "Download"
@@ -725,6 +746,15 @@ msgstr "Download"
 #~ msgid "Drafting..."
 #~ msgstr "Drafting..."
 
+#: src/tasks-hub/task-row.tsx:157
+msgid "Due"
+msgstr "Due"
+
+#: src/tasks-hub/labels.ts:31
+#: src/tasks-hub/task-row.tsx:174
+msgid "Due date"
+msgstr "Due date"
+
 #: src/templates/details.tsx:178
 #: src/templates/template-form.tsx:279
 msgid "Duplicate"
@@ -735,6 +765,10 @@ msgstr "Duplicate"
 #: src/session/components/outer-header/overflow/export-modal.tsx:325
 #~ msgid "Duration"
 #~ msgstr "Duration"
+
+#: src/tasks-hub/triage.tsx:212
+msgid "E done, S snooze, Z undo"
+msgstr "E done, S snooze, Z undo"
 
 #: src/session/components/outer-header/metadata/date.tsx:39
 msgid "Edit date"
@@ -866,11 +900,16 @@ msgstr "File format"
 msgid "Filter synced items by {0}."
 msgstr "Filter synced items by {0}."
 
+#: src/tasks-hub/index.tsx:72
+#: src/tasks-hub/index.tsx:73
+msgid "Filter tasks"
+msgstr "Filter tasks"
+
 #: src/session/components/outer-header/index.tsx:342
 #~ msgid "Finalizing"
 #~ msgstr "Finalizing"
 
-#: src/shared/navigation/shortcuts.tsx:192
+#: src/shared/navigation/shortcuts.tsx:208
 msgid "Find"
 msgstr "Find"
 
@@ -942,7 +981,7 @@ msgstr "Go back to now"
 msgid "Go home"
 msgstr "Go home"
 
-#: src/shared/navigation/shortcuts.tsx:176
+#: src/shared/navigation/shortcuts.tsx:183
 msgid "Go to"
 msgstr "Go to"
 
@@ -962,6 +1001,10 @@ msgstr "Go to previous section"
 #: src/chat/components/body/index.tsx:106
 #~ msgid "Go to recent"
 #~ msgstr "Go to recent"
+
+#: src/tasks-hub/index.tsx:106
+msgid "Group by"
+msgstr "Group by"
 
 #: src/calendar/components/apple/permission.tsx:143
 #: src/settings/general/permissions.tsx:86
@@ -988,6 +1031,10 @@ msgstr "Hide calendar link"
 msgid "Hide Deleted Events"
 msgstr "Hide Deleted Events"
 
+#: src/tasks-hub/labels.ts:25
+msgid "High"
+msgstr "High"
+
 #: src/settings/dictation/index.tsx:72
 #~ msgid "Hold the hotkey, speak, and release to type into any app."
 #~ msgstr "Hold the hotkey, speak, and release to type into any app."
@@ -996,9 +1043,13 @@ msgstr "Hide Deleted Events"
 #~ msgid "Hold to record. Release to paste."
 #~ msgstr "Hold to record. Release to paste."
 
-#: src/shared/navigation/areas.ts:126
+#: src/shared/navigation/areas.ts:144
 msgid "Home"
 msgstr "Home"
+
+#: src/shared/navigation/shortcuts.tsx:197
+msgid "Home: done, snooze, undo"
+msgstr "Home: done, snooze, undo"
 
 #: src/settings/dictation/index.tsx:80
 #~ msgid "Hotkey"
@@ -1048,11 +1099,27 @@ msgstr "In {totalSeconds} seconds"
 msgid "In note text"
 msgstr "In note text"
 
-#: src/daily/day-hub.tsx:159
-#: src/inbox/index.tsx:439
-#: src/shared/navigation/areas.ts:128
+#: src/tasks-hub/labels.ts:20
+msgid "In progress"
+msgstr "In progress"
+
+#: src/daily/day-hub.tsx:160
+#: src/inbox/index.tsx:588
+#: src/shared/navigation/areas.ts:146
 msgid "Inbox"
 msgstr "Inbox"
+
+#: src/shared/navigation/shortcuts.tsx:199
+msgid "Inbox: move sender to Noise"
+msgstr "Inbox: move sender to Noise"
+
+#: src/shared/navigation/shortcuts.tsx:198
+msgid "Inbox: snooze"
+msgstr "Inbox: snooze"
+
+#: src/shared/navigation/shortcuts.tsx:200
+msgid "Inbox: switch lane"
+msgstr "Inbox: switch lane"
 
 #: src/session/components/outer-header/overflow/export-modal.tsx:511
 #~ msgid "Include"
@@ -1091,11 +1158,15 @@ msgstr "Insert template"
 msgid "It may have been deleted."
 msgstr "It may have been deleted."
 
+#: src/tasks-hub/index.tsx:284
+msgid "J and K move, X marks done, 1 to 4 set priority, Enter opens the note."
+msgstr "J and K move, X marks done, 1 to 4 set priority, Enter opens the note."
+
 #: src/contacts/details.tsx:431
 msgid "Job Title"
 msgstr "Job Title"
 
-#: src/daily/day-hub.tsx:480
+#: src/daily/day-hub.tsx:481
 #: src/session/components/outer-header/index.tsx:130
 msgid "Join"
 msgstr "Join"
@@ -1104,7 +1175,7 @@ msgstr "Join"
 msgid "Join {name}"
 msgstr "Join {name}"
 
-#: src/shared/navigation/shortcuts.tsx:201
+#: src/shared/navigation/shortcuts.tsx:217
 msgid "Jump to tab 1 to 9"
 msgstr "Jump to tab 1 to 9"
 
@@ -1112,9 +1183,9 @@ msgstr "Jump to tab 1 to 9"
 msgid "Keep recordings until manually deleted"
 msgstr "Keep recordings until manually deleted"
 
-#: src/shared/navigation/shortcuts.tsx:166
-#: src/shared/navigation/shortcuts.tsx:194
-#: src/shared/navigation/shortcuts.tsx:195
+#: src/shared/navigation/shortcuts.tsx:173
+#: src/shared/navigation/shortcuts.tsx:210
+#: src/shared/navigation/shortcuts.tsx:211
 msgid "Keyboard shortcuts"
 msgstr "Keyboard shortcuts"
 
@@ -1130,6 +1201,18 @@ msgstr "Language for summaries, chats, and AI-generated responses"
 #~ msgid "Last met"
 #~ msgstr "Last met"
 
+#: src/tasks-hub/labels.ts:15
+msgid "Later"
+msgstr "Later"
+
+#: src/inbox/index.tsx:1275
+msgid "Later today"
+msgstr "Later today"
+
+#: src/tasks-hub/index.tsx:79
+msgid "Layout"
+msgstr "Layout"
+
 #: src/chat/components/message/error.tsx:49
 #~ msgid "Learn how to fix this"
 #~ msgstr "Learn how to fix this"
@@ -1142,7 +1225,7 @@ msgstr "Let your assistant read your inbox to summarise it and draft replies. Re
 msgid "Let's get to know each other"
 msgstr "Let's get to know each other"
 
-#: src/shared/navigation/shortcuts.tsx:169
+#: src/shared/navigation/shortcuts.tsx:176
 msgid "Letter shortcuts work when you are not typing in a note or a field."
 msgstr "Letter shortcuts work when you are not typing in a note or a field."
 
@@ -1157,6 +1240,14 @@ msgstr "Linked from"
 #: src/contacts/details.tsx:525
 msgid "LinkedIn"
 msgstr "LinkedIn"
+
+#: src/tasks-hub/index.tsx:96
+msgid "List"
+msgstr "List"
+
+#: src/shared/navigation/shortcuts.tsx:193
+msgid "Lists"
+msgstr "Lists"
 
 #: src/settings/ai/stt/select.tsx:688
 #~ msgid "Live"
@@ -1175,6 +1266,10 @@ msgstr "Loading calendars..."
 msgid "Loading..."
 msgstr "Loading..."
 
+#: src/tasks-hub/labels.ts:27
+msgid "Low"
+msgstr "Low"
+
 #: src/onboarding/index.tsx:258
 msgid "Mail connected"
 msgstr "Mail connected"
@@ -1191,6 +1286,14 @@ msgstr "Main language"
 #~ msgid "Manage"
 #~ msgstr "Manage"
 
+#: src/tasks-hub/task-row.tsx:59
+msgid "Mark as done"
+msgstr "Mark as done"
+
+#: src/tasks-hub/task-row.tsx:59
+msgid "Mark as not done"
+msgstr "Mark as not done"
+
 #: src/inbox/index.tsx:876
 #~ msgid "Mark read"
 #~ msgstr "Mark read"
@@ -1198,6 +1301,10 @@ msgstr "Main language"
 #: src/inbox/index.tsx:876
 #~ msgid "Mark unread"
 #~ msgstr "Mark unread"
+
+#: src/tasks-hub/triage.tsx:205
+msgid "Marked done. Undo (Z)"
+msgstr "Marked done. Undo (Z)"
 
 #: src/session/components/note-input/search/bar.tsx:218
 msgid "Match case"
@@ -1210,6 +1317,10 @@ msgstr "Match whole word"
 #: src/folders/notes-list.tsx:153
 #~ msgid "Me"
 #~ msgstr "Me"
+
+#: src/tasks-hub/labels.ts:26
+msgid "Medium"
+msgstr "Medium"
 
 #: src/sidebar/timeline/index.tsx:682
 msgid "Meeting"
@@ -1279,6 +1390,10 @@ msgstr "Move"
 msgid "Move down"
 msgstr "Move down"
 
+#: src/shared/navigation/shortcuts.tsx:194
+msgid "Move down or up"
+msgstr "Move down or up"
+
 #: src/templates/sections-editor.tsx:267
 msgid "Move up"
 msgstr "Move up"
@@ -1297,13 +1412,18 @@ msgstr "Name"
 #~ msgid "Names, jargon, and product terms to prefer."
 #~ msgstr "Names, jargon, and product terms to prefer."
 
+#: src/tasks-hub/triage.tsx:117
+#: src/tasks-hub/triage.tsx:120
+msgid "Needs attention"
+msgstr "Needs attention"
+
 #: src/chat/components/toolbar-controls.tsx:64
 #~ msgid "New chat"
 #~ msgstr "New chat"
 
-#: src/daily/day-hub.tsx:273
-#: src/daily/day-hub.tsx:733
-#: src/shared/navigation/shortcuts.tsx:187
+#: src/daily/day-hub.tsx:274
+#: src/daily/day-hub.tsx:734
+#: src/shared/navigation/shortcuts.tsx:203
 #: src/shared/open-note-dialog.tsx:198
 #: src/shared/template-picker.tsx:322
 msgid "New note"
@@ -1313,13 +1433,13 @@ msgstr "New note"
 #~ msgid "New Note"
 #~ msgstr "New Note"
 
-#: src/shared/navigation/shortcuts.tsx:188
-#: src/shared/navigation/shortcuts.tsx:189
+#: src/shared/navigation/shortcuts.tsx:204
+#: src/shared/navigation/shortcuts.tsx:205
 #: src/shared/open-note-dialog.tsx:205
 msgid "New note from a template"
 msgstr "New note from a template"
 
-#: src/shared/navigation/shortcuts.tsx:190
+#: src/shared/navigation/shortcuts.tsx:206
 msgid "New tab"
 msgstr "New tab"
 
@@ -1334,6 +1454,11 @@ msgstr "Newest"
 #: src/session/components/note-input/search/bar.tsx:270
 msgid "Next match"
 msgstr "Next match"
+
+#: src/inbox/index.tsx:1281
+#: src/tasks-hub/task-row.tsx:166
+msgid "Next week"
+msgstr "Next week"
 
 #: src/onboarding/index.tsx:219
 msgid "Nice to meet you"
@@ -1363,6 +1488,10 @@ msgstr "No community templates available"
 msgid "No content."
 msgstr "No content."
 
+#: src/tasks-hub/labels.ts:16
+msgid "No date"
+msgstr "No date"
+
 #: src/task/resource-view.tsx:186
 msgid "No description provided."
 msgstr "No description provided."
@@ -1383,7 +1512,7 @@ msgstr "No description provided."
 msgid "No items today"
 msgstr "No items today"
 
-#: src/inbox/index.tsx:615
+#: src/inbox/index.tsx:802
 msgid "No mail matches your search."
 msgstr "No mail matches your search."
 
@@ -1408,7 +1537,7 @@ msgstr "No matching languages found"
 #~ msgid "No notes found."
 #~ msgstr "No notes found."
 
-#: src/daily/day-hub.tsx:265
+#: src/daily/day-hub.tsx:266
 msgid "No notes from today or yesterday."
 msgstr "No notes from today or yesterday."
 
@@ -1424,6 +1553,10 @@ msgstr "No notes yet."
 msgid "No people in this organization"
 msgstr "No people in this organization"
 
+#: src/tasks-hub/labels.ts:28
+msgid "No priority"
+msgstr "No priority"
+
 #: src/chat/components/toolbar-controls.tsx:225
 #~ msgid "No recent chats"
 #~ msgstr "No recent chats"
@@ -1436,6 +1569,14 @@ msgstr "No related notes found"
 msgid "No results found."
 msgstr "No results found."
 
+#: src/tasks-hub/index.tsx:240
+msgid "No tasks match."
+msgstr "No tasks match."
+
+#: src/tasks-hub/index.tsx:149
+msgid "No tasks yet"
+msgstr "No tasks yet"
+
 #: src/shared/template-picker.tsx:371
 msgid "No templates match."
 msgstr "No templates match."
@@ -1443,6 +1584,14 @@ msgstr "No templates match."
 #: src/templates/details.tsx:82
 msgid "No templates yet"
 msgstr "No templates yet"
+
+#: src/inbox/index.tsx:690
+msgid "Noise"
+msgstr "Noise"
+
+#: src/tasks-hub/labels.ts:32
+msgid "Note"
+msgstr "Note"
 
 #: src/session/components/title-breadcrumb.tsx:27
 msgid "Note breadcrumb"
@@ -1453,11 +1602,11 @@ msgid "Note not found"
 msgstr "Note not found"
 
 #: src/contacts/details.tsx:555
-#: src/shared/navigation/areas.ts:127
+#: src/shared/navigation/areas.ts:145
 msgid "Notes"
 msgstr "Notes"
 
-#: src/daily/day-hub.tsx:607
+#: src/daily/day-hub.tsx:608
 msgid "Notes from this day"
 msgstr "Notes from this day"
 
@@ -1465,7 +1614,7 @@ msgstr "Notes from this day"
 msgid "Notes tagged {activeTag}"
 msgstr "Notes tagged {activeTag}"
 
-#: src/inbox/index.tsx:619
+#: src/inbox/index.tsx:808
 msgid "Nothing in your inbox."
 msgstr "Nothing in your inbox."
 
@@ -1473,9 +1622,13 @@ msgstr "Nothing in your inbox."
 msgid "Nothing matches."
 msgstr "Nothing matches."
 
-#: src/daily/day-hub.tsx:517
+#: src/daily/day-hub.tsx:518
 msgid "Nothing on the calendar."
 msgstr "Nothing on the calendar."
+
+#: src/inbox/index.tsx:804
+msgid "Nothing snoozed. Press H on an email to snooze it."
+msgstr "Nothing snoozed. Press H on an email to snooze it."
 
 #: src/settings/general/index.tsx:385
 #: src/sidebar/settings.tsx:60
@@ -1569,7 +1722,8 @@ msgstr "Open in New Window"
 #~ msgid "Open in right panel"
 #~ msgstr "Open in right panel"
 
-#: src/daily/day-hub.tsx:488
+#: src/daily/day-hub.tsx:489
+#: src/tasks-hub/task-row.tsx:192
 msgid "Open note"
 msgstr "Open note"
 
@@ -1627,10 +1781,19 @@ msgstr "Organization"
 msgid "Organization name"
 msgstr "Organization name"
 
+#: src/tasks-hub/index.tsx:206
+msgid "Other"
+msgstr "Other"
+
 #: src/settings/general/permissions.tsx:166
 #: src/settings/general/storage/index.tsx:126
 msgid "Others"
 msgstr "Others"
+
+#: src/tasks-hub/labels.ts:11
+#: src/tasks-hub/triage.tsx:126
+msgid "Overdue"
+msgstr "Overdue"
 
 #: src/settings/general/timezone.tsx:66
 msgid "Override the timezone used for the sidebar timeline"
@@ -1685,15 +1848,20 @@ msgstr "Phone"
 msgid "Previous match"
 msgstr "Previous match"
 
-#: src/shared/navigation/shortcuts.tsx:200
+#: src/shared/navigation/shortcuts.tsx:216
 msgid "Previous or next tab"
 msgstr "Previous or next tab"
+
+#: src/tasks-hub/labels.ts:33
+#: src/tasks-hub/task-row.tsx:137
+msgid "Priority"
+msgstr "Priority"
 
 #: src/settings/general/app-settings.tsx:55
 msgid "Quick capture"
 msgstr "Quick capture"
 
-#: src/inbox/index.tsx:448
+#: src/inbox/index.tsx:597
 msgid "Read-only mail from your own account. Nothing leaves this device."
 msgstr "Read-only mail from your own account. Nothing leaves this device."
 
@@ -1717,7 +1885,7 @@ msgstr "Recent"
 #~ msgid "Recent emails"
 #~ msgstr "Recent emails"
 
-#: src/daily/day-hub.tsx:251
+#: src/daily/day-hub.tsx:252
 msgid "Recent notes"
 msgstr "Recent notes"
 
@@ -1767,6 +1935,10 @@ msgstr "Related Notes"
 msgid "Reminders"
 msgstr "Reminders"
 
+#: src/tasks-hub/task-row.tsx:184
+msgid "Remove due date"
+msgstr "Remove due date"
+
 #: src/settings/dictation/index.tsx:100
 #~ msgid "Remove filler words, fix punctuation, and keep your self-corrections. Uses the on-device model when it is running, and pastes your exact words otherwise."
 #~ msgstr "Remove filler words, fix punctuation, and keep your self-corrections. Uses the on-device model when it is running, and pastes your exact words otherwise."
@@ -1783,7 +1955,7 @@ msgstr "Remove tag {name}"
 msgid "Reopen checkout page"
 msgstr "Reopen checkout page"
 
-#: src/shared/navigation/shortcuts.tsx:199
+#: src/shared/navigation/shortcuts.tsx:215
 msgid "Reopen closed tab"
 msgstr "Reopen closed tab"
 
@@ -1812,7 +1984,7 @@ msgstr "Replace with..."
 msgid "Replay"
 msgstr "Replay"
 
-#: src/inbox/index.tsx:870
+#: src/inbox/index.tsx:1074
 msgid "Reply"
 msgstr "Reply"
 
@@ -1905,7 +2077,7 @@ msgstr "Save audio after meeting"
 msgid "Save date"
 msgstr "Save date"
 
-#: src/daily/day-hub.tsx:513
+#: src/daily/day-hub.tsx:514
 msgid "Schedule"
 msgstr "Schedule"
 
@@ -2037,8 +2209,8 @@ msgstr "Set as default"
 #~ msgid "Set up a language model in Settings to start chatting. It runs on this device."
 #~ msgstr "Set up a language model in Settings to start chatting. It runs on this device."
 
-#: src/shared/navigation/areas.ts:132
-#: src/shared/navigation/shortcuts.tsx:202
+#: src/shared/navigation/areas.ts:151
+#: src/shared/navigation/shortcuts.tsx:218
 #: src/sidebar/settings.tsx:82
 msgid "Settings"
 msgstr "Settings"
@@ -2058,6 +2230,10 @@ msgstr "Show All Recurring Events"
 #: src/sidebar/timeline/index.tsx:459
 msgid "Show Deleted Events"
 msgstr "Show Deleted Events"
+
+#: src/tasks-hub/index.tsx:128
+msgid "Show done"
+msgstr "Show done"
 
 #: src/sidebar/timeline/item.tsx:422
 msgid "Show Event"
@@ -2092,6 +2268,10 @@ msgstr "Sign in to connect {0}"
 msgid "Sign in to your account"
 msgstr "Sign in to your account"
 
+#: src/inbox/index.tsx:689
+msgid "Signal"
+msgstr "Signal"
+
 #: src/onboarding/shared.tsx:105
 #~ msgid "Skip"
 #~ msgstr "Skip"
@@ -2099,6 +2279,22 @@ msgstr "Sign in to your account"
 #: src/onboarding/shared.tsx:134
 msgid "Skip for now"
 msgstr "Skip for now"
+
+#: src/tasks-hub/triage.tsx:176
+msgid "Snooze until tomorrow"
+msgstr "Snooze until tomorrow"
+
+#: src/tasks-hub/triage.tsx:177
+msgid "Snooze until tomorrow (S)"
+msgstr "Snooze until tomorrow (S)"
+
+#: src/inbox/index.tsx:691
+msgid "Snoozed"
+msgstr "Snoozed"
+
+#: src/tasks-hub/triage.tsx:207
+msgid "Snoozed to tomorrow. Undo (Z)"
+msgstr "Snoozed to tomorrow. Undo (Z)"
 
 #: src/contacts/details.tsx:437
 msgid "Software Engineer"
@@ -2147,6 +2343,11 @@ msgstr "Start with an empty page"
 #: src/shared/template-picker.tsx:476
 msgid "Start writing"
 msgstr "Start writing"
+
+#: src/tasks-hub/labels.ts:34
+#: src/tasks-hub/task-row.tsx:123
+msgid "Status"
+msgstr "Status"
 
 #: src/settings/profile/profile-form.tsx:75
 msgid "Stays on this device. Your assistant uses it to feel like yours."
@@ -2214,7 +2415,7 @@ msgstr "System"
 #~ msgid "System audio enabled"
 #~ msgstr "System audio enabled"
 
-#: src/shared/navigation/shortcuts.tsx:197
+#: src/shared/navigation/shortcuts.tsx:213
 msgid "Tabs"
 msgstr "Tabs"
 
@@ -2230,9 +2431,34 @@ msgstr "Tag name"
 msgid "Tags"
 msgstr "Tags"
 
-#: src/daily/day-hub.tsx:653
+#: src/tasks-hub/index.tsx:249
+msgid "Task list"
+msgstr "Task list"
+
+#: src/tasks-hub/task-row.tsx:114
+msgid "Task options"
+msgstr "Task options"
+
+#: src/shared/navigation/areas.ts:147
+#: src/tasks-hub/index.tsx:61
+msgid "Tasks"
+msgstr "Tasks"
+
+#: src/daily/day-hub.tsx:654
 msgid "Tasks due"
 msgstr "Tasks due"
+
+#: src/tasks-hub/triage.tsx:155
+msgid "Tasks to triage"
+msgstr "Tasks to triage"
+
+#: src/shared/navigation/shortcuts.tsx:195
+msgid "Tasks: mark done"
+msgstr "Tasks: mark done"
+
+#: src/shared/navigation/shortcuts.tsx:196
+msgid "Tasks: set priority"
+msgstr "Tasks: set priority"
 
 #: src/templates/details.tsx:167
 #: src/templates/template-form.tsx:268
@@ -2243,7 +2469,7 @@ msgstr "Template actions"
 msgid "Template content with Jinja2: {{ variable }}, {% if condition %}"
 msgstr "Template content with Jinja2: {{ variable }}, {% if condition %}"
 
-#: src/shared/navigation/areas.ts:131
+#: src/shared/navigation/areas.ts:150
 #: src/templates/template-sidebar.tsx:298
 msgid "Templates"
 msgstr "Templates"
@@ -2268,17 +2494,21 @@ msgstr "The main language is always included for transcription"
 msgid "This folder is empty. Right-click any note and choose \"Move to\" to add it here."
 msgstr "This folder is empty. Right-click any note and choose \"Move to\" to add it here."
 
-#: src/inbox/index.tsx:992
+#: src/inbox/index.tsx:1211
 msgid "This message has no readable text."
 msgstr "This message has no readable text."
 
-#: src/inbox/index.tsx:984
+#: src/inbox/index.tsx:1203
 msgid "This message is long, so only the beginning is shown."
 msgstr "This message is long, so only the beginning is shown."
 
-#: src/inbox/index.tsx:973
+#: src/inbox/index.tsx:1192
 msgid "This message is long, so some content may be missing."
 msgstr "This message is long, so some content may be missing."
+
+#: src/tasks-hub/labels.ts:14
+msgid "This week"
+msgstr "This week"
 
 #: src/settings/todo/index.tsx:28
 msgid "Ticket"
@@ -2288,9 +2518,24 @@ msgstr "Ticket"
 msgid "Timezone"
 msgstr "Timezone"
 
-#: src/sidebar/nav.tsx:67
-#~ msgid "Today"
-#~ msgstr "Today"
+#: src/tasks-hub/labels.ts:19
+msgid "To do"
+msgstr "To do"
+
+#: src/tasks-hub/labels.ts:12
+#: src/tasks-hub/task-row.tsx:160
+#: src/tasks-hub/triage.tsx:127
+msgid "Today"
+msgstr "Today"
+
+#: src/tasks-hub/labels.ts:13
+#: src/tasks-hub/task-row.tsx:163
+msgid "Tomorrow"
+msgstr "Tomorrow"
+
+#: src/inbox/index.tsx:1278
+msgid "Tomorrow morning"
+msgstr "Tomorrow morning"
 
 #: src/session/components/note-input/header.tsx:583
 #: src/session/components/outer-header/overflow/export-modal.tsx:245
@@ -2305,10 +2550,14 @@ msgstr "Timezone"
 #~ msgid "Transcription"
 #~ msgstr "Transcription"
 
-#: src/inbox/index.tsx:607
-#: src/inbox/index.tsx:965
+#: src/inbox/index.tsx:794
+#: src/inbox/index.tsx:1184
 msgid "Try again"
 msgstr "Try again"
+
+#: src/tasks-hub/index.tsx:152
+msgid "Type [ ] at the start of a line in any note to make a task. Every task shows up here."
+msgstr "Type [ ] at the start of a line in any note to make a task. Every task shows up here."
 
 #: src/session/components/note-input/transcript/renderer/speaker-assign.tsx:341
 #~ msgid "Unknown"
@@ -2330,16 +2579,20 @@ msgstr "Unnamed company"
 msgid "Unnamed person"
 msgstr "Unnamed person"
 
-#: src/inbox/index.tsx:442
+#: src/inbox/index.tsx:591
 msgid "unread"
 msgstr "unread"
 
-#: src/inbox/index.tsx:567
+#: src/inbox/index.tsx:754
 msgid "Unread"
 msgstr "Unread"
 
+#: src/inbox/index.tsx:1285
+msgid "Unsnooze"
+msgstr "Unsnooze"
+
 #: src/backlinks/mention-preview.tsx:45
-#: src/daily/day-hub.tsx:299
+#: src/daily/day-hub.tsx:300
 #: src/folders/notes-list.tsx:228
 #: src/session/components/note-input/backlinks.tsx:38
 #: src/session/components/outer-header/overflow/export-modal.tsx:128
@@ -2357,6 +2610,7 @@ msgstr "Unread"
 #: src/sidebar/timeline/item.tsx:222
 #: src/sidebar/timeline/item.tsx:334
 #: src/sidebar/timeline/item.tsx:569
+#: src/tasks-hub/hooks.ts:16
 #: src/templates/details.tsx:122
 #: src/templates/sections-editor.tsx:293
 msgid "Untitled"
@@ -2407,6 +2661,10 @@ msgstr "Upgrade to connect"
 #: src/session/components/outer-header/overflow/index.tsx:154
 #~ msgid "Upload transcript"
 #~ msgstr "Upload transcript"
+
+#: src/tasks-hub/labels.ts:24
+msgid "Urgent"
+msgstr "Urgent"
 
 #: src/settings/email/apple-mail.tsx:56
 msgid "Use Mail on this Mac"
@@ -2496,7 +2754,7 @@ msgstr "You can"
 #~ msgid "You need to sign in to use Notiz's language model"
 #~ msgstr "You need to sign in to use Notiz's language model"
 
-#: src/inbox/index.tsx:617
+#: src/inbox/index.tsx:806
 msgid "You're all caught up."
 msgstr "You're all caught up."
 

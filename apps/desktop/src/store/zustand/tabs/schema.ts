@@ -131,7 +131,8 @@ export type Tab =
       type: "daily_summary";
       id: string;
       state: DailySummaryState;
-    });
+    })
+  | (BaseTab & { type: "tasks" });
 
 export type TaskResource =
   | { type: "github_issue"; owner: string; repo: string; number: number }
@@ -234,6 +235,8 @@ export const uniqueIdfromTab = (tab: Tab): string => {
       return `task-${tab.id}`;
     case "daily_summary":
       return `daily_summary-${tab.id}`;
+    case "tasks":
+      return "tasks";
   }
 };
 

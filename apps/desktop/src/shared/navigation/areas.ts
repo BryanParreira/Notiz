@@ -4,6 +4,7 @@ import {
   FileTextIcon,
   HomeIcon,
   LayoutTemplateIcon,
+  ListChecksIcon,
   type LucideIcon,
   MailIcon,
   SettingsIcon,
@@ -12,11 +13,13 @@ import {
 import { useMemo } from "react";
 
 import { type Tab, type TabInput, useTabs } from "~/store/zustand/tabs";
+import { openTasksTab } from "~/tasks-hub/open-tasks-tab";
 
 export type AreaId =
   | "home"
   | "notes"
   | "inbox"
+  | "tasks"
   | "calendar"
   | "contacts"
   | "templates"
@@ -30,6 +33,8 @@ export type NavArea = {
   /** Tab types that belong to this area, so the rail can show it as active. */
   tabTypes: readonly Tab["type"][];
   target: TabInput;
+  /** Local tabs (like Tasks) aren't a TabInput, so they open themselves. */
+  open?: () => void;
   /** Home replaces the current tab, like the old sidebar did; the rest open a tab. */
   openIn: "current" | "new";
 };
@@ -57,6 +62,15 @@ export const NAV_AREAS: readonly NavArea[] = [
     goKey: "i",
     tabTypes: ["inbox"],
     target: { type: "inbox" },
+    openIn: "new",
+  },
+  {
+    id: "tasks",
+    icon: ListChecksIcon,
+    goKey: "k",
+    tabTypes: ["tasks", "task"],
+    target: { type: "empty" },
+    open: openTasksTab,
     openIn: "new",
   },
   {
@@ -111,6 +125,10 @@ export function findAreaByGoKey(key: string): NavArea | null {
 }
 
 export function openArea(area: NavArea) {
+  if (area.open) {
+    area.open();
+    return;
+  }
   const { openCurrent, openNew } = useTabs.getState();
   if (area.openIn === "current") {
     openCurrent(area.target);
@@ -126,6 +144,7 @@ export function useAreaLabels(): Record<AreaId, string> {
       home: t`Home`,
       notes: t`Notes`,
       inbox: t`Inbox`,
+      tasks: t`Tasks`,
       calendar: t`Calendar`,
       contacts: t`Contacts`,
       templates: t`Templates`,

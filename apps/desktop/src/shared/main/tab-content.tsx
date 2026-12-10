@@ -35,6 +35,9 @@ const TabContentSettings = lazy(() =>
 const TabContentTask = lazy(() =>
   import("~/task").then((m) => ({ default: m.TabContentTask })),
 );
+const TabContentTasks = lazy(() =>
+  import("~/tasks-hub").then((m) => ({ default: m.TabContentTasks })),
+);
 const TabContentTemplate = lazy(() =>
   import("~/templates").then((m) => ({ default: m.TabContentTemplate })),
 );
@@ -80,6 +83,9 @@ function renderLazyTab(tab: Tab) {
   }
   if (tab.type === "task") {
     return <TabContentTask tab={tab} />;
+  }
+  if (tab.type === "tasks") {
+    return <TabContentTasks />;
   }
   return null;
 }

@@ -6,6 +6,9 @@ import {
 } from "@tanstack/react-query";
 import { format, isThisYear, isToday, isYesterday, parseISO } from "date-fns";
 import {
+  AlarmClockIcon,
+  BellIcon,
+  BellOffIcon,
   ImageIcon,
   ImageOffIcon,
   FileTextIcon,
@@ -30,10 +33,29 @@ import {
 
 import { md2json } from "@notiz/editor/markdown";
 import { commands as mailCommands } from "@notiz/plugin-mail";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@notiz/ui/components/ui/dropdown-menu";
 import { cn } from "@notiz/utils";
 
 import { openCompose, quoteForReply, replySubject } from "./compose";
 import { EmailFrame, openExternalLink } from "./email-frame";
+import {
+  classifySender,
+  isSnoozed,
+  type Lane,
+  loadSenderOverrides,
+  loadSnoozes,
+  saveSenderOverrides,
+  saveSnoozes,
+  senderKey,
+  type SenderLane,
+  type SnoozeChoice,
+  snoozeUntil,
+} from "./lanes";
 import { takePendingInboxSelection } from "./pending-selection";
 
 import { appendToDailyNote } from "~/daily/append";
@@ -50,6 +72,16 @@ const ACCOUNT_STORAGE_KEY = "notiz-mail-account";
 const READ_STORAGE_KEY = "notiz-mail-opened";
 const UNREAD_STORAGE_KEY = "notiz-mail-marked-unread";
 const READ_STORAGE_MAX = 5000;
+const LANE_STORAGE_KEY = "notiz-mail-lane";
+
+function loadLane(): Lane {
+  try {
+    const value = localStorage.getItem(LANE_STORAGE_KEY);
+    return value === "noise" || value === "snoozed" ? value : "signal";
+  } catch {
+    return "signal";
+  }
+}
 
 function loadAccountFilter(): string {
   try {
@@ -248,6 +280,39 @@ export function TabContentInbox() {
   const [query, setQuery] = useState("");
   const [unreadOnly, setUnreadOnly] = useState(false);
 
+  // Signal is mail from people, Noise is automated mail, Snoozed comes back later.
+  const [lane, setLaneState] = useState<Lane>(loadLane);
+  const setLane = (next: Lane) => {
+    setLaneState(next);
+    setSelectedKey(null);
+    try {
+      localStorage.setItem(LANE_STORAGE_KEY, next);
+    } catch {}
+  };
+  const [overrides, setOverrides] =
+    useState<Record<string, SenderLane>>(loadSenderOverrides);
+  const [snoozes, setSnoozes] = useState<Record<string, string>>(loadSnoozes);
+  // Re-check snoozes every minute so mail comes back on time.
+  const [clock, setClock] = useState(() => new Date());
+  useEffect(() => {
+    const timer = window.setInterval(() => setClock(new Date()), 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
+  const humans = main.UI.useTable("humans", main.STORE_ID);
+  const knownEmails = useMemo(() => {
+    const emails = new Set<string>();
+    for (const row of Object.values(humans)) {
+      if (typeof row.email === "string" && row.email) {
+        emails.add(senderKey(row.email));
+      }
+    }
+    return emails;
+  }, [humans]);
+  const laneOf = (message: InboxMessage): Lane =>
+    isSnoozed(message.key, snoozes, clock)
+      ? "snoozed"
+      : classifySender(message.fromEmail, { overrides, knownEmails });
+
   const selected = messages.find((m) => m.key === selectedKey) ?? null;
 
   const unreadByAccount = useMemo(() => {
@@ -277,6 +342,7 @@ export function TabContentInbox() {
         return false;
       }
       if (message.key === selectedKey) return true;
+      if (laneOf(message) !== lane) return false;
       if (unreadOnly && isSeen(message)) {
         return false;
       }
@@ -294,7 +360,73 @@ export function TabContentInbox() {
     unreadKeys,
     trashedKeys,
     selectedKey,
+    lane,
+    overrides,
+    snoozes,
+    knownEmails,
+    clock,
   ]);
+
+  const laneCounts = useMemo(() => {
+    const counts: Record<Lane, number> = { signal: 0, noise: 0, snoozed: 0 };
+    for (const message of messages) {
+      if (trashedKeys.has(message.key)) continue;
+      if (accountFilter !== "all" && message.accountId !== accountFilter) {
+        continue;
+      }
+      const which = laneOf(message);
+      if (which === "snoozed" || !isSeen(message)) counts[which] += 1;
+    }
+    return counts;
+  }, [
+    messages,
+    trashedKeys,
+    accountFilter,
+    overrides,
+    snoozes,
+    knownEmails,
+    clock,
+    readKeys,
+    unreadKeys,
+  ]);
+
+  const nextAfter = (message: InboxMessage) => {
+    const index = visible.findIndex((m) => m.key === message.key);
+    return visible[index + 1] ?? visible[index - 1] ?? null;
+  };
+
+  const snooze = (message: InboxMessage, choice: SnoozeChoice | null) => {
+    const next = { ...snoozes };
+    if (choice) next[message.key] = snoozeUntil(choice, new Date()).toISOString();
+    else delete next[message.key];
+    setSnoozes(next);
+    saveSnoozes(next);
+    setSelectedKey(nextAfter(message)?.key ?? null);
+    showTransientToast({
+      description: choice
+        ? `Snoozed until ${format(new Date(next[message.key]), "EEE h:mm a")}`
+        : "Back in your inbox",
+    });
+  };
+
+  const moveSender = (message: InboxMessage) => {
+    const key = senderKey(message.fromEmail);
+    const current = classifySender(message.fromEmail, {
+      overrides,
+      knownEmails,
+    });
+    const target: SenderLane = current === "noise" ? "signal" : "noise";
+    const next = { ...overrides, [key]: target };
+    setOverrides(next);
+    saveSenderOverrides(next);
+    setSelectedKey(nextAfter(message)?.key ?? null);
+    showTransientToast({
+      description:
+        target === "noise"
+          ? `Mail from ${message.fromEmail} now goes to Noise`
+          : `Mail from ${message.fromEmail} now goes to Signal`,
+    });
+  };
 
   const groups = useMemo(() => {
     const result: { label: string; messages: InboxMessage[] }[] = [];
@@ -386,6 +518,23 @@ export function TabContentInbox() {
       if (selected && (e.key === "#" || e.key === "Delete")) {
         e.preventDefault();
         void trash(selected);
+        return;
+      }
+      if (selected && e.key === "h") {
+        e.preventDefault();
+        snooze(selected, lane === "snoozed" ? null : "tomorrow");
+        return;
+      }
+      if (selected && e.key === "m") {
+        e.preventDefault();
+        moveSender(selected);
+        return;
+      }
+      if (e.key === "[" || e.key === "]") {
+        e.preventDefault();
+        const order: Lane[] = ["signal", "noise", "snoozed"];
+        const index = order.indexOf(lane) + (e.key === "]" ? 1 : -1);
+        setLane(order[(index + order.length) % order.length]);
         return;
       }
       if (selected && e.key === "u") {
@@ -530,6 +679,44 @@ export function TabContentInbox() {
           )}
 
           {accounts.length > 0 && messages.length > 0 && (
+            <div
+              role="tablist"
+              aria-label="Mail lanes"
+              className="border-border mx-8 mb-3 flex shrink-0 items-center gap-4 border-b text-sm"
+            >
+              {(
+                [
+                  ["signal", <Trans key="s">Signal</Trans>],
+                  ["noise", <Trans key="n">Noise</Trans>],
+                  ["snoozed", <Trans key="z">Snoozed</Trans>],
+                ] as const
+              ).map(([id, label]) => (
+                <button
+                  key={id}
+                  type="button"
+                  role="tab"
+                  aria-selected={lane === id}
+                  title="Switch lanes with [ and ]"
+                  onClick={() => setLane(id)}
+                  className={cn([
+                    "-mb-px flex items-center gap-1.5 border-b-2 px-0.5 pb-2 transition-colors",
+                    lane === id
+                      ? "border-foreground text-foreground font-medium"
+                      : "text-muted-foreground hover:text-foreground border-transparent",
+                  ])}
+                >
+                  {label}
+                  {laneCounts[id] > 0 && (
+                    <span className="text-muted-foreground text-xs tabular-nums">
+                      {laneCounts[id]}
+                    </span>
+                  )}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {accounts.length > 0 && messages.length > 0 && (
             <div className="flex shrink-0 items-center gap-2 px-8 pb-3">
               <label className="border-border bg-card focus-within:border-primary/50 flex h-9 min-w-0 flex-1 items-center gap-2 rounded-full border px-3 transition-colors">
                 <SearchIcon className="text-muted-foreground size-4 shrink-0" />
@@ -613,6 +800,8 @@ export function TabContentInbox() {
                   <Trans>Checking your inbox…</Trans>
                 ) : query.trim() ? (
                   <Trans>No mail matches your search.</Trans>
+                ) : lane === "snoozed" ? (
+                  <Trans>Nothing snoozed. Press H on an email to snooze it.</Trans>
                 ) : unreadOnly ? (
                   <Trans>You're all caught up.</Trans>
                 ) : (
@@ -656,6 +845,13 @@ export function TabContentInbox() {
             onToggleSeen={() => setSeenState(selected, !isSeen(selected))}
             onTrash={() => void trash(selected)}
             onClose={() => setSelectedKey(null)}
+            snoozed={isSnoozed(selected.key, snoozes, clock)}
+            onSnooze={(choice) => snooze(selected, choice)}
+            senderLane={classifySender(selected.fromEmail, {
+              overrides,
+              knownEmails,
+            })}
+            onMoveSender={() => moveSender(selected)}
           />
         )}
       </div>
@@ -797,6 +993,10 @@ function MessagePreview({
   onToggleSeen,
   onTrash,
   onClose,
+  snoozed,
+  onSnooze,
+  senderLane,
+  onMoveSender,
 }: {
   message: InboxMessage;
   account?: { host: string; username: string };
@@ -804,6 +1004,10 @@ function MessagePreview({
   onToggleSeen: () => void;
   onTrash: () => void;
   onClose: () => void;
+  snoozed: boolean;
+  onSnooze: (choice: SnoozeChoice | null) => void;
+  senderLane: SenderLane;
+  onMoveSender: () => void;
 }) {
   const { data, isPending, error, refetch } = useQuery(
     mailBodyQuery(message.accountId, message.uid),
@@ -907,6 +1111,21 @@ function MessagePreview({
               )}
             </ToolbarButton>
           )}
+          <SnoozeMenu snoozed={snoozed} onSnooze={onSnooze} />
+          <ToolbarButton
+            label={
+              senderLane === "noise"
+                ? "Always show this sender in Signal (M)"
+                : "Send this sender to Noise (M)"
+            }
+            onClick={onMoveSender}
+          >
+            {senderLane === "noise" ? (
+              <BellIcon className="size-4" />
+            ) : (
+              <BellOffIcon className="size-4" />
+            )}
+          </ToolbarButton>
           <ToolbarButton label="Move to Trash (#)" onClick={onTrash} danger>
             <Trash2Icon className="size-4" />
           </ToolbarButton>
@@ -1026,5 +1245,47 @@ function MessageText({ text }: { text: string }) {
         ),
       )}
     </div>
+  );
+}
+
+function SnoozeMenu({
+  snoozed,
+  onSnooze,
+}: {
+  snoozed: boolean;
+  onSnooze: (choice: SnoozeChoice | null) => void;
+}) {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <button
+          type="button"
+          aria-label="Snooze (H)"
+          title="Snooze (H)"
+          className={cn([
+            "hover:bg-accent hover:text-foreground rounded-full p-2 transition-colors",
+            snoozed ? "text-primary" : "text-muted-foreground",
+          ])}
+        >
+          <AlarmClockIcon className="size-4" />
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <DropdownMenuItem onSelect={() => onSnooze("later_today")}>
+          <Trans>Later today</Trans>
+        </DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => onSnooze("tomorrow")}>
+          <Trans>Tomorrow morning</Trans>
+        </DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => onSnooze("next_week")}>
+          <Trans>Next week</Trans>
+        </DropdownMenuItem>
+        {snoozed && (
+          <DropdownMenuItem onSelect={() => onSnooze(null)}>
+            <Trans>Unsnooze</Trans>
+          </DropdownMenuItem>
+        )}
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
