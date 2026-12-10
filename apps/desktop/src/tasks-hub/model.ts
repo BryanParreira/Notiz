@@ -180,9 +180,85 @@ export function groupTasks(
     .map(([key, tasks]) => ({ key, tasks }));
 }
 
+export type TaskScope =
+  | "all"
+  | "today"
+  | "upcoming"
+  | "overdue"
+  | "no_date"
+  | "done";
+
+export const SCOPES: readonly TaskScope[] = [
+  "today",
+  "upcoming",
+  "overdue",
+  "no_date",
+  "all",
+  "done",
+];
+
+function matchesDate(task: TaskItem, scope: TaskScope, now: Date): boolean {
+  const bucket = dueBucket(task.dueDate, now);
+  switch (scope) {
+    case "today":
+      return bucket === "today" || bucket === "overdue";
+    case "upcoming":
+      return bucket === "tomorrow" || bucket === "this_week";
+    case "overdue":
+      return bucket === "overdue";
+    case "no_date":
+      return bucket === "none";
+    case "all":
+    case "done":
+      return true;
+  }
+}
+
+/**
+ * Smart views. Every view but "done" shows open tasks; the board passes
+ * keepDone so its Done column still fills with tasks of the same dates.
+ */
+export function scopeTasks(
+  items: TaskItem[],
+  scope: TaskScope,
+  now: Date,
+  { keepDone = false }: { keepDone?: boolean } = {},
+): TaskItem[] {
+  return items.filter((task) => {
+    if (scope === "done") return task.status === "done";
+    if (task.status === "done") {
+      if (!keepDone) return false;
+      // Overdue means nothing for a finished task.
+      return scope === "all" || (scope !== "overdue" && matchesDate(task, scope, now));
+    }
+    return matchesDate(task, scope, now);
+  });
+}
+
+export function scopeCounts(
+  items: TaskItem[],
+  now: Date,
+): Record<TaskScope, number> {
+  const counts = Object.fromEntries(SCOPES.map((s) => [s, 0])) as Record<
+    TaskScope,
+    number
+  >;
+  for (const task of items) {
+    if (task.status === "done") {
+      counts.done += 1;
+      continue;
+    }
+    counts.all += 1;
+    for (const scope of ["today", "upcoming", "overdue", "no_date"] as const) {
+      if (matchesDate(task, scope, now)) counts[scope] += 1;
+    }
+  }
+  return counts;
+}
+
 export function filterTasks(
   items: TaskItem[],
-  { showDone, query }: { showDone: boolean; query: string },
+  { showDone = true, query }: { showDone?: boolean; query: string },
 ): TaskItem[] {
   const needle = query.trim().toLowerCase();
   return items.filter((task) => {
@@ -193,6 +269,25 @@ export function filterTasks(
       task.sourceTitle.toLowerCase().includes(needle)
     );
   });
+}
+
+/** Ids of open tasks whose due date has passed. */
+export function overdueIds(items: TaskItem[], now: Date): string[] {
+  return items
+    .filter(
+      (task) =>
+        task.status !== "done" && dueBucket(task.dueDate, now) === "overdue",
+    )
+    .map((task) => task.id);
+}
+
+/** The ids from one row to another, in list order, for shift-click. */
+export function rangeIds(order: string[], from: string, to: string): string[] {
+  const a = order.indexOf(from);
+  const b = order.indexOf(to);
+  if (a === -1 || b === -1) return b === -1 ? [] : [to];
+  const [start, end] = a < b ? [a, b] : [b, a];
+  return order.slice(start, end + 1);
 }
 
 /** Tasks Home asks you to triage: open ones that are overdue or due today. */

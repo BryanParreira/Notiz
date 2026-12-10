@@ -4,7 +4,11 @@ import {
   dueBucket,
   filterTasks,
   groupTasks,
+  overdueIds,
+  rangeIds,
   rowsToItems,
+  scopeCounts,
+  scopeTasks,
   type TaskItem,
   triageTasks,
 } from "./model";
@@ -137,5 +141,61 @@ describe("filters", () => {
       task({ id: "none" }),
     ];
     expect(triageTasks(tasks, now).map((t) => t.id)).toEqual(["late", "today"]);
+  });
+});
+
+describe("scopes", () => {
+  const tasks = [
+    task({ id: "late", dueDate: "2026-12-08" }),
+    task({ id: "today", dueDate: "2026-12-10" }),
+    task({ id: "soon", dueDate: "2026-12-12" }),
+    task({ id: "far", dueDate: "2027-01-20" }),
+    task({ id: "undated" }),
+    task({ id: "finished", status: "done", dueDate: "2026-12-10" }),
+    task({ id: "finished-late", status: "done", dueDate: "2026-12-01" }),
+  ];
+  const ids = (list: { id: string }[]) => list.map((t) => t.id);
+
+  it("filters open tasks by date", () => {
+    expect(ids(scopeTasks(tasks, "today", now))).toEqual(["late", "today"]);
+    expect(ids(scopeTasks(tasks, "upcoming", now))).toEqual(["soon"]);
+    expect(ids(scopeTasks(tasks, "overdue", now))).toEqual(["late"]);
+    expect(ids(scopeTasks(tasks, "no_date", now))).toEqual(["undated"]);
+    expect(scopeTasks(tasks, "all", now)).toHaveLength(5);
+    expect(ids(scopeTasks(tasks, "done", now))).toEqual([
+      "finished",
+      "finished-late",
+    ]);
+  });
+
+  it("keeps done tasks of the same dates for the board", () => {
+    expect(ids(scopeTasks(tasks, "today", now, { keepDone: true }))).toEqual([
+      "late",
+      "today",
+      "finished",
+      "finished-late",
+    ]);
+    expect(
+      ids(scopeTasks(tasks, "overdue", now, { keepDone: true })),
+    ).toEqual(["late"]);
+  });
+
+  it("counts each view", () => {
+    expect(scopeCounts(tasks, now)).toEqual({
+      today: 2,
+      upcoming: 1,
+      overdue: 1,
+      no_date: 1,
+      all: 5,
+      done: 2,
+    });
+    expect(overdueIds(tasks, now)).toEqual(["late"]);
+  });
+
+  it("selects a range in either direction", () => {
+    const order = ["a", "b", "c", "d"];
+    expect(rangeIds(order, "b", "d")).toEqual(["b", "c", "d"]);
+    expect(rangeIds(order, "d", "b")).toEqual(["b", "c", "d"]);
+    expect(rangeIds(order, "x", "c")).toEqual(["c"]);
   });
 });

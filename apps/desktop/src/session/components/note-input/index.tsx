@@ -12,7 +12,9 @@ import {
 import type { JSONContent, NoteEditorRef } from "@notiz/editor/note";
 
 import { Backlinks } from "./backlinks";
+import { useMetaUnderTitle } from "./doc-layout";
 import { NoteMetaRow } from "./meta-row";
+import { NoteOutline } from "./outline";
 import { RawEditor } from "./raw";
 import { SearchBar } from "./search/bar";
 import { useSearch } from "./search/context";
@@ -42,7 +44,10 @@ export const NoteInput = forwardRef<
   const editorRef = useRef<NoteEditorRef>(null);
   const [container, setContainer] = useState<HTMLDivElement | null>(null);
   const [view, setView] = useState<EditorView | null>(null);
+  const [column, setColumn] = useState<HTMLDivElement | null>(null);
+  const [meta, setMeta] = useState<HTMLDivElement | null>(null);
   const sessionId = tab.id;
+  const metaTop = useMetaUnderTitle(view, column, meta);
 
   const { scrollRef, onBeforeTabChange } = useScrollPreservation("raw");
 
@@ -115,10 +120,6 @@ export const NoteInput = forwardRef<
 
   return (
     <div className="-mx-2 flex h-full flex-col">
-      <div className="mx-auto w-full max-w-3xl">
-        <NoteMetaRow sessionId={sessionId} />
-      </div>
-
       {showSearchBar && (
         <div className="px-3 pt-1">
           <SearchBar editorRef={editorRef} readOnly={false} />
@@ -126,6 +127,7 @@ export const NoteInput = forwardRef<
       )}
 
       <div className="relative flex-1 overflow-hidden">
+        <NoteOutline view={view} scroller={container} />
         <div
           ref={(node) => {
             scrollRef.current = node;
@@ -133,9 +135,21 @@ export const NoteInput = forwardRef<
           }}
           onClick={() => editorRef.current?.commands.focus()}
           onScroll={onScroll}
-          className="scroll-fade-y h-full overflow-auto px-3 pt-2 pb-6"
+          className="scroll-fade-y h-full overflow-auto px-3 pt-10 pb-6 md:px-12"
         >
-          <div className="mx-auto w-full max-w-3xl">
+          <div ref={setColumn} className="relative mx-auto w-full max-w-3xl">
+            <NoteMetaRow
+              ref={setMeta}
+              sessionId={sessionId}
+              className="absolute inset-x-0 z-[1]"
+              // Hidden until it knows where the title ends, so it never
+              // flashes over the text.
+              style={
+                metaTop === null
+                  ? { visibility: "hidden", top: 0 }
+                  : { top: metaTop }
+              }
+            />
             <RawEditor
               ref={editorRef}
               sessionId={sessionId}

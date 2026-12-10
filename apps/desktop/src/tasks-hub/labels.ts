@@ -1,7 +1,13 @@
 import { useLingui } from "@lingui/react/macro";
 import { useMemo } from "react";
 
-import type { DueBucket, GroupBy, TaskPriority, TaskStatus } from "./model";
+import type {
+  DueBucket,
+  GroupBy,
+  TaskPriority,
+  TaskScope,
+  TaskStatus,
+} from "./model";
 
 export function useTaskLabels() {
   const { t } = useLingui();
@@ -33,6 +39,14 @@ export function useTaskLabels() {
         priority: t`Priority`,
         status: t`Status`,
       } satisfies Record<GroupBy, string>,
+      scope: {
+        today: t`Today`,
+        upcoming: t`Upcoming`,
+        overdue: t`Overdue`,
+        no_date: t`No date`,
+        all: t`All open`,
+        done: t`Done`,
+      } satisfies Record<TaskScope, string>,
     }),
     [t],
   );

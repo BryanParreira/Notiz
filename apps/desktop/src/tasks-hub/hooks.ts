@@ -55,3 +55,36 @@ export function useTaskActions() {
 
   return { setStatus, setPriority, setDue };
 }
+
+/** The same changes for several tasks at once, in one undo step. */
+export function useBulkTaskActions() {
+  const store = main.UI.useStore(main.STORE_ID);
+
+  const apply = useCallback(
+    (ids: Iterable<string>, change: (id: string) => void) => {
+      if (!store) return;
+      store.transaction(() => {
+        for (const id of ids) {
+          if (store.hasRow("tasks", id)) change(id);
+        }
+      });
+    },
+    [store],
+  );
+
+  return useMemo(
+    () => ({
+      setStatus: (ids: Iterable<string>, status: TaskStatus) =>
+        apply(ids, (id) => store?.setCell("tasks", id, "status", status)),
+      setDue: (ids: Iterable<string>, due: string | null) =>
+        apply(ids, (id) => store?.setCell("tasks", id, "due_date", due ?? "")),
+      setPriority: (ids: Iterable<string>, priority: TaskPriority) =>
+        apply(ids, (id) =>
+          priority
+            ? store?.setCell("tasks", id, "priority", priority)
+            : store?.delCell("tasks", id, "priority"),
+        ),
+    }),
+    [apply, store],
+  );
+}

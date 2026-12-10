@@ -50,13 +50,13 @@ export function NoteTags({ sessionId }: { sessionId: string }) {
         <span
           key={name}
           data-note-tag={name}
-          className="border-border text-muted-foreground flex items-center rounded-full border text-sm"
+          className="bg-muted text-muted-foreground flex h-7 items-center rounded-md text-sm"
         >
           <button
             type="button"
             title={t`Show notes tagged ${name}`}
             onClick={() => showTag(name)}
-            className="hover:text-foreground flex items-center gap-1 py-1 pr-1 pl-2.5 transition-colors"
+            className="hover:text-foreground flex items-center gap-1 pr-1 pl-2 transition-colors"
           >
             <HashIcon className="size-3" />
             <span className="max-w-32 truncate">{name}</span>
@@ -64,17 +64,15 @@ export function NoteTags({ sessionId }: { sessionId: string }) {
           <button
             type="button"
             aria-label={t`Remove tag ${name}`}
-            onClick={() =>
-              store && removeTagFromSession(store, sessionId, name)
-            }
-            className="hover:text-foreground rounded-full py-1 pr-2 pl-0.5 transition-colors"
+            onClick={() => store && removeTagFromSession(store, sessionId, name)}
+            className="hover:text-foreground rounded-md pr-1.5 pl-0.5 transition-colors"
           >
             <XIcon className="size-3" />
           </button>
         </span>
       ))}
       {adding ? (
-        <span className="border-primary text-foreground flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm">
+        <span className="border-primary text-foreground flex h-7 items-center gap-1.5 rounded-md border px-2 text-sm">
           <HashIcon className="text-muted-foreground size-3.5" />
           <input
             autoFocus
@@ -110,7 +108,7 @@ export function NoteTags({ sessionId }: { sessionId: string }) {
           type="button"
           onClick={() => setAdding(true)}
           className={cn([
-            "border-border text-muted-foreground flex items-center gap-1.5 rounded-full border border-dashed px-3 py-1 text-sm",
+            "text-muted-foreground flex h-7 items-center gap-1.5 rounded-md px-2 text-sm",
             "hover:bg-accent hover:text-foreground transition-colors",
           ])}
         >

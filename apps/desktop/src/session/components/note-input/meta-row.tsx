@@ -1,9 +1,16 @@
-import { FolderIcon, FolderPlusIcon } from "lucide-react";
+import { format, isValid, parseISO } from "date-fns";
+import {
+  CalendarIcon,
+  FolderIcon,
+  FolderPlusIcon,
+  UserRoundIcon,
+} from "lucide-react";
 import { forwardRef, useState } from "react";
 
 import { cn } from "@notiz/utils";
 
 import { createFolder, moveNoteToFolder } from "~/folders/actions";
+import { useConfigValue } from "~/shared/config";
 import { useFolders } from "~/folders/hooks";
 import {
   type MenuItemDef,
@@ -24,7 +31,7 @@ const Chip = forwardRef<
     type="button"
     {...props}
     className={cn([
-      "border-border text-muted-foreground flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm",
+      "bg-muted text-muted-foreground flex h-7 items-center gap-1.5 rounded-md px-2 text-sm",
       "hover:bg-accent hover:text-foreground transition-colors",
       active && "bg-accent text-foreground",
       className,
@@ -36,7 +43,45 @@ const Chip = forwardRef<
 ));
 Chip.displayName = "Chip";
 
-export function NoteMetaRow({ sessionId }: { sessionId: string }) {
+// Read-only facts about the note, styled like the editable chips.
+function InfoChip({
+  icon,
+  children,
+  title,
+}: {
+  icon: React.ReactNode;
+  children: React.ReactNode;
+  title?: string;
+}) {
+  return (
+    <span
+      title={title}
+      className="bg-muted text-foreground/80 flex h-7 items-center gap-1.5 rounded-md px-2 text-sm"
+    >
+      {icon}
+      <span className="max-w-48 truncate">{children}</span>
+    </span>
+  );
+}
+
+function useCreatedDate(sessionId: string) {
+  const createdAt = main.UI.useCell(
+    "sessions",
+    sessionId,
+    "created_at",
+    main.STORE_ID,
+  );
+  if (typeof createdAt !== "string" || !createdAt) return null;
+  const date = parseISO(createdAt);
+  return isValid(date) ? date : null;
+}
+
+export const NoteMetaRow = forwardRef<
+  HTMLDivElement,
+  { sessionId: string; className?: string; style?: React.CSSProperties }
+>(function NoteMetaRow({ sessionId, className, style }, ref) {
+  const created = useCreatedDate(sessionId);
+  const author = (useConfigValue("user_name") as string | undefined)?.trim();
   const folderId =
     (main.UI.useCell("sessions", sessionId, "folder_id", main.STORE_ID) as
       | string
@@ -76,10 +121,35 @@ export function NoteMetaRow({ sessionId }: { sessionId: string }) {
 
   return (
     <div
+      ref={ref}
+      style={style}
       data-note-meta-row
       data-tauri-drag-region="false"
-      className="flex flex-wrap items-center gap-2 px-3 pt-1 pb-2"
+      // The note area focuses the editor on click; chips keep their own focus.
+      onClick={(event) => event.stopPropagation()}
+      className={cn(["flex flex-wrap items-center gap-1.5", className])}
     >
+      {created && (
+        <InfoChip
+          title={format(created, "PPpp")}
+          icon={<CalendarIcon className="size-3.5" />}
+        >
+          {format(created, "MMM d, yyyy")}
+        </InfoChip>
+      )}
+      {author && (
+        <>
+          <span className="text-muted-foreground px-0.5" aria-hidden>
+            ·
+          </span>
+          <InfoChip icon={<UserRoundIcon className="size-3.5" />}>
+            {author}
+          </InfoChip>
+        </>
+      )}
+      {(created || author) && (
+        <span className="bg-border mx-1 h-4 w-px" aria-hidden />
+      )}
       {naming ? (
         <NewFolderInput
           onSubmit={(name) => void createAndMove(name)}
@@ -103,7 +173,7 @@ export function NoteMetaRow({ sessionId }: { sessionId: string }) {
       <NoteTags sessionId={sessionId} />
     </div>
   );
-}
+});
 
 function NewFolderInput({
   onSubmit,
@@ -115,7 +185,7 @@ function NewFolderInput({
   const [value, setValue] = useState("");
 
   return (
-    <span className="border-primary text-foreground flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm">
+    <span className="border-primary text-foreground flex h-7 items-center gap-1.5 rounded-md border px-2 text-sm">
       <FolderPlusIcon className="text-muted-foreground size-3.5" />
       <input
         autoFocus

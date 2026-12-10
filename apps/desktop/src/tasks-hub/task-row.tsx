@@ -201,12 +201,13 @@ type RowProps = {
   task: TaskItem;
   now: Date;
   focused: boolean;
+  selected?: boolean;
   showSource: boolean;
-  onFocus: () => void;
+  onFocus: (event: React.MouseEvent) => void;
 };
 
 export const TaskRow = forwardRef<HTMLLIElement, RowProps>(function TaskRow(
-  { task, now, focused, showSource, onFocus },
+  { task, now, focused, selected = false, showSource, onFocus },
   ref,
 ) {
   const { setStatus } = useTaskActions();
@@ -218,12 +219,17 @@ export const TaskRow = forwardRef<HTMLLIElement, RowProps>(function TaskRow(
       ref={ref}
       data-task-id={task.id}
       {...taskDragProps(task)}
-      aria-selected={focused}
+      aria-selected={selected || focused}
       onClick={onFocus}
       onDoubleClick={() => openTaskSource(task)}
       className={cn([
         "group flex items-center gap-3 px-4 py-2.5 transition-colors",
-        focused ? "bg-accent" : "hover:bg-accent/50",
+        selected
+          ? "bg-primary/10"
+          : focused
+            ? "bg-accent"
+            : "hover:bg-accent/50",
+        selected && focused && "ring-primary/40 ring-1 ring-inset",
       ])}
     >
       <StatusBox

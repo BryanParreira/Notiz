@@ -97,3 +97,15 @@
       "Courier New", monospace;
   }
 }
+
+/* Inline code in notes is a small tinted chip. */
+.prosemirror-editor.session-note-editor :not(pre) > code {
+  background: hsl(var(--muted));
+  border: none;
+  border-radius: 0.375rem;
+  color: hsl(var(--foreground));
+  font-size: 0.85em;
+  line-height: 1.4;
+  padding: 0.15em 0.4em;
+  vertical-align: baseline;
+}
