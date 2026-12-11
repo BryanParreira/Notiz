@@ -71,7 +71,7 @@ export type HomeEvent = {
 
 type Tone = "blue" | "violet" | "emerald" | "amber";
 
-// Icon tiles stay neutral so Home reads calm and monochrome.
+// Header icon tiles stay neutral; the content keeps its color.
 const TONES: Record<Tone, string> = {
   blue: "bg-muted text-foreground/70",
   violet: "bg-muted text-foreground/70",
@@ -242,7 +242,7 @@ export function HomeInbox() {
           <button
             type="button"
             onClick={openInbox}
-            className="text-foreground font-medium underline-offset-4 transition-colors hover:underline"
+            className="text-foreground font-medium transition-colors hover:underline"
           >
             <Trans>Connect your mail</Trans>
           </button>
@@ -271,7 +271,7 @@ export function HomeInbox() {
             }}
             className={ROW}
           >
-            <span className="bg-muted text-muted-foreground ring-border/60 flex size-7 shrink-0 items-center justify-center rounded-full text-[10.5px] font-semibold ring-1">
+            <span className="bg-foreground/[0.07] text-foreground/75 flex size-7 shrink-0 items-center justify-center rounded-full text-[10.5px] font-semibold">
               {initials(sender)}
             </span>
             <span
@@ -294,7 +294,7 @@ export function HomeInbox() {
             </span>
             <span className="text-muted-foreground flex shrink-0 items-center gap-1.5 text-xs tabular-nums">
               {message.unread && (
-                <span className="bg-foreground/60 size-1.5 rounded-full" />
+                <span className="bg-primary size-1.5 rounded-full" />
               )}
               {mailTime(message.date)}
             </span>
@@ -418,13 +418,18 @@ export function HomeSchedule({
                 {event.allDay ? "All day" : format(event.start!, "h:mm a")}
               </span>
             </span>
-            <span className="bg-foreground/20 h-6 w-[3px] shrink-0 rounded-full" />
+            <span
+              className="h-6 w-[3px] shrink-0 rounded-full opacity-70"
+              style={{
+                backgroundColor: event.color || "var(--muted-foreground)",
+              }}
+            />
             <span className="text-foreground min-w-0 flex-1 truncate font-medium">
               {event.title}
             </span>
             {live ? (
               <span className="bg-foreground/10 text-foreground flex shrink-0 items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-semibold">
-                <span className="bg-foreground/70 size-1.5 animate-pulse rounded-full" />
+                <span className="bg-primary size-1.5 animate-pulse rounded-full" />
                 <Trans>Now</Trans>
               </span>
             ) : event.meetingLink ? (
@@ -507,8 +512,8 @@ export function HomeTasks({ day, now }: { day: Date; now: Date }) {
               className={cn([
                 "flex size-[18px] shrink-0 items-center justify-center rounded-full border-[1.5px] transition-all duration-200",
                 done
-                  ? "scale-110 border-emerald-500 bg-emerald-500"
-                  : "border-muted-foreground/40 hover:border-emerald-500 hover:bg-emerald-500/10",
+                  ? "border-foreground bg-foreground scale-110"
+                  : "border-muted-foreground/40 hover:border-foreground/60 hover:bg-foreground/5",
               ])}
             >
               <CheckIcon
@@ -516,8 +521,8 @@ export function HomeTasks({ day, now }: { day: Date; now: Date }) {
                 className={cn([
                   "size-2.5 transition-opacity",
                   done
-                    ? "text-white opacity-100"
-                    : "text-emerald-500 opacity-0 group-hover:opacity-70",
+                    ? "text-background opacity-100"
+                    : "text-foreground/60 opacity-0 group-hover:opacity-70",
                 ])}
               />
             </button>
@@ -537,7 +542,7 @@ export function HomeTasks({ day, now }: { day: Date; now: Date }) {
               {task.sourceTitle}
             </span>
             {overdue ? (
-              <span className="shrink-0 rounded-full bg-red-500/10 px-2 py-0.5 text-[11px] font-medium text-red-600 dark:text-red-400">
+              <span className="shrink-0 text-[11px] font-medium text-red-500/90">
                 {format(parseDue(task.dueDate)!, "MMM d")}
               </span>
             ) : (
