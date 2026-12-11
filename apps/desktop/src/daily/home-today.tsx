@@ -71,11 +71,12 @@ export type HomeEvent = {
 
 type Tone = "blue" | "violet" | "emerald" | "amber";
 
+// Icon tiles stay neutral so Home reads calm and monochrome.
 const TONES: Record<Tone, string> = {
-  blue: "bg-blue-500/12 text-blue-600 dark:text-blue-400",
-  violet: "bg-violet-500/12 text-violet-600 dark:text-violet-400",
-  emerald: "bg-emerald-500/12 text-emerald-600 dark:text-emerald-400",
-  amber: "bg-amber-500/12 text-amber-600 dark:text-amber-400",
+  blue: "bg-muted text-foreground/70",
+  violet: "bg-muted text-foreground/70",
+  emerald: "bg-muted text-foreground/70",
+  amber: "bg-muted text-foreground/70",
 };
 
 /** A soft card with an icon tile, a title, a count and a quiet link. */
@@ -153,7 +154,7 @@ function CountPill({
       className={cn([
         "rounded-full px-2 py-px text-[11px] font-medium tabular-nums",
         accent
-          ? "bg-primary text-primary-foreground"
+          ? "bg-foreground/10 text-foreground"
           : "bg-muted text-muted-foreground",
       ])}
     >
@@ -187,15 +188,6 @@ const ROW = cn([
 
 // ─── Inbox ────────────────────────────────────────────────────────────────
 
-const AVATAR_COLORS = [
-  "from-blue-500 to-indigo-500",
-  "from-emerald-500 to-teal-500",
-  "from-violet-500 to-purple-500",
-  "from-amber-500 to-orange-500",
-  "from-rose-500 to-pink-500",
-  "from-cyan-500 to-sky-500",
-];
-
 function initials(name: string) {
   const parts = name
     .replace(/[<>"]/g, "")
@@ -203,13 +195,6 @@ function initials(name: string) {
     .split(/[\s@._-]+/);
   const letters = (parts[0]?.[0] ?? "") + (parts[1]?.[0] ?? "");
   return letters.toUpperCase() || "?";
-}
-
-function avatarColor(seed: string) {
-  let hash = 0;
-  for (let i = 0; i < seed.length; i++)
-    hash = (hash * 31 + seed.charCodeAt(i)) | 0;
-  return AVATAR_COLORS[Math.abs(hash) % AVATAR_COLORS.length];
 }
 
 function mailTime(value: string | null) {
@@ -257,7 +242,7 @@ export function HomeInbox() {
           <button
             type="button"
             onClick={openInbox}
-            className="text-foreground hover:text-primary font-medium transition-colors"
+            className="text-foreground font-medium underline-offset-4 transition-colors hover:underline"
           >
             <Trans>Connect your mail</Trans>
           </button>
@@ -286,12 +271,7 @@ export function HomeInbox() {
             }}
             className={ROW}
           >
-            <span
-              className={cn([
-                "flex size-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br text-[10.5px] font-semibold text-white shadow-sm",
-                avatarColor(message.fromEmail || sender),
-              ])}
-            >
+            <span className="bg-muted text-muted-foreground ring-border/60 flex size-7 shrink-0 items-center justify-center rounded-full text-[10.5px] font-semibold ring-1">
               {initials(sender)}
             </span>
             <span
@@ -314,7 +294,7 @@ export function HomeInbox() {
             </span>
             <span className="text-muted-foreground flex shrink-0 items-center gap-1.5 text-xs tabular-nums">
               {message.unread && (
-                <span className="bg-primary size-1.5 rounded-full" />
+                <span className="bg-foreground/60 size-1.5 rounded-full" />
               )}
               {mailTime(message.date)}
             </span>
@@ -438,16 +418,13 @@ export function HomeSchedule({
                 {event.allDay ? "All day" : format(event.start!, "h:mm a")}
               </span>
             </span>
-            <span
-              className="h-6 w-[3px] shrink-0 rounded-full"
-              style={{ backgroundColor: event.color || "var(--primary)" }}
-            />
+            <span className="bg-foreground/20 h-6 w-[3px] shrink-0 rounded-full" />
             <span className="text-foreground min-w-0 flex-1 truncate font-medium">
               {event.title}
             </span>
             {live ? (
-              <span className="bg-primary/15 text-primary flex shrink-0 items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-semibold">
-                <span className="bg-primary size-1.5 animate-pulse rounded-full" />
+              <span className="bg-foreground/10 text-foreground flex shrink-0 items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-semibold">
+                <span className="bg-foreground/70 size-1.5 animate-pulse rounded-full" />
                 <Trans>Now</Trans>
               </span>
             ) : event.meetingLink ? (

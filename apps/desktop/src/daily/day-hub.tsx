@@ -136,7 +136,7 @@ function WeekStrip({
             <span
               className={cn([
                 "text-base leading-none tabular-nums",
-                isToday(d) && !selected && "text-primary font-semibold",
+                isToday(d) && !selected && "text-foreground font-semibold",
               ])}
             >
               {format(d, "d")}
@@ -144,7 +144,7 @@ function WeekStrip({
             <span
               className={cn([
                 "size-1 rounded-full",
-                hasEvents ? "bg-primary/70" : "bg-transparent",
+                hasEvents ? "bg-foreground/40" : "bg-transparent",
               ])}
             />
           </button>
@@ -217,7 +217,7 @@ export function DayHub({
       >
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-x-0 top-0 h-72 bg-[radial-gradient(60%_100%_at_20%_0%,color-mix(in_oklab,var(--primary)_10%,transparent),transparent)]"
+          className="pointer-events-none absolute inset-x-0 top-0 h-72 bg-[radial-gradient(60%_100%_at_20%_0%,color-mix(in_oklab,var(--foreground)_5%,transparent),transparent)]"
         />
         <div className="relative mx-auto flex min-h-0 w-full max-w-[96rem] flex-1 flex-col gap-6 px-8 pt-8 pb-8 xl:px-10">
           <header className="flex items-end justify-between gap-6">
