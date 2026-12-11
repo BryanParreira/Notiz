@@ -156,7 +156,7 @@ msgstr ""
 msgid "All Notes"
 msgstr ""
 
-#: src/daily/home-today.tsx:487
+#: src/daily/home-today.tsx:492
 #: src/sidebar/home.tsx:125
 #: src/tasks-hub/labels.ts:56
 #: src/tasks-hub/triage.tsx:220
@@ -1325,7 +1325,7 @@ msgstr "ምንም ተዛማጅ ቋንቋዎች አልተገኙም"
 msgid "No notes match."
 msgstr ""
 
-#: src/daily/home-today.tsx:599
+#: src/daily/home-today.tsx:604
 msgid "No notes yet"
 msgstr ""
 
@@ -1373,7 +1373,7 @@ msgstr ""
 msgid "Note not found"
 msgstr ""
 
-#: src/daily/home-today.tsx:595
+#: src/daily/home-today.tsx:600
 #: src/shared/navigation/areas.ts:135
 #: src/sidebar/tasks.tsx:202
 msgid "Notes"
@@ -1395,7 +1395,7 @@ msgstr ""
 msgid "Notes you open show up here."
 msgstr ""
 
-#: src/daily/home-today.tsx:492
+#: src/daily/home-today.tsx:497
 msgid "Nothing due. Enjoy the calm."
 msgstr ""
 
@@ -1433,7 +1433,7 @@ msgstr ""
 msgid "Notiz {0} is up to date."
 msgstr ""
 
-#: src/daily/home-today.tsx:428
+#: src/daily/home-today.tsx:433
 #: src/sidebar/timeline/index.tsx:858
 msgid "Now"
 msgstr ""
@@ -1607,7 +1607,7 @@ msgstr ""
 msgid "Recent"
 msgstr ""
 
-#: src/daily/home-today.tsx:595
+#: src/daily/home-today.tsx:600
 msgid "Recent notes"
 msgstr ""
 
@@ -2058,7 +2058,7 @@ msgstr ""
 msgid "Task options"
 msgstr ""
 
-#: src/daily/home-today.tsx:485
+#: src/daily/home-today.tsx:490
 #: src/shared/navigation/areas.ts:137
 #: src/tasks-hub/index.tsx:798
 msgid "Tasks"
@@ -2155,7 +2155,7 @@ msgstr ""
 msgid "To do"
 msgstr ""
 
-#: src/daily/home-today.tsx:545
+#: src/daily/home-today.tsx:550
 #: src/folders/notes-list.tsx:83
 #: src/sidebar/home.tsx:50
 #: src/tasks-hub/cells.tsx:145
@@ -2291,7 +2291,7 @@ msgstr ""
 msgid "Version {0} is ready to install."
 msgstr ""
 
-#: src/daily/home-today.tsx:433
+#: src/daily/home-today.tsx:438
 msgid "Video"
 msgstr ""
 
